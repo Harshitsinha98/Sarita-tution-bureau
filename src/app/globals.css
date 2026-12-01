@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Brand: "Ganga indigo" (trust) + "marigold" (warmth, Varanasi).
+ * Change colours here only; components use the token names.
+ */
+@theme {
+  --color-brand-50: #f2f0ff;
+  --color-brand-100: #e5e1ff;
+  --color-brand-200: #cdc5ff;
+  --color-brand-300: #ab9fff;
+  --color-brand-400: #8b7bff;
+  --color-brand-500: #6e5cfa;
+  --color-brand-600: #5a45ee;
+  --color-brand-700: #4934cc;
+  --color-brand-800: #3a2aa3;
+  --color-brand-900: #2b1f78;
+
+  --color-marigold-50: #fff6ec;
+  --color-marigold-100: #ffe8cc;
+  --color-marigold-300: #ffc078;
+  --color-marigold-500: #ff8a1f;
+  --color-marigold-600: #ea6f00;
+
+  --color-ink: #10122b;
+  --color-muted: #5b5f7a;
+  --color-line: #e7e7f0;
+  --color-canvas: #f7f7fb;
+  --color-success: #12a150;
+  --color-danger: #d92d20;
+
+  --font-sans: var(--font-latin), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    /* Devanagari matras sit above and below the line: generous line-height prevents clipping. */
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand-400);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

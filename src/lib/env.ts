@@ -1,0 +1,58 @@
+import "server-only";
+import { z } from "zod";
+
+/**
+ * Server-side environment. Parsed lazily so the public site still runs before every
+ * account (Supabase, MSG91, Razorpay, WhatsApp) is set up. Each feature asks only for
+ * the variables it needs and fails with a clear message if they are missing.
+ */
+
+const serverSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  NEXT_PUBLIC_APP_URL: z.url().optional(),
+  NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
+  SUPABASE_SMS_HOOK_SECRET: z.string().startsWith("v1,whsec_").optional(),
+  RATE_LIMIT_HASH_SECRET: z.string().min(32).optional(),
+  SMS_PROVIDER: z.enum(["stub", "msg91"]).default("stub"),
+  MSG91_AUTH_KEY: z.string().min(1).optional(),
+  MSG91_OTP_TEMPLATE_ID: z.string().min(1).optional(),
+  MSG91_OTP_VAR_NAME: z.string().regex(/^[A-Za-z0-9_]+$/).default("otp"),
+  MSG91_SENDER_ID: z.string().optional(),
+});
+
+export type ServerEnv = z.infer<typeof serverSchema>;
+
+let cached: ServerEnv | null = null;
+
+export function getServerEnv(): ServerEnv {
+  if (cached) return cached;
+  const parsed = serverSchema.safeParse(process.env);
+  if (!parsed.success) {
+    // Names only, never values.
+    const keys = parsed.error.issues.map((issue) => issue.path.join(".")).join(", ");
+    throw new Error(`Invalid environment variables: ${keys}. See .env.example.`);
+  }
+  cached = parsed.data;
+  return cached;
+}
+
+export class MissingConfigError extends Error {
+  constructor(public readonly keys: string[]) {
+    super(`Missing configuration: ${keys.join(", ")}`);
+    this.name = "MissingConfigError";
+  }
+}
+
+export function requireEnv<K extends keyof ServerEnv>(...keys: K[]): { [P in K]-?: NonNullable<ServerEnv[P]> } {
+  const env = getServerEnv();
+  const missing = keys.filter((key) => env[key] === undefined || env[key] === "");
+  if (missing.length > 0) throw new MissingConfigError(missing as string[]);
+  return env as unknown as { [P in K]-?: NonNullable<ServerEnv[P]> };
+}
+
+/** For tests only. */
+export function resetServerEnvCache(): void {
+  cached = null;
+}
