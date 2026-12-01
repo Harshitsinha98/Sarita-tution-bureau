@@ -15,6 +15,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Fonts read from disk by the report-card image route.
+  outputFileTracingIncludes: {
+    "/api/reports/[id]/image": ["./src/assets/fonts/**"],
+  },
   turbopack: {
     rules: {
       "*.css": {

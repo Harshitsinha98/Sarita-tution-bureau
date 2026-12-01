@@ -31,3 +31,14 @@ export function istDayBounds(date: string): { start: Date; end: Date } {
   const start = istToUtc(date, "00:00");
   return { start, end: new Date(start.getTime() + 24 * 3600 * 1000) };
 }
+
+/** ISO timestamps `days` days before and after now (for list windows). */
+export function windowAroundNow(daysBack: number, daysAhead: number): { from: string; to: string } {
+  const now = Date.now();
+  return { from: new Date(now - daysBack * 86400000).toISOString(), to: new Date(now + daysAhead * 86400000).toISOString() };
+}
+
+/** ISO timestamp `minutes` minutes ago. */
+export function minutesAgoIso(minutes: number): string {
+  return new Date(Date.now() - minutes * 60000).toISOString();
+}

@@ -1,1 +1,25 @@
-{}
+{
+  "student": {
+    "title": "Student",
+    "loginTitle": "Student login",
+    "loginHint": "Enter your parent's mobile number and your PIN",
+    "phone": "Parent's mobile number",
+    "pin": "PIN",
+    "login": "Open",
+    "noPin": "No PIN? Your parent can create one in their app under \"More\" → \"Child's login PIN\".",
+    "error": "Wrong number or PIN",
+    "limited": "Too many tries. Try again in {minutes} min",
+    "hello": "Hi {name}! 👋",
+    "nextClass": "Next class",
+    "noClass": "No class scheduled",
+    "homeworkTitle": "Homework",
+    "noHomework": "No homework pending 🎉",
+    "markDone": "Done ✓",
+    "doneByMe": "You finished it",
+    "teacherChecked": "Teacher checked: {status}",
+    "givenOn": "Given on {date}",
+    "marksTitle": "My marks",
+    "noMarks": "No tests yet",
+    "streak": "{count} classes this month"
+  }
+}

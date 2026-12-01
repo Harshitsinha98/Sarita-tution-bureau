@@ -1,0 +1,21 @@
+{
+  "confirmPage": {
+    "title": "Confirm the class",
+    "question": "Did {child}'s class happen on {date}?",
+    "yes": "Yes, it happened",
+    "no": "No / there was a problem",
+    "reasonLabel": "What happened?",
+    "reason": {
+      "class_not_held": "Class did not happen",
+      "teacher_late": "Teacher came very late",
+      "short_class": "Class was too short",
+      "other": "Other"
+    },
+    "thanksYes": "Thank you! Confirmed ✅",
+    "thanksNo": "Thank you for telling us. Our team will contact you today.",
+    "already": "We already have an answer for this class.",
+    "invalid": "This link is not valid or has expired.",
+    "notYet": "This class has not happened yet.",
+    "openApp": "Open the app"
+  }
+}

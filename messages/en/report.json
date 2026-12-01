@@ -1,0 +1,25 @@
+{
+  "report": {
+    "listTitle": "Report cards",
+    "empty": "The first report card arrives on the 1st of the month",
+    "title": "Monthly report card",
+    "month": "{month}",
+    "attendance": "Attendance",
+    "onTime": "Teacher on time",
+    "homework": "Homework",
+    "classes": "Classes: {held}/{planned}",
+    "baselineVsNow": "Start vs now",
+    "baseline": "Start",
+    "now": "Now",
+    "improvement": "Up {points} points",
+    "decline": "Down {points} points",
+    "noTests": "No test this month",
+    "topics": "Studied this month",
+    "teacherRemark": "Teacher's remark",
+    "parentAction": "What you can do at home",
+    "nextPlan": "Plan for next month",
+    "downloadImage": "Download image",
+    "view": "View",
+    "back": "← Reports"
+  }
+}

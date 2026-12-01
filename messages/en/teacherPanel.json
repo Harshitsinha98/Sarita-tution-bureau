@@ -1,0 +1,78 @@
+{
+  "tp": {
+    "nav": {
+      "today": "Today",
+      "offers": "Offers",
+      "students": "Students",
+      "earnings": "Earnings"
+    },
+    "today": {
+      "title": "Today's classes",
+      "tomorrow": "Tomorrow",
+      "empty": "No classes today",
+      "address": "Address",
+      "showAddress": "Show address",
+      "openMaps": "Open maps",
+      "checkIn": "I've arrived ✓",
+      "arrivedAt": "Arrived: {time}",
+      "late": "Late",
+      "markTitle": "After class",
+      "held": "Class held",
+      "studentAbsent": "Student not available",
+      "topic": "What was taught",
+      "topicPlaceholder": "e.g. adding fractions",
+      "chooseTopic": "Choose topic",
+      "homework": "Homework given?",
+      "homeworkText": "Homework",
+      "homeworkPlaceholder": "e.g. page 42, Q1-10",
+      "prevHomework": "Previous homework ({text})",
+      "save": "Save",
+      "saved": "Saved ✓",
+      "savedOffline": "Will save when back online ⏳",
+      "pendingSync": "{count} classes waiting to save",
+      "error": {
+        "not_markable": "This class cannot be marked yet",
+        "generic": "Not saved. Please try again"
+      },
+      "marked": "Marked"
+    },
+    "offers": {
+      "title": "New student offers",
+      "empty": "No offers right now",
+      "accept": "Yes, I'll teach",
+      "decline": "No",
+      "declineReason": "Reason (optional)",
+      "demosTitle": "Demo classes",
+      "noDemos": "No demos scheduled",
+      "slots": "Time: {slots}"
+    },
+    "students": {
+      "title": "My students",
+      "empty": "No students yet",
+      "schedule": "Timetable",
+      "addMarks": "Enter test marks",
+      "type": "Test",
+      "typeMonthly": "Monthly test",
+      "typeAdhoc": "Short test",
+      "subject": "Subject",
+      "score": "Score",
+      "max": "Out of",
+      "date": "Date",
+      "notes": "Note",
+      "recentMarks": "Recent marks",
+      "saved": "Marks saved"
+    },
+    "earnings": {
+      "title": "My earnings",
+      "thisMonth": "This month",
+      "confirmed": "Confirmed classes",
+      "pending": "Awaiting confirmation",
+      "expected": "Expected payment",
+      "expectedHint": "After parent confirmation, minus commission",
+      "history": "Payment history",
+      "noPayouts": "No payments yet",
+      "paidOn": "{date} · UTR {utr}",
+      "pendingPayout": "Pending"
+    }
+  }
+}

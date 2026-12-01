@@ -1,0 +1,25 @@
+{
+  "report": {
+    "listTitle": "रिपोर्ट कार्ड",
+    "empty": "पहला रिपोर्ट कार्ड महीने की 1 तारीख को आएगा",
+    "title": "मासिक रिपोर्ट कार्ड",
+    "month": "{month}",
+    "attendance": "हाज़िरी",
+    "onTime": "टीचर समय पर",
+    "homework": "होमवर्क",
+    "classes": "क्लास: {held}/{planned}",
+    "baselineVsNow": "शुरुआत बनाम अब",
+    "baseline": "शुरुआत",
+    "now": "अब",
+    "improvement": "{points} अंक का सुधार",
+    "decline": "{points} अंक कम",
+    "noTests": "इस महीने टेस्ट नहीं हुआ",
+    "topics": "इस महीने पढ़ा",
+    "teacherRemark": "टीचर की टिप्पणी",
+    "parentAction": "आप घर पर क्या करें",
+    "nextPlan": "अगले महीने का प्लान",
+    "downloadImage": "इमेज डाउनलोड करें",
+    "view": "देखें",
+    "back": "← रिपोर्ट"
+  }
+}

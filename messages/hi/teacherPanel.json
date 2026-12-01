@@ -1,0 +1,78 @@
+{
+  "tp": {
+    "nav": {
+      "today": "आज",
+      "offers": "ऑफ़र",
+      "students": "स्टूडेंट",
+      "earnings": "कमाई"
+    },
+    "today": {
+      "title": "आज की क्लास",
+      "tomorrow": "कल",
+      "empty": "आज कोई क्लास नहीं",
+      "address": "पता",
+      "showAddress": "पता देखें",
+      "openMaps": "मैप खोलें",
+      "checkIn": "पहुँच गया ✓",
+      "arrivedAt": "पहुँचे: {time}",
+      "late": "लेट",
+      "markTitle": "क्लास के बाद",
+      "held": "क्लास हुई",
+      "studentAbsent": "बच्चा नहीं मिला",
+      "topic": "क्या पढ़ाया",
+      "topicPlaceholder": "जैसे: भिन्न का जोड़",
+      "chooseTopic": "टॉपिक चुनें",
+      "homework": "होमवर्क दिया?",
+      "homeworkText": "होमवर्क",
+      "homeworkPlaceholder": "जैसे: पेज 42, सवाल 1-10",
+      "prevHomework": "पिछला होमवर्क ({text})",
+      "save": "सेव करें",
+      "saved": "सेव हो गया ✓",
+      "savedOffline": "इंटरनेट आते ही सेव होगा ⏳",
+      "pendingSync": "{count} क्लास सेव होना बाकी",
+      "error": {
+        "not_markable": "यह क्लास अभी मार्क नहीं हो सकती",
+        "generic": "सेव नहीं हुआ। फिर से कोशिश करें"
+      },
+      "marked": "मार्क हो गई"
+    },
+    "offers": {
+      "title": "नए स्टूडेंट के ऑफ़र",
+      "empty": "अभी कोई ऑफ़र नहीं",
+      "accept": "हाँ, पढ़ाऊँगा",
+      "decline": "नहीं",
+      "declineReason": "कारण (वैकल्पिक)",
+      "demosTitle": "डेमो क्लास",
+      "noDemos": "कोई डेमो तय नहीं",
+      "slots": "समय: {slots}"
+    },
+    "students": {
+      "title": "मेरे स्टूडेंट",
+      "empty": "अभी कोई स्टूडेंट नहीं",
+      "schedule": "समय-सारणी",
+      "addMarks": "टेस्ट के नंबर डालें",
+      "type": "टेस्ट",
+      "typeMonthly": "मासिक टेस्ट",
+      "typeAdhoc": "छोटा टेस्ट",
+      "subject": "विषय",
+      "score": "नंबर",
+      "max": "कुल में से",
+      "date": "तारीख",
+      "notes": "नोट",
+      "recentMarks": "हाल के नंबर",
+      "saved": "नंबर सेव हो गए"
+    },
+    "earnings": {
+      "title": "मेरी कमाई",
+      "thisMonth": "इस महीने",
+      "confirmed": "पुष्टि हुई क्लास",
+      "pending": "पुष्टि बाकी",
+      "expected": "अनुमानित पेमेंट",
+      "expectedHint": "पेरेंट की पुष्टि के बाद, कमीशन घटाकर",
+      "history": "पेमेंट इतिहास",
+      "noPayouts": "अभी कोई पेमेंट नहीं",
+      "paidOn": "{date} · UTR {utr}",
+      "pendingPayout": "बाकी"
+    }
+  }
+}
