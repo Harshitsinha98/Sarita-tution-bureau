@@ -1,0 +1,21 @@
+{
+  "packageId": "in.saritatuition.app",
+  "host": "sarita-tution-bureau.vercel.app",
+  "name": "Sarita Tuition Bureau",
+  "launcherName": "Sarita Tuition",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#5a45ee",
+  "navigationColor": "#ffffff",
+  "backgroundColor": "#f7f7fb",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://sarita-tution-bureau.vercel.app/icons/icon-512.png",
+  "maskableIconUrl": "https://sarita-tution-bureau.vercel.app/icons/maskable-512.png",
+  "webManifestUrl": "https://sarita-tution-bureau.vercel.app/manifest.webmanifest",
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "fallbackType": "customtabs",
+  "minSdkVersion": 21,
+  "signingKey": { "path": "./android.keystore", "alias": "sarita" }
+}

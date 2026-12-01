@@ -50,7 +50,7 @@
     "referencesHint": "People who know your teaching (past parents, a principal, etc.). We will call them.",
     "refName": "Reference {n} name",
     "refPhone": "Reference {n} mobile",
-    "agreement": "I have read and agree to the {link}, including that all fees are paid through the platform.",
+    "agreement": "I have read and agree to the <link>Teacher Agreement</link>, including that all fees are paid through the platform.",
     "agreementLink": "Teacher Agreement",
     "submit": "Send application",
     "submitting": "Sending…",

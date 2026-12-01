@@ -1,107 +1,90 @@
 # Sarita Tuition Bureau
 
-A managed home-tuition service for parents in Varanasi. Parents request a tutor, and the team assigns one verified teacher. The parent gets a free demo, pays monthly in advance, and tracks every class.
+Managed home tuition for parents in Varanasi. A parent requests a tutor, and the team matches one verified teacher. The parent gets a free demo, pays monthly in the parent portal, and tracks every class. Teachers are paid monthly for parent-confirmed classes, minus commission.
 
-Full specification: [PROJECT_SPEC.md](PROJECT_SPEC.md). Decisions made along the way: [ASSUMPTIONS.md](ASSUMPTIONS.md). Login design: [docs/auth.md](docs/auth.md).
+- Spec: [PROJECT_SPEC.md](PROJECT_SPEC.md)
+- Decisions: [ASSUMPTIONS.md](ASSUMPTIONS.md)
+- Login design: [docs/auth.md](docs/auth.md)
+- Android app: [docs/android-app.md](docs/android-app.md)
+- Build report: [docs/BUILD_REPORT.md](docs/BUILD_REPORT.md)
 
-**Stack:** Next.js 16 (App Router) + TypeScript + Tailwind 4, Supabase (Postgres, RLS, Auth; Mumbai region), MSG91, Razorpay (M5), WhatsApp Cloud API (M7), Vercel. Mobile-first PWA, Hindi default with English toggle.
+**Stack:** Next.js 16 + TypeScript + Tailwind 4, Supabase (Mumbai), Razorpay, MSG91, WhatsApp Cloud API, Vercel. Mobile-first PWA, Hindi by default with an English toggle.
 
-## Status
+## Who uses what
 
-| Milestone | State |
-|---|---|
-| M0 Scaffold: i18n, PWA, CI | ✅ |
-| M1 Schema, roles, auth, RLS | ✅ |
-| M2–M10 | Not started |
+| Who | Where | Login |
+|---|---|---|
+| Parent | `/parent`: child dashboard, classes, fees and pay, reports, settings | Mobile OTP |
+| Teacher | `/teach` → apply. `/teacher`: today, offers, students, earnings | Mobile OTP |
+| Student | `/student`: homework, marks, next class | Parent's mobile + 4-digit PIN |
+| Admin / ops | `/admin`: alerts, requests, today, students, teachers, fees, payouts, messages, reports, KPIs, settings, audit | Email + password |
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local     # fill in what you have
+npm run dev                    # http://localhost:3000
+npm run check                  # typecheck + lint + all tests (no Docker needed)
+npm run build
+```
+
+## Go-live checklist
+
+1. **Database.** The migrations in `supabase/migrations/` are already applied to the Mumbai project. To apply new ones, use GitHub Actions > *Apply database migrations*, or run them in the Supabase SQL Editor in order.
+2. **Vercel environment variables.** Copy every **REQUIRED** item from `.env.example`, then redeploy.
+3. **Supabase Auth.**
+   - **Phone provider:** turn it on, with OTP length 6 and expiry 300 s.
+   - **Send SMS hook:** HTTPS to `https://<domain>/api/auth/sms-hook`. Put its secret in `SUPABASE_SMS_HOOK_SECRET`.
+   - **Site URL:** set it to your domain.
+   - **Test phone numbers:** add them until MSG91 is live.
+4. **Admin accounts.**
+   - In Supabase, go to Authentication > Users > Add user (tick auto-confirm).
+   - Then run in the SQL Editor: `update public.profiles set role='admin', full_name='Name' where email='you@example.com';`
+   - Later you can add staff from **Admin > Settings > Staff**.
+5. **Razorpay.**
+   - Add the keys and set `RAZORPAY_MODE=test`.
+   - Under Dashboard > Webhooks, add `https://<domain>/api/webhooks/razorpay` with these events: `payment_link.paid`, `payment.captured`, `payment.failed`, `refund.processed`, `refund.failed`.
+   - Copy the webhook secret into `RAZORPAY_WEBHOOK_SECRET`.
+   - To go live, switch to the `rzp_live_` keys **and** set `RAZORPAY_MODE=live`.
+6. **SMS.** Set `SMS_PROVIDER=msg91`, `MSG91_AUTH_KEY` and `MSG91_OTP_TEMPLATE_ID` (DLT-approved), and `MSG91_OTP_VAR_NAME`.
+7. **WhatsApp (optional).** Until this is set up, every message appears in **Admin > Messages** with a one-tap "Open WhatsApp" button.
+   - Create the templates listed on that screen in Meta.
+   - Set `WHATSAPP_*`.
+   - Use the webhook `https://<domain>/api/webhooks/whatsapp`, with the verify token from `WHATSAPP_VERIFY_TOKEN`.
+8. **Jobs.**
+   - `vercel.json` runs `/api/cron/daily` at 9:00 IST and `/api/cron/evening` at 18:00 IST. Set `CRON_SECRET`.
+   - For the 10-minute no-show alert, run this once in the Supabase SQL Editor (enable `pg_cron` and `pg_net` first):
+     ```sql
+     select cron.schedule('no-show-check', '*/10 * * * *', $$
+       select net.http_get(url := 'https://<domain>/api/cron/no_show_check',
+         headers := jsonb_build_object('Authorization', 'Bearer <CRON_SECRET>'))
+     $$);
+     ```
+   - Any job can be run by hand: `curl -H "Authorization: Bearer $CRON_SECRET" https://<domain>/api/cron/<job>`. Job names are `generate_sessions`, `no_show_check`, `auto_confirm`, `weekly_summary`, `fee_reminders`, `monthly_reports`, `payout_calc`, `alert_rules`, `reconcile_payments` and `whatsapp_retry`.
+9. **Health check.** `https://<domain>/api/health` should show `{"ok":true,"supabase":"ok"}`.
+10. **Android app.** Follow `docs/android-app.md`.
+
+## Daily operations (admin)
+
+1. **Alerts:** handle anything red first (disputes, no-shows, low ratings, replacement requests).
+2. **Requests:** open a new request, call or WhatsApp the parent, then:
+   - send an offer to a suggested teacher;
+   - schedule the demo;
+   - record the outcome and baseline scores;
+   - enroll the student. This creates the fee and the payment link.
+3. **Messages:** send pending WhatsApp messages with one tap each.
+4. **Payouts:** at month end, tap *Calculate now* and download the CSV. Pay by bank/UPI, then enter each UTR.
+
+## Business settings
+
+Everything in spec Section 3 is in **Admin > Settings**: commission, guarantee days, late threshold, OTP limits, classes, boards, subjects, budget bands, areas and topics.
 
 ## Project layout
 
 ```
-messages/            hi.json (default), en.json: all user-facing text
-supabase/migrations  database schema, RLS policies, default settings
-src/app/[locale]/    pages (Hindi at /, English at /en)
-src/app/api/         auth routes, Supabase SMS hook, health check
-src/lib/             auth, rate limits, SMS provider, phone, money helpers
-src/proxy.ts         locale routing, session refresh, login redirects
-tests/unit           Vitest unit tests
-tests/db             RLS and rate-limit tests (in-process Postgres, no Docker)
+messages/<lang>/*.json   all text (hi default, en)          supabase/migrations   schema, RLS, functions
+src/app/[locale]/        pages per area                      src/app/api/          auth, webhooks, cron, uploads
+src/lib/                 matching, payouts, metrics, jobs, notifications, razorpay, auth
+tests/unit, tests/db     Vitest unit + RLS/database tests (PGlite)
 ```
-
-## Run locally
-
-Requires Node 22.
-
-```bash
-npm install
-cp .env.example .env.local   # fill in what you have; the public site runs with nothing set
-npm run dev                  # http://localhost:3000
-```
-
-Before pushing, run all checks:
-
-```bash
-npm run check   # typecheck + lint + all tests
-npm run build
-```
-
-Without Supabase keys you can browse the landing page and switch languages. Login pages say "login is being set up".
-
-### Optional: local Supabase (needs Docker)
-
-```bash
-npx supabase start          # applies supabase/migrations
-npx supabase status         # copy API URL + anon + service_role keys into .env.local
-```
-
-Local test numbers `9999900001`, `9999900002` and `9999900003` all accept OTP `123456`.
-
-## Go-live setup (no terminal needed)
-
-1. **Supabase.** Create a project in the **Mumbai (ap-south-1)** region.
-2. **Apply the database.** Choose one:
-   - **(a)** In GitHub, add repository secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` and `SUPABASE_DB_PASSWORD`. Then go to Actions > **Apply database migrations** > Run workflow.
-   - **(b)** In Supabase > SQL Editor, run each file in `supabase/migrations/` in order.
-3. **Vercel.** Import the GitHub repo and add the environment variables from `.env.example`. At minimum set:
-   - `NEXT_PUBLIC_APP_URL`
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `RATE_LIMIT_HASH_SECRET`
-   - `SUPABASE_SMS_HOOK_SECRET`
-   - `SMS_PROVIDER`
-   - the `MSG91_*` variables
-4. **Supabase Auth settings:**
-   - **Providers > Phone:** enable. Set SMS OTP length to **6** and expiry to **300** seconds.
-   - **Hooks > Send SMS hook:** type HTTPS, URL `https://<your-domain>/api/auth/sms-hook`. Generate a secret and copy it into Vercel as `SUPABASE_SMS_HOOK_SECRET`.
-   - **URL configuration:** set the Site URL to your domain.
-   - If available, disable email sign-ups (staff accounts are created by you).
-5. **Create the first admin:**
-   - In Supabase go to Authentication > Users > Add user. Enter an email and a strong password, and tick auto-confirm.
-   - Then run this in the SQL Editor:
-     ```sql
-     update public.profiles set role = 'admin', full_name = 'Your Name' where email = 'you@example.com';
-     ```
-   - Repeat for your father's account.
-   - Alternative: `ADMIN_INITIAL_PASSWORD='...' npm run admin:create -- --email you@example.com --name "Name" --role admin`.
-6. **Check the deployment.** `https://<your-domain>/api/health` should return `{"ok":true,"supabase":"ok"}`.
-
-### Switching SMS from stub to real
-
-Set `SMS_PROVIDER=msg91` and set `MSG91_AUTH_KEY` and `MSG91_OTP_TEMPLATE_ID` (the DLT-approved OTP template). Set `MSG91_OTP_VAR_NAME` to that template's variable name, for example `otp` for `##otp##`. Then redeploy. The stub refuses to run in production.
-
-### Razorpay and WhatsApp test/live switch
-
-These arrive in M5 and M7. `RAZORPAY_MODE=test|live` controls payments. WhatsApp falls back to ready-to-send `wa.me` links until the Meta API is approved.
-
-## Business settings
-
-Everything in spec Section 3 lives in the `app_settings` table and can be changed without a code change: commission %, guarantee days, late threshold, OTP limits, classes, boards, subjects, budget bands, and so on. An admin settings screen arrives in a later milestone. Until then, edit the values in Supabase > Table Editor > `app_settings`.
-
-## Design
-
-Two colours, both defined only in `src/app/globals.css`:
-
-- **Ganga indigo** (`brand-600 #5a45ee`) for trust
-- **Marigold** (`marigold-500 #ff8a1f`) for warmth
-
-Fonts are Plus Jakarta Sans and Noto Sans Devanagari, self-hosted. Tap targets are at least 48 px tall and layouts are tested at 360 px width. Icons are generated from `src/app/icon.svg` with `node scripts/generate-icons.mjs`.

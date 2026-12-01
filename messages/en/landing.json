@@ -90,7 +90,7 @@
       "above": "Above {min}"
     },
     "consent": "I agree that Sarita Tuition Bureau may keep and use this information about me and my child to provide tuition.",
-    "consentLinks": "Read: {terms} and {privacy}",
+    "consentLinks": "Read: <terms>Terms</terms> and <privacy>Privacy Policy</privacy>",
     "whatsappOptIn": "Send me class updates and reports on WhatsApp",
     "next": "Continue",
     "submitting": "Sending…",

@@ -286,9 +286,9 @@ export function TeacherApplicationForm(props: Props) {
         <input type="checkbox" className="mt-1 size-5 shrink-0 accent-brand-600" checked={agreement} onChange={(e) => setAgreement(e.target.checked)} />
         <span className="text-sm">
           {t.rich("agreement", {
-            link: () => (
+            link: (chunks) => (
               <a href={props.agreementHref} target="_blank" className="font-semibold text-brand-700 underline">
-                {t("agreementLink")}
+                {chunks}
               </a>
             ),
           })}

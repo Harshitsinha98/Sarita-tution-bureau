@@ -44,3 +44,11 @@ supabase/.branches/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# android signing keys and build outputs
+*.keystore
+*.jks
+android/*.aab
+android/*.apk
+android/app/
+android/build/

@@ -1,43 +1,55 @@
 # Assumptions
 
-Every decision taken without an explicit answer from the founder. Change any of them by telling the builder.
+Decisions taken without an explicit answer from the founder, so the build could continue overnight. Change any of them by telling the builder.
 
-## Product and business (founder answers, 1 Dec 2026)
+## Founder answers (1 Dec 2026)
 
-- **Brand name.** The brand is "Sarita Tuition Bureau" (Hindi: सरिता ट्यूशन ब्यूरो). The repo name keeps its original spelling.
-- **Ops access.** The founder's father gets the **admin** role, which has full access. The `ops` role still exists for future helpers. Ops can do everything except issue refunds, change settings, or change user roles.
-- **Commission.** The default commission is **15%**, not the spec's 20%, following the founder's "low charges, play on volume" direction. It is editable in `app_settings.commission_pct` and per assignment.
-- **Classes, boards and subjects.** The launch scope is classes 1–10, boards CBSE, ICSE and UP Board, and these subjects: all subjects, maths, science, English, Hindi, SST, Sanskrit, computer.
-  - They are stored in `app_settings` (`supported_classes`, `supported_boards`, `supported_subjects`) with Hindi and English labels.
-  - Because they are editable data, their labels live in the database instead of the i18n files.
-- **Budget bands.** The default bands are up to ₹2,000, ₹2,000–3,500, ₹3,500–5,000 and ₹5,000+ per month. They are editable.
-- **Localities.** The database starts with a list of 21 Varanasi localities plus "Other". Pincodes are left blank on purpose so no wrong data goes in. All of this is editable.
-- **App.** For now the product is a PWA: Android first, installable from the browser. A Play Store build would later wrap the same code (Capacitor or TWA), so nothing needs to be rebuilt.
+- **Name and contact.** The brand is "Sarita Tuition Bureau". The support WhatsApp number is +91 96530 43939.
+- **Roles.** The founder's father gets the **admin** role, which allows everything. The `ops` role exists for future helpers: no refunds, no settings, no role changes, no payout CSV.
+- **Commission.** The default is **15%**. It is editable in Settings and per enrollment.
+- **Landing price line.** The landing page says "fees from ₹2,000/month" (constant `FEES_FROM_PAISE` in `src/lib/config.ts`).
+- **Student login.** Students log in with the parent's phone plus a 4-digit PIN that the parent sets. They see only homework, marks and class time.
+- **App.** The app is a PWA now, with the Play Store app as a TWA of the same site (`docs/android-app.md`).
+
+## Product decisions made by the builder
+
+- **Scope.** Classes 1–10, boards CBSE, ICSE and UP Board, 8 subjects, and 21 Varanasi areas plus "Other". All are editable in Settings.
+- **WhatsApp opt-in.** The opt-in box on the request form is **unchecked** by default, for explicit consent (Meta policy). Messages sent from the admin's own WhatsApp (the manual mode) are not affected.
+- **Teacher offers.** An offer expires after 48 hours.
+- **Address visibility.** A teacher sees the home address only after **accepting the offer**, because they need it for the demo. It stays visible while the assignment is active.
+- **"Aaya / Nahi aaya".** The teacher taps "I've arrived" when they reach the house, which records the arrival time and late flag. After class they tap "Class held" or "Student not available".
+  - "Student not available" counts as delivered (short notice).
+  - A teacher absence is set by the admin when resolving a dispute or a no-show alert. It automatically creates a parent credit worth one class (`floor(fee ÷ classes)`).
+- **Parent cancellations.** A cancellation made `reschedule_notice_hours` (6) or more before the class reschedules it. One made later counts as held.
+- **Money rounding.**
+  - Per-class value is `floor(cycle amount ÷ classes)`.
+  - Commission is rounded per assignment.
+  - All money is in paise.
+- **Payout periods.** Teachers are paid monthly (`YYYY-MM`). A new teacher is paid weekly (`YYYY-Www`) for their first 4 weeks after approval. A class confirmed after its period was already paid goes into the current month.
+- **Billing cycles.** One cycle is one calendar month from the start date. The next cycle and its payment link are created `fee_reminder_days_before` (3) days before the current cycle ends. Unpaid cycles become overdue after their due date.
+- **Monthly reports.** Report cards are created automatically on the 1st and queued to parents (`monthly_report_auto_send`). Admins can edit the remarks and resend.
+- **Report image text.** The report-card **image** uses Latin (Hinglish) labels, because the image library does not shape Devanagari conjuncts correctly. The report **page** shows full Hindi and can be saved as a PDF from the browser's print option.
+- **Cron limits.** Vercel's free plan allows daily crons only. Two crons run: morning (9:00 IST) and evening (18:00 IST). The 10-minute no-show check can run from Supabase `pg_cron` (README); until then it runs every evening.
+- **Manual payments.** Admins can record payments made outside Razorpay (cash or UPI), with a reference. This creates an audit entry.
+- **Refunds.** Admin only, with a required reason. Razorpay payments are refunded through the API, and manual payments are only recorded.
 
 ## Technical
 
-- **OTP login.** OTP uses Supabase phone auth with a Send SMS hook to MSG91, not a custom JWT. `SUPABASE_JWT_SECRET` is unused. See `docs/auth.md`.
-- **MSG91 API.** OTP SMS goes through the **Flow API** (`/api/v5/flow`), and the template variable name is configurable (`MSG91_OTP_VAR_NAME`). *Verify this with one real send in MSG91 before going live.*
-- **OTP expiry and length.** These (300 seconds, 6 digits) are set in the Supabase dashboard, not in code.
-- **Email sign-ups.** A stray email sign-up becomes a `parent` with no phone. Such an account is blocked from the parent and teacher areas, and admin login rejects it. If the Supabase dashboard lets you, disable email sign-ups.
-- **Language.** Hindi is always the default. The browser's language is ignored. Once someone taps the toggle, a cookie remembers their choice.
-- **Next.js setup.** The app uses Next.js 16 with the `proxy.ts` convention (middleware was renamed). Cache Components are **off** to keep the code simple; per-user pages are forced dynamic.
-- **RLS tests.** These run on PGlite, an in-process Postgres, with a small stand-in for Supabase `auth`, so CI needs no Docker. The same SQL migrations are applied to the real Supabase project.
-- **Write policies.** Parents can currently create their own parent row, children and requests. Teacher and parent write policies for sessions, offers and feedback are added in the milestone that ships each feature.
-- **Teacher access to students.** A teacher sees a student only while they have a current assignment and their own status is `approved`. Teachers can never read the `parents` table, which holds addresses.
-- **Append-only tables.** `audit_log` is append-only for everyone, including the service role.
-- **Payments.** Payment rows can only be written by server code (Razorpay webhooks).
-- **Content-Security-Policy.** Basic security headers ship now. A nonce-based CSP comes in M10.
-- **Staff 2FA.** Admin TOTP comes in M10, where it is listed as optional in the spec.
-- **Seed script.** The dev `seed` script comes with M2, when there are screens to fill. M1 has `npm run admin:create`.
-- **Placeholder text.** The guarantee days (14) on the landing page come from a code constant that matches the setting. From M2 the page reads the value from `app_settings`.
+- **OTP.** Login uses Supabase phone auth with a Send SMS hook to MSG91 (`docs/auth.md`). Verify the MSG91 Flow template variable name with one real SMS.
+- **Next.js setup.** Next.js 16 with `proxy.ts`. Cache Components are off, and per-user pages are dynamic.
+- **Tests.** Database tests run on PGlite with a small Supabase `auth` stand-in, and the same migrations are applied to the real database.
+- **Secrets at rest.** Teacher bank/UPI details are AES-256-GCM encrypted, with the key in `BANK_DETAILS_ENCRYPTION_KEY`. Student PINs are stored as scrypt hashes in a server-only table.
+- **Not done yet.**
+  - A dev-only `seed` script.
+  - A nonce-based CSP (basic security headers are on).
+  - Admin TOTP.
+  - Sentry wiring (`SENTRY_DSN` placeholder).
 
 ## [CONFIRM WITH CA/LAWYER]
 
 These are configurable placeholders and are **not legally verified**:
 
-- `tax_rate_pct` (0)
-- `guarantee_days`
-- `consent_version` / `teacher_agreement_version` (`v0-draft`)
-- data retention for `data_deletion_requests`
-- Terms, Privacy, Refund and Teacher Agreement text (arrives in M2/M3)
+- `tax_rate_pct` (0). The receipt shows tax only if set, and labels it.
+- `guarantee_days` (14).
+- The `consent_version` / `teacher_agreement_version` (`v0-draft`) values, and the text of Terms, Privacy, Refund and the Teacher Agreement (marked "Draft" on every page).
+- Data retention after a "delete my data" request.

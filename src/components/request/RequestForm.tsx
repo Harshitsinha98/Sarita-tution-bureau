@@ -240,14 +240,14 @@ export function RequestForm(props: Props) {
             {t("consent")}{" "}
             <span className="text-muted">
               {t.rich("consentLinks", {
-                terms: () => (
+                terms: (chunks) => (
                   <a href={props.termsHref} target="_blank" className="font-semibold text-brand-700 underline">
-                    T&amp;C
+                    {chunks}
                   </a>
                 ),
-                privacy: () => (
+                privacy: (chunks) => (
                   <a href={props.privacyHref} target="_blank" className="font-semibold text-brand-700 underline">
-                    Privacy
+                    {chunks}
                   </a>
                 ),
               })}
