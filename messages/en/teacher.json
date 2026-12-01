@@ -1,0 +1,9 @@
+{
+  "teacher": {
+    "title": "Teacher",
+    "greeting": "Hello, {name}",
+    "greetingNoName": "Hello",
+    "emptyTitle": "Your dashboard is being set up",
+    "emptyBody": "Today's classes, your students and your earnings will appear here."
+  }
+}

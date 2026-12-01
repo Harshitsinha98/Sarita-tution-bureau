@@ -12,7 +12,16 @@ import { postJson, useAuthErrorMessage } from "./useAuthError";
 const inputClasses =
   "w-full rounded-2xl bg-white px-4 text-lg ring-1 ring-line outline-none focus:ring-2 focus:ring-brand-500";
 
-export function PhoneLoginForm() {
+type Props = {
+  /** Called after a successful OTP verification instead of navigating. */
+  onVerified?: () => void | Promise<void>;
+  /** Same-site path to open after login (default: the user's dashboard). */
+  next?: string | null;
+  /** Hide the big heading (when embedded in another form). */
+  embedded?: boolean;
+};
+
+export function PhoneLoginForm({ onVerified, next, embedded = false }: Props = {}) {
   const t = useTranslations("auth");
   const errorMessage = useAuthErrorMessage();
   const router = useRouter();
@@ -76,7 +85,12 @@ export function PhoneLoginForm() {
       setError(errorMessage(result));
       return;
     }
-    router.replace("/go");
+    if (onVerified) {
+      await onVerified();
+      setBusy(false);
+      return;
+    }
+    router.replace(next ?? "/go");
     router.refresh();
   }
 
@@ -89,10 +103,12 @@ export function PhoneLoginForm() {
   if (step === "phone") {
     return (
       <form onSubmit={onSubmitPhone} className="space-y-4" noValidate>
-        <div>
-          <h1 className="text-2xl font-bold">{t("phoneTitle")}</h1>
-          <p className="mt-1 text-muted">{t("phoneSubtitle")}</p>
-        </div>
+        {!embedded && (
+          <div>
+            <h1 className="text-2xl font-bold">{t("phoneTitle")}</h1>
+            <p className="mt-1 text-muted">{t("phoneSubtitle")}</p>
+          </div>
+        )}
         <label htmlFor={phoneId} className="block text-sm font-semibold">
           {t("phoneLabel")}
         </label>
@@ -128,7 +144,7 @@ export function PhoneLoginForm() {
   return (
     <form onSubmit={onSubmitCode} className="space-y-4" noValidate>
       <div>
-        <h1 className="text-2xl font-bold">{t("otpTitle")}</h1>
+        <h2 className={embedded ? "text-lg font-bold" : "text-2xl font-bold"}>{t("otpTitle")}</h2>
         <p className="mt-1 text-muted">{t("otpSentTo", { phone: phone ? maskPhone(phone) : "" })}</p>
       </div>
       <label htmlFor={codeId} className="block text-sm font-semibold">

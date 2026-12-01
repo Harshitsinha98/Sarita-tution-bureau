@@ -1,0 +1,45 @@
+{
+  "legal": {
+    "draftBanner": "Draft: this text has not yet been reviewed by a lawyer/CA.",
+    "updated": "Version {version}",
+    "terms": {
+      "title": "Terms and Conditions",
+      "sections": [
+        { "h": "The service", "p": "Sarita Tuition Bureau is a managed home-tuition service in Varanasi. We pick one verified teacher for the parent's needs and keep a record of every class." },
+        { "h": "Demo and fees", "p": "The first demo class is free. After that, each month's fee is paid in advance. All fees are paid only to Sarita Tuition Bureau, never directly to the teacher." },
+        { "h": "Cancelling a class", "p": "With at least {hours} hours' notice, a class is moved to another day. With less notice, a class cancelled by the student counts as held. Classes the teacher misses are credited to next month's fee." },
+        { "h": "Parent responsibilities", "p": "An adult should be at home during the class. Do not pay the teacher directly. Report any problem to us in the app or on WhatsApp." },
+        { "h": "Ending the service", "p": "You can stop any time by not paying the next month's fee. We may pause the service if these terms are broken." }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "sections": [
+        { "h": "What we keep", "p": "Parent name, mobile number, area and address; the child's first name, class and board only; records of classes, homework, tests and payments." },
+        { "h": "Why", "p": "To pick the right teacher, track classes, send reports and collect fees. We never sell your data." },
+        { "h": "Who can see it", "p": "Teachers never see your phone number. Your address is visible only to the teacher assigned to your child. Payments run through Razorpay; we do not store card or UPI details." },
+        { "h": "Children's data", "p": "We keep as little data about children as possible, and only with a parent's consent. There are no ads or trackers on logged-in pages." },
+        { "h": "Deleting your data", "p": "Use \"Delete my data\" in the parent dashboard. Everything except records we must keep by law (such as payments) will be deleted." },
+        { "h": "Where data is stored", "p": "Data is stored securely on servers in India (Mumbai)." }
+      ]
+    },
+    "refund": {
+      "title": "Refund and Guarantee Policy",
+      "sections": [
+        { "h": "{days}-day guarantee", "p": "If you are not happy with the teacher within {days} days of the first paid class, tap \"Replace teacher / refund\" in the app. We give you a new teacher or refund the remaining classes." },
+        { "h": "Classes the teacher missed", "p": "Every class missed because of the teacher is deducted from next month's fee. If you leave, that amount is refunded." },
+        { "h": "How refunds are paid", "p": "Refunds go back to the original payment method (UPI/card/bank) within 5–7 working days." },
+        { "h": "When there is no refund", "p": "Classes already held, or classes cancelled by the student with less than {hours} hours' notice, are not refunded." }
+      ]
+    },
+    "teacherAgreement": {
+      "title": "Teacher Agreement",
+      "sections": [
+        { "h": "The work", "p": "The teacher teaches the students given by Sarita Tuition Bureau at the agreed times and marks every class in the app on the same day." },
+        { "h": "Payment", "p": "All fees come through the platform. The teacher will not take money directly from parents or arrange tuition outside the platform. Parent-confirmed classes are paid, minus commission, every month (weekly for a new teacher's first 4 weeks)." },
+        { "h": "Conduct", "p": "Arrive on time, treat the child well, and never share a parent's number or address. Confirmed complaints may lead to the account being blocked." },
+        { "h": "Checks", "p": "The teacher consents to checks of their ID, qualification documents and references." }
+      ]
+    }
+  }
+}

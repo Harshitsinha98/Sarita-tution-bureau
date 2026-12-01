@@ -1,0 +1,184 @@
+{
+  "meta": {
+    "title": "Sarita Tuition Bureau | Trusted home tuition in Varanasi",
+    "description": "Verified home tutors, a free first class, and a full record of every class. For parents in Varanasi.",
+    "appName": "Sarita Tuition",
+    "appDescription": "Verified home tuition in Varanasi"
+  },
+  "common": {
+    "brand": "Sarita Tuition Bureau",
+    "brandShort": "Sarita Tuition",
+    "city": "Varanasi",
+    "loading": "Loading…",
+    "logout": "Log out",
+    "backHome": "Go to home",
+    "back": "Back",
+    "languageLabel": "Change language",
+    "switchToOther": "हिंदी",
+    "comingSoon": "Soon",
+    "footer": "© {year} Sarita Tuition Bureau, Varanasi",
+    "save": "Save",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "continue": "Continue",
+    "edit": "Edit",
+    "delete": "Delete",
+    "yes": "Yes",
+    "no": "No",
+    "none": "None",
+    "optional": "(optional)",
+    "required": "Required",
+    "search": "Search",
+    "all": "All",
+    "view": "View",
+    "details": "Details",
+    "notes": "Notes",
+    "status": "Status",
+    "date": "Date",
+    "time": "Time",
+    "amount": "Amount",
+    "actions": "Actions",
+    "total": "Total",
+    "empty": "Nothing here yet",
+    "error": "Something went wrong. Please try again",
+    "notConfigured": "This feature is being set up",
+    "whatsappUs": "Chat on WhatsApp",
+    "callUs": "Call us",
+    "minutes": "{count} min",
+    "perMonth": "/month",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "download": "Download",
+    "print": "Print / PDF",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "nav": {
+    "login": "Log in",
+    "home": "Home",
+    "terms": "Terms",
+    "privacy": "Privacy Policy",
+    "refund": "Refund & Guarantee",
+    "teachWithUs": "Teach with us",
+    "studentLogin": "Student login",
+    "contact": "Contact"
+  },
+  "auth": {
+    "phoneTitle": "Enter your mobile number",
+    "phoneSubtitle": "We will send a 6-digit OTP",
+    "phoneLabel": "Mobile number",
+    "phonePlaceholder": "98765 43210",
+    "sendOtp": "Send OTP",
+    "otpTitle": "Enter OTP",
+    "otpSentTo": "Sent to {phone}",
+    "otpLabel": "6-digit OTP",
+    "verify": "Continue",
+    "resendIn": "Resend in {seconds} s",
+    "resend": "Resend OTP",
+    "changeNumber": "Change number",
+    "staffLink": "Staff login",
+    "privacyNote": "Your number is never shown to teachers.",
+    "errors": {
+      "invalid_phone": "Enter a valid 10-digit mobile number",
+      "invalid_code": "The OTP is wrong or has expired",
+      "rate_limited": "Too many tries. Try again in {minutes} min",
+      "too_many_attempts": "Too many wrong OTPs. Try again in {minutes} min",
+      "account_blocked": "This account is paused. Please contact us for help",
+      "not_configured": "Login is being set up. Please try again later",
+      "invalid_credentials": "Wrong email or password",
+      "generic": "Something went wrong. Please try again"
+    },
+    "admin": {
+      "title": "Staff login",
+      "subtitle": "For the Sarita Tuition team only",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Log in",
+      "parentLink": "Parent or teacher? Log in with your mobile"
+    }
+  },
+  "status": {
+    "request": {
+      "new": "New",
+      "matched": "Teacher matched",
+      "demo_scheduled": "Demo scheduled",
+      "demo_done": "Demo done",
+      "paid": "Paid",
+      "active": "Active",
+      "at_risk": "At risk",
+      "churned": "Churned",
+      "cancelled": "Cancelled"
+    },
+    "teacher": {
+      "applied": "Applied",
+      "documents_verified": "Documents verified",
+      "interview_or_demo_done": "Interview done",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "blocked": "Blocked"
+    },
+    "session": {
+      "scheduled": "Scheduled",
+      "held": "Held",
+      "teacher_absent": "Teacher absent",
+      "student_absent": "Student absent",
+      "cancelled": "Cancelled",
+      "rescheduled": "Rescheduled"
+    },
+    "confirmation": {
+      "pending": "Awaiting parent",
+      "confirmed": "Parent confirmed",
+      "disputed": "Disputed",
+      "auto_confirmed": "Auto-confirmed"
+    },
+    "cycle": {
+      "due": "Due",
+      "paid": "Paid",
+      "overdue": "Overdue",
+      "refunded": "Refunded",
+      "partially_refunded": "Partly refunded"
+    },
+    "assignment": {
+      "pending_payment": "Awaiting payment",
+      "active": "Active",
+      "paused": "Paused",
+      "ended": "Ended"
+    },
+    "offer": {
+      "sent": "Sent",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "expired": "Expired"
+    },
+    "demo": {
+      "pending": "Pending",
+      "liked": "Liked",
+      "not_liked": "Not liked",
+      "no_show": "No show"
+    },
+    "homework": {
+      "done": "Done",
+      "partial": "Partial",
+      "not_done": "Not done",
+      "unmarked": "Not checked"
+    },
+    "payout": {
+      "pending": "Pending",
+      "paid": "Paid"
+    },
+    "alert": {
+      "open": "Open",
+      "acknowledged": "Seen",
+      "resolved": "Resolved"
+    }
+  },
+  "offline": {
+    "title": "You are offline",
+    "body": "Open the page again once you are back online."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The link is wrong or the page was removed."
+  }
+}

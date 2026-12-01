@@ -1,0 +1,12 @@
+{
+  "parent": {
+    "title": "पेरेंट",
+    "greeting": "नमस्ते, {name}",
+    "greetingNoName": "नमस्ते",
+    "requestsTitle": "आपकी रिक्वेस्ट",
+    "requestStatus": "{child} · {status}",
+    "emptyTitle": "अभी कोई ट्यूशन नहीं",
+    "emptyBody": "फ्री डेमो बुक करें। डेमो के बाद यहाँ क्लास, होमवर्क, टेस्ट और फीस दिखेंगे।",
+    "bookDemo": "फ्री डेमो बुक करें"
+  }
+}

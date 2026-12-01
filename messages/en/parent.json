@@ -1,0 +1,12 @@
+{
+  "parent": {
+    "title": "Parent",
+    "greeting": "Hello, {name}",
+    "greetingNoName": "Hello",
+    "requestsTitle": "Your requests",
+    "requestStatus": "{child} · {status}",
+    "emptyTitle": "No tuition yet",
+    "emptyBody": "Book a free demo. After the demo you will see classes, homework, tests and fees here.",
+    "bookDemo": "Book a free demo"
+  }
+}

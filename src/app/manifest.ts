@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import hi from "../../messages/hi.json";
+import hi from "../../messages/hi";
 
 // One manifest for the installed app. Hindi is the default language, so its copy is used.
 export default function manifest(): MetadataRoute.Manifest {

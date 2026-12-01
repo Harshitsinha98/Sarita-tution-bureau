@@ -13,6 +13,6 @@ export default async function TeacherLayout({ children, params }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   await requireArea("teacher", locale);
-  const t = await getTranslations("dashboard.teacher");
+  const t = await getTranslations("teacher");
   return <AppShell title={t("title")}>{children}</AppShell>;
 }

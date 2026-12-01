@@ -13,6 +13,6 @@ export default async function ParentLayout({ children, params }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   await requireArea("parent", locale);
-  const t = await getTranslations("dashboard.parent");
+  const t = await getTranslations("parent");
   return <AppShell title={t("title")}>{children}</AppShell>;
 }

@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { UtmCapture } from "@/components/UtmCapture";
 import { routing } from "@/i18n/routing";
 import { devanagariFont, latinFont } from "../fonts";
 import "../globals.css";
@@ -44,6 +45,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body className="min-h-dvh antialiased">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <ServiceWorkerRegister />
+        <UtmCapture />
       </body>
     </html>
   );

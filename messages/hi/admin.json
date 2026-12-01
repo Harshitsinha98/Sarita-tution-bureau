@@ -1,0 +1,70 @@
+{
+  "admin": {
+    "title": "एडमिन",
+    "roleAdmin": "एडमिन",
+    "roleOps": "ऑपरेशंस",
+    "nav": {
+      "home": "होम",
+      "requests": "रिक्वेस्ट",
+      "teachers": "टीचर",
+      "today": "आज की क्लास",
+      "students": "स्टूडेंट",
+      "payments": "फीस",
+      "payouts": "पेआउट",
+      "alerts": "अलर्ट",
+      "messages": "मैसेज",
+      "reports": "रिपोर्ट",
+      "kpis": "KPI",
+      "settings": "सेटिंग्स",
+      "audit": "ऑडिट लॉग"
+    },
+    "overview": {
+      "greeting": "नमस्ते, {name}",
+      "greetingNoName": "नमस्ते",
+      "newRequests": "नई रिक्वेस्ट",
+      "activeStudents": "चालू स्टूडेंट",
+      "classesToday": "आज की क्लास",
+      "openAlerts": "खुले अलर्ट",
+      "teachersPending": "टीचर जाँच बाकी",
+      "feesDue": "फीस बाकी",
+      "pendingMessages": "भेजने बाकी मैसेज",
+      "payoutsPending": "पेआउट बाकी",
+      "quickTitle": "आज क्या करना है",
+      "notConfigured": "डेटाबेस अभी जुड़ा नहीं है। Vercel में Supabase की keys डालें।"
+    },
+    "requests": {
+      "title": "रिक्वेस्ट पाइपलाइन",
+      "subtitle": "हर रिक्वेस्ट को आगे बढ़ाएँ: नई → टीचर → डेमो → फीस → चालू",
+      "empty": "इस कॉलम में कुछ नहीं",
+      "open": "खोलें",
+      "child": "बच्चा",
+      "parent": "पेरेंट",
+      "phone": "फ़ोन",
+      "classBoard": "कक्षा / बोर्ड",
+      "subjects": "विषय",
+      "locality": "एरिया",
+      "slots": "समय",
+      "budget": "बजट",
+      "source": "कहाँ से आए",
+      "sourceDirect": "सीधे",
+      "created": "आई",
+      "ago": "{when}",
+      "changeStatus": "स्थिति बदलें",
+      "moveTo": "इसमें ले जाएँ",
+      "addNote": "नोट जोड़ें",
+      "notePlaceholder": "जैसे: पेरेंट से बात हुई, शनिवार को डेमो चाहिए",
+      "history": "इतिहास",
+      "event": {
+        "created": "रिक्वेस्ट आई",
+        "status_changed": "{from} → {to}",
+        "note": "नोट",
+        "contacted": "संपर्क किया"
+      },
+      "callParent": "कॉल करें",
+      "whatsappParent": "WhatsApp करें",
+      "whatsappHello": "नमस्ते {name}, सरिता ट्यूशन ब्यूरो से बात कर रहे हैं। {child} के फ्री डेमो के लिए आपकी रिक्वेस्ट मिली है।",
+      "notFound": "रिक्वेस्ट नहीं मिली",
+      "backToPipeline": "← पाइपलाइन"
+    }
+  }
+}

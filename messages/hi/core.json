@@ -1,0 +1,184 @@
+{
+  "meta": {
+    "title": "सरिता ट्यूशन ब्यूरो | वाराणसी में भरोसेमंद होम ट्यूशन",
+    "description": "वेरिफाइड होम ट्यूटर, पहली क्लास फ्री और हर क्लास का पूरा हिसाब। वाराणसी के पेरेंट्स के लिए।",
+    "appName": "सरिता ट्यूशन",
+    "appDescription": "वाराणसी में वेरिफाइड होम ट्यूशन"
+  },
+  "common": {
+    "brand": "सरिता ट्यूशन ब्यूरो",
+    "brandShort": "सरिता ट्यूशन",
+    "city": "वाराणसी",
+    "loading": "लोड हो रहा है…",
+    "logout": "लॉग आउट",
+    "backHome": "होम पर जाएँ",
+    "back": "वापस",
+    "languageLabel": "भाषा बदलें",
+    "switchToOther": "English",
+    "comingSoon": "जल्द",
+    "footer": "© {year} सरिता ट्यूशन ब्यूरो, वाराणसी",
+    "save": "सेव करें",
+    "saved": "सेव हो गया",
+    "cancel": "रद्द करें",
+    "submit": "भेजें",
+    "continue": "आगे बढ़ें",
+    "edit": "बदलें",
+    "delete": "हटाएँ",
+    "yes": "हाँ",
+    "no": "नहीं",
+    "none": "कुछ नहीं",
+    "optional": "(वैकल्पिक)",
+    "required": "ज़रूरी है",
+    "search": "खोजें",
+    "all": "सभी",
+    "view": "देखें",
+    "details": "विवरण",
+    "notes": "नोट्स",
+    "status": "स्थिति",
+    "date": "तारीख",
+    "time": "समय",
+    "amount": "रकम",
+    "actions": "कार्य",
+    "total": "कुल",
+    "empty": "अभी कुछ नहीं है",
+    "error": "कुछ गड़बड़ हो गई। फिर से कोशिश करें",
+    "notConfigured": "यह सुविधा अभी सेट हो रही है",
+    "whatsappUs": "WhatsApp पर बात करें",
+    "callUs": "कॉल करें",
+    "minutes": "{count} मिनट",
+    "perMonth": "/महीना",
+    "today": "आज",
+    "tomorrow": "कल",
+    "download": "डाउनलोड करें",
+    "print": "प्रिंट / PDF",
+    "copy": "कॉपी करें",
+    "copied": "कॉपी हो गया"
+  },
+  "nav": {
+    "login": "लॉग इन",
+    "home": "होम",
+    "terms": "नियम और शर्तें",
+    "privacy": "प्राइवेसी पॉलिसी",
+    "refund": "रिफंड और गारंटी",
+    "teachWithUs": "टीचर बनें",
+    "studentLogin": "स्टूडेंट लॉग इन",
+    "contact": "संपर्क"
+  },
+  "auth": {
+    "phoneTitle": "अपना मोबाइल नंबर डालें",
+    "phoneSubtitle": "हम 6 अंकों का OTP भेजेंगे",
+    "phoneLabel": "मोबाइल नंबर",
+    "phonePlaceholder": "98765 43210",
+    "sendOtp": "OTP भेजें",
+    "otpTitle": "OTP डालें",
+    "otpSentTo": "{phone} पर भेजा गया",
+    "otpLabel": "6 अंकों का OTP",
+    "verify": "आगे बढ़ें",
+    "resendIn": "{seconds} सेकंड में दोबारा भेजें",
+    "resend": "OTP दोबारा भेजें",
+    "changeNumber": "नंबर बदलें",
+    "staffLink": "स्टाफ लॉग इन",
+    "privacyNote": "आपका नंबर किसी टीचर को नहीं दिखाया जाता।",
+    "errors": {
+      "invalid_phone": "सही 10 अंकों का मोबाइल नंबर डालें",
+      "invalid_code": "OTP गलत है या उसका समय खत्म हो गया",
+      "rate_limited": "बहुत ज़्यादा कोशिशें। {minutes} मिनट बाद फिर कोशिश करें",
+      "too_many_attempts": "बहुत बार गलत OTP। {minutes} मिनट बाद फिर कोशिश करें",
+      "account_blocked": "यह अकाउंट अभी बंद है। सहायता के लिए हमसे संपर्क करें",
+      "not_configured": "लॉग इन अभी सेट हो रहा है। थोड़ी देर बाद कोशिश करें",
+      "invalid_credentials": "ईमेल या पासवर्ड गलत है",
+      "generic": "कुछ गड़बड़ हो गई। फिर से कोशिश करें"
+    },
+    "admin": {
+      "title": "स्टाफ लॉग इन",
+      "subtitle": "सिर्फ़ सरिता ट्यूशन टीम के लिए",
+      "email": "ईमेल",
+      "password": "पासवर्ड",
+      "submit": "लॉग इन करें",
+      "parentLink": "पेरेंट या टीचर? मोबाइल से लॉग इन करें"
+    }
+  },
+  "status": {
+    "request": {
+      "new": "नई",
+      "matched": "टीचर मिला",
+      "demo_scheduled": "डेमो तय",
+      "demo_done": "डेमो हुआ",
+      "paid": "फीस मिली",
+      "active": "चालू",
+      "at_risk": "खतरे में",
+      "churned": "छोड़ दिया",
+      "cancelled": "रद्द"
+    },
+    "teacher": {
+      "applied": "आवेदन आया",
+      "documents_verified": "डॉक्यूमेंट जाँचे",
+      "interview_or_demo_done": "इंटरव्यू हुआ",
+      "approved": "मंज़ूर",
+      "rejected": "अस्वीकार",
+      "blocked": "ब्लॉक"
+    },
+    "session": {
+      "scheduled": "तय",
+      "held": "हुई",
+      "teacher_absent": "टीचर नहीं आए",
+      "student_absent": "बच्चा नहीं था",
+      "cancelled": "रद्द",
+      "rescheduled": "दूसरे दिन"
+    },
+    "confirmation": {
+      "pending": "पुष्टि बाकी",
+      "confirmed": "पेरेंट ने पुष्टि की",
+      "disputed": "शिकायत",
+      "auto_confirmed": "अपने आप पुष्टि"
+    },
+    "cycle": {
+      "due": "बाकी",
+      "paid": "जमा",
+      "overdue": "देर हो गई",
+      "refunded": "वापस",
+      "partially_refunded": "कुछ वापस"
+    },
+    "assignment": {
+      "pending_payment": "फीस बाकी",
+      "active": "चालू",
+      "paused": "रुका हुआ",
+      "ended": "खत्म"
+    },
+    "offer": {
+      "sent": "भेजा गया",
+      "accepted": "मंज़ूर",
+      "declined": "मना किया",
+      "expired": "समय खत्म"
+    },
+    "demo": {
+      "pending": "होना बाकी",
+      "liked": "पसंद आया",
+      "not_liked": "पसंद नहीं आया",
+      "no_show": "नहीं हुआ"
+    },
+    "homework": {
+      "done": "पूरा",
+      "partial": "आधा",
+      "not_done": "नहीं किया",
+      "unmarked": "देखना बाकी"
+    },
+    "payout": {
+      "pending": "बाकी",
+      "paid": "भुगतान हुआ"
+    },
+    "alert": {
+      "open": "खुला",
+      "acknowledged": "देखा",
+      "resolved": "हल"
+    }
+  },
+  "offline": {
+    "title": "इंटरनेट नहीं है",
+    "body": "कनेक्शन वापस आते ही पेज फिर से खोलें।"
+  },
+  "notFound": {
+    "title": "यह पेज नहीं मिला",
+    "body": "लिंक गलत है या पेज हटा दिया गया है।"
+  }
+}

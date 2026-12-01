@@ -1,33 +1,54 @@
-import { MessageCircle } from "lucide-react";
-import { toLocale } from "@/i18n/routing";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
-import { buttonClasses } from "@/components/ui/button-styles";
-import { getSupportWhatsApp } from "@/lib/config";
+import { RequestForm, type Choice } from "@/components/request/RequestForm";
+import { getPathname } from "@/i18n/navigation";
+import { toLocale } from "@/i18n/routing";
+import { getCurrentProfile } from "@/lib/auth/session";
+import { getSupportWhatsApp, whatsappLink } from "@/lib/config";
+import { formatPaise } from "@/lib/money";
+import { getPublicCatalog, label, localityLabel } from "@/lib/settings";
+import { SLOTS } from "@/lib/validation/request";
 
 type Props = { params: Promise<{ locale: string }> };
 
-// Temporary until the request form ships in M2: routes parents to WhatsApp so no lead is lost.
+export const dynamic = "force-dynamic";
+
 export default async function RequestPage({ params }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   const t = await getTranslations("request");
-  const whatsapp = getSupportWhatsApp();
-  const href = whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(t("whatsappPrefill"))}` : null;
+  const [catalog, profile] = await Promise.all([getPublicCatalog(), getCurrentProfile()]);
+
+  const money = (p: number) => formatPaise(p, locale);
+  const budgets: Choice[] = catalog.budgetBands.map((b) => ({
+    code: b.code,
+    label:
+      b.max_paise === null
+        ? t("band.above", { min: money(b.min_paise) })
+        : b.min_paise === 0
+          ? t("band.upto", { max: money(b.max_paise) })
+          : t("band.range", { min: money(b.min_paise), max: money(b.max_paise) }),
+  }));
 
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-md px-4 py-10">
-        <div className="rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-line">
-          <h1 className="text-2xl font-bold">{t("title")}</h1>
-          <p className="mt-2 text-muted">{href ? t("body") : t("noContact")}</p>
-          {href && (
-            <a href={href} target="_blank" rel="noopener noreferrer" className={buttonClasses({ full: true, className: "mt-6" })}>
-              <MessageCircle className="size-5" aria-hidden="true" />
-              {t("whatsappCta")}
-            </a>
-          )}
+      <main className="mx-auto max-w-lg px-4 py-8">
+        <div className="rounded-[var(--radius-card)] bg-white p-5 ring-1 ring-line md:p-7">
+          <RequestForm
+            classes={catalog.classes.map((c) => ({ code: c.code, label: label(c, locale) }))}
+            boards={catalog.boards.map((c) => ({ code: c.code, label: label(c, locale) }))}
+            subjects={catalog.subjects.map((c) => ({ code: c.code, label: label(c, locale) }))}
+            budgets={budgets}
+            localities={catalog.localities.map((l) => ({ code: l.id, label: localityLabel(l, locale) }))}
+            slots={SLOTS.map((s) => ({ code: s, label: t(`slot.${s}`) }))}
+            consentVersion={catalog.consentVersion}
+            isLoggedInParent={profile?.role === "parent"}
+            defaultParentName={profile?.role === "parent" ? (profile.fullName ?? "") : ""}
+            whatsappHref={whatsappLink(getSupportWhatsApp(), t("whatsappPrefill"))}
+            termsHref={getPathname({ href: "/terms", locale })}
+            privacyHref={getPathname({ href: "/privacy", locale })}
+          />
         </div>
       </main>
     </>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import en from "../../messages/en.json";
-import hi from "../../messages/hi.json";
+import en from "../../messages/en";
+import hi from "../../messages/hi";
 
 type Tree = { [key: string]: string | Tree };
 
@@ -16,8 +16,8 @@ function flatten(tree: Tree, prefix = ""): Record<string, string> {
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort();
 
 describe("translations", () => {
-  const hiFlat = flatten(hi as Tree);
-  const enFlat = flatten(en as Tree);
+  const hiFlat = flatten(hi as unknown as Tree);
+  const enFlat = flatten(en as unknown as Tree);
 
   it("Hindi and English have exactly the same keys", () => {
     expect(Object.keys(enFlat).sort()).toEqual(Object.keys(hiFlat).sort());

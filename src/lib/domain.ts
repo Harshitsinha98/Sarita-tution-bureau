@@ -1,0 +1,42 @@
+/** Status lists shared by pages, actions and tests. Must match CHECK constraints in the migrations. */
+
+export const REQUEST_STATUSES = [
+  "new",
+  "matched",
+  "demo_scheduled",
+  "demo_done",
+  "paid",
+  "active",
+  "at_risk",
+  "churned",
+  "cancelled",
+] as const;
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+
+/** Columns shown on the pipeline board (cancelled requests are listed separately). */
+export const PIPELINE_COLUMNS: readonly RequestStatus[] = [
+  "new",
+  "matched",
+  "demo_scheduled",
+  "demo_done",
+  "paid",
+  "active",
+  "at_risk",
+  "churned",
+];
+
+export const TEACHER_STATUSES = [
+  "applied",
+  "documents_verified",
+  "interview_or_demo_done",
+  "approved",
+  "rejected",
+  "blocked",
+] as const;
+export type TeacherStatus = (typeof TEACHER_STATUSES)[number];
+
+export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const; // ISO: 1 = Monday
+
+export const REPLACEMENT_REASONS = ["teacher_late", "teaching_quality", "behaviour", "timing", "other"] as const;
+export const REFUND_REASONS = ["guarantee", "teacher_absent_credit", "leaving", "duplicate_payment", "other"] as const;
+export const DISPUTE_REASONS = ["class_not_held", "teacher_late", "short_class", "other"] as const;

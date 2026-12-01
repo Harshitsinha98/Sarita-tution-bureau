@@ -1,5 +1,5 @@
 import Link from "next/link";
-import hi from "../../messages/hi.json";
+import hi from "../../messages/hi";
 import "./globals.css";
 
 // Fallback for URLs outside any locale (rare). Localised 404s live in app/[locale]/not-found.tsx.

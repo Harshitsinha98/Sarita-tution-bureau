@@ -1,4 +1,4 @@
-import type messages from "../../messages/hi.json";
+import type messages from "../../messages/hi";
 import type { routing } from "@/i18n/routing";
 
 // Makes translation keys type-checked: a missing or misspelled key fails `npm run typecheck`.

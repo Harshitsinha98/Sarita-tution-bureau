@@ -1,0 +1,70 @@
+{
+  "admin": {
+    "title": "Admin",
+    "roleAdmin": "Admin",
+    "roleOps": "Operations",
+    "nav": {
+      "home": "Home",
+      "requests": "Requests",
+      "teachers": "Teachers",
+      "today": "Today",
+      "students": "Students",
+      "payments": "Fees",
+      "payouts": "Payouts",
+      "alerts": "Alerts",
+      "messages": "Messages",
+      "reports": "Reports",
+      "kpis": "KPIs",
+      "settings": "Settings",
+      "audit": "Audit log"
+    },
+    "overview": {
+      "greeting": "Hello, {name}",
+      "greetingNoName": "Hello",
+      "newRequests": "New requests",
+      "activeStudents": "Active students",
+      "classesToday": "Classes today",
+      "openAlerts": "Open alerts",
+      "teachersPending": "Teachers to verify",
+      "feesDue": "Fees due",
+      "pendingMessages": "Messages to send",
+      "payoutsPending": "Payouts pending",
+      "quickTitle": "What needs doing",
+      "notConfigured": "The database is not connected yet. Add the Supabase keys in Vercel."
+    },
+    "requests": {
+      "title": "Request pipeline",
+      "subtitle": "Move each request forward: new → teacher → demo → fees → active",
+      "empty": "Nothing in this column",
+      "open": "Open",
+      "child": "Child",
+      "parent": "Parent",
+      "phone": "Phone",
+      "classBoard": "Class / board",
+      "subjects": "Subjects",
+      "locality": "Area",
+      "slots": "Time",
+      "budget": "Budget",
+      "source": "Source",
+      "sourceDirect": "Direct",
+      "created": "Received",
+      "ago": "{when}",
+      "changeStatus": "Change status",
+      "moveTo": "Move to",
+      "addNote": "Add note",
+      "notePlaceholder": "e.g. spoke to parent, wants demo on Saturday",
+      "history": "History",
+      "event": {
+        "created": "Request received",
+        "status_changed": "{from} → {to}",
+        "note": "Note",
+        "contacted": "Contacted"
+      },
+      "callParent": "Call",
+      "whatsappParent": "WhatsApp",
+      "whatsappHello": "Hello {name}, this is Sarita Tuition Bureau. We received your free demo request for {child}.",
+      "notFound": "Request not found",
+      "backToPipeline": "← Pipeline"
+    }
+  }
+}
