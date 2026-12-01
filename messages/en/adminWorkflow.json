@@ -1,0 +1,38 @@
+{
+  "workflow": {
+    "matchTitle": "Suggested teachers",
+    "matchHint": "The system suggests, you decide",
+    "noMatch": "No approved teacher found for this class/board/subject",
+    "score": "Score {score}",
+    "sendOffer": "Send offer",
+    "reason": {
+      "same_area": "Same area",
+      "other_area": "Different area",
+      "time_match": "Time match {matched}/{wanted}",
+      "subjects": "Subjects {covered}/{wanted}",
+      "rating": "⭐ {value} ({count})",
+      "new_teacher": "New teacher",
+      "load": "Students {students}/{max}",
+      "full": "Fully booked",
+      "experience": "{years} yrs experience"
+    },
+    "offersTitle": "Offers",
+    "declineReason": "Reason: {reason}",
+    "markAccepted": "Said yes on phone",
+    "cancelOffer": "Withdraw offer",
+    "demoTitle": "Demo class",
+    "demoNeedsOffer": "A teacher must accept an offer first",
+    "demoWhen": "Demo time",
+    "scheduleDemo": "Schedule demo",
+    "demoWith": "{teacher} · {when}",
+    "outcome": "How did the demo go",
+    "baselineTitle": "Starting test (baseline)",
+    "baselineHint": "A short test per subject on demo day. The report card shows this as \"Start\".",
+    "subject": "Subject",
+    "scoreLabel": "Score",
+    "maxLabel": "Out of",
+    "demoNotes": "Notes",
+    "saveOutcome": "Save",
+    "baselineSaved": "Baseline: {list}"
+  }
+}

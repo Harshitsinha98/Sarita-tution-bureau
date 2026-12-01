@@ -1,1 +1,55 @@
-{}
+{
+  "notify": {
+    "templates": {
+      "session_confirm_request": "Did {child}'s class happen today? ({time})\nYes: {yes}\nNo: {no}",
+      "weekly_summary": "Hello! {child}'s update for this week:\n✅ Classes: {held}/{planned} held, teacher {on_time_text}\n📘 Studied: {topics}\n✍️ Homework: {hw_done}/{hw_total} complete\n👍 Good: {positive}\n🎯 Focus: {focus}\nNext week: {next_plan}",
+      "teacher_late_alert": "{child}'s class at {time} today has not been marked yet. If the teacher is late or absent we can send a replacement right away. Reply or call: {support}",
+      "fee_reminder": "{child}'s fee of {amount} is due by {due}. Pay here: {link}",
+      "payment_receipt": "Thank you! We received {amount} for {child} ({period}). Receipt: {link}",
+      "renewal_reminder": "{child}'s current cycle ends on {date}. Next month's fee is {amount}: {link}",
+      "monthly_report": "{child}'s report card for {month}: attendance {attendance}%, homework {homework}%, marks {baseline}% → {now}% 📈\nSee it: {link}",
+      "teacher_offer": "Hello {teacher}! New student: {child}, {class}, {subjects}, {locality}. Reply Yes/No in the app: {link}",
+      "demo_scheduled": "{child}'s free demo class is fixed: {when}. Teacher: {teacher} (verified ✅). Profile: {link}",
+      "payout_done": "Hello {teacher}! Your payment of {amount} for {period} has been sent. UTR: {utr}",
+      "generic": "{text}"
+    },
+    "onTime": "on time",
+    "lateTimes": "late {count} times",
+    "none": "—",
+    "keepGoing": "Keep up the effort",
+    "nextPlanDefault": "Revision of past topics and a new chapter"
+  },
+  "messagesAdmin": {
+    "title": "Messages",
+    "subtitle": "Until the WhatsApp API is connected, send each message from your own WhatsApp in one tap",
+    "tabPending": "To send",
+    "tabAll": "All",
+    "empty": "No messages waiting 🎉",
+    "openWhatsapp": "Open WhatsApp",
+    "markSent": "Sent ✓",
+    "skip": "Skip",
+    "to": "To: {name}",
+    "noPhone": "No number",
+    "template": "Template",
+    "channel": {
+      "whatsapp": "WhatsApp API",
+      "sms": "SMS",
+      "manual_whatsapp": "Manual WhatsApp"
+    },
+    "statusLabel": {
+      "queued": "Queued",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Read",
+      "failed": "Failed",
+      "manual_pending": "To send",
+      "manual_sent": "Sent (manual)",
+      "skipped_opt_out": "Skipped (opt-out)"
+    },
+    "templates": "WhatsApp templates",
+    "templatesHint": "Create and get templates approved in Meta with these names. Keep variables in this order.",
+    "apiStatus": "WhatsApp API: {status}",
+    "apiOn": "Connected",
+    "apiOff": "Not connected (manual mode)"
+  }
+}

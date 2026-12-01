@@ -1,0 +1,38 @@
+{
+  "workflow": {
+    "matchTitle": "सुझाए गए टीचर",
+    "matchHint": "सिस्टम का सुझाव है, आख़िरी फ़ैसला आपका",
+    "noMatch": "कोई मंज़ूर टीचर इस कक्षा/बोर्ड/विषय के लिए नहीं मिला",
+    "score": "स्कोर {score}",
+    "sendOffer": "ऑफ़र भेजें",
+    "reason": {
+      "same_area": "उसी एरिया में",
+      "other_area": "दूसरा एरिया",
+      "time_match": "समय मिलता है {matched}/{wanted}",
+      "subjects": "विषय {covered}/{wanted}",
+      "rating": "⭐ {value} ({count})",
+      "new_teacher": "नया टीचर",
+      "load": "स्टूडेंट {students}/{max}",
+      "full": "पूरा भरा हुआ",
+      "experience": "{years} साल अनुभव"
+    },
+    "offersTitle": "ऑफ़र",
+    "declineReason": "कारण: {reason}",
+    "markAccepted": "फ़ोन पर हाँ बोले",
+    "cancelOffer": "ऑफ़र हटाएँ",
+    "demoTitle": "डेमो क्लास",
+    "demoNeedsOffer": "पहले कोई टीचर ऑफ़र मंज़ूर करे",
+    "demoWhen": "डेमो का समय",
+    "scheduleDemo": "डेमो तय करें",
+    "demoWith": "{teacher} · {when}",
+    "outcome": "डेमो कैसा रहा",
+    "baselineTitle": "शुरुआती टेस्ट (बेसलाइन)",
+    "baselineHint": "हर विषय में डेमो के दिन का छोटा टेस्ट। रिपोर्ट कार्ड में \"शुरुआत\" यही दिखेगा।",
+    "subject": "विषय",
+    "scoreLabel": "नंबर",
+    "maxLabel": "कुल में से",
+    "demoNotes": "नोट्स",
+    "saveOutcome": "सेव करें",
+    "baselineSaved": "बेसलाइन: {list}"
+  }
+}

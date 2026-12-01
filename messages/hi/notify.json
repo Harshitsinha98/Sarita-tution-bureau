@@ -1,1 +1,55 @@
-{}
+{
+  "notify": {
+    "templates": {
+      "session_confirm_request": "Aaj {child} ki class hui? ({time})\nHaan: {yes}\nNahi: {no}",
+      "weekly_summary": "Namaste! {child} ka is hafte ka update:\n✅ Classes: {held}/{planned} hui, teacher {on_time_text}\n📘 Padha: {topics}\n✍️ Homework: {hw_done}/{hw_total} complete\n👍 Achha: {positive}\n🎯 Focus: {focus}\nAgle hafte: {next_plan}",
+      "teacher_late_alert": "{child} ki aaj {time} ki class abhi tak mark nahi hui. Teacher late ya absent hain to hum turant doosra teacher de sakte hain. Reply karein ya call karein: {support}",
+      "fee_reminder": "{child} ki fees {amount} {due} tak jama karni hai. Pay karein: {link}",
+      "payment_receipt": "Dhanyavaad! {child} ki {period} ki fees {amount} mil gayi. Receipt: {link}",
+      "renewal_reminder": "{child} ka is mahine ka cycle {date} ko khatam ho raha hai. Agle mahine ki fees {amount}: {link}",
+      "monthly_report": "{child} ka {month} ka report card: hazri {attendance}%, homework {homework}%, marks {baseline}% se {now}% 📈\nPoora dekhein: {link}",
+      "teacher_offer": "Namaste {teacher}! Naya student: {child}, {class}, {subjects}, {locality}. Haan/Nahi app mein batayein: {link}",
+      "demo_scheduled": "{child} ki free demo class tay ho gayi: {when}. Teacher: {teacher} (verified ✅). Profile: {link}",
+      "payout_done": "Namaste {teacher}! {period} ka payment {amount} bhej diya gaya hai. UTR: {utr}",
+      "generic": "{text}"
+    },
+    "onTime": "time par aaye",
+    "lateTimes": "{count} baar late aaye",
+    "none": "—",
+    "keepGoing": "Mehnat jaari rakhein",
+    "nextPlanDefault": "Pichhle topics ka revision aur naya chapter"
+  },
+  "messagesAdmin": {
+    "title": "मैसेज",
+    "subtitle": "WhatsApp API जुड़ने तक हर मैसेज एक बटन से अपने WhatsApp से भेजें",
+    "tabPending": "भेजने बाकी",
+    "tabAll": "सभी",
+    "empty": "कोई मैसेज बाकी नहीं 🎉",
+    "openWhatsapp": "WhatsApp खोलें",
+    "markSent": "भेज दिया ✓",
+    "skip": "छोड़ें",
+    "to": "किसे: {name}",
+    "noPhone": "नंबर नहीं है",
+    "template": "टेम्पलेट",
+    "channel": {
+      "whatsapp": "WhatsApp API",
+      "sms": "SMS",
+      "manual_whatsapp": "मैन्युअल WhatsApp"
+    },
+    "statusLabel": {
+      "queued": "कतार में",
+      "sent": "भेजा",
+      "delivered": "पहुँचा",
+      "read": "पढ़ा",
+      "failed": "फेल",
+      "manual_pending": "भेजना बाकी",
+      "manual_sent": "भेजा (मैन्युअल)",
+      "skipped_opt_out": "छोड़ा (opt-out)"
+    },
+    "templates": "WhatsApp टेम्पलेट",
+    "templatesHint": "Meta में इन्हीं नामों से टेम्पलेट बनाकर अप्रूव कराएँ। वेरिएबल इसी क्रम में रखें।",
+    "apiStatus": "WhatsApp API: {status}",
+    "apiOn": "जुड़ा हुआ",
+    "apiOff": "नहीं जुड़ा (मैन्युअल मोड)"
+  }
+}
