@@ -7,5 +7,6 @@ export function adminNav(t: T): NavItem[] {
   return [
     { href: "/admin", label: t("nav.home"), icon: "home" },
     { href: "/admin/requests", label: t("nav.requests"), icon: "requests" },
+    { href: "/admin/teachers", label: t("nav.teachers"), icon: "teachers" },
   ];
 }

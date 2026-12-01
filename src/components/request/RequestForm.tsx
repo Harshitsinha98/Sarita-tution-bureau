@@ -6,11 +6,12 @@ import { useId, useState } from "react";
 import { PhoneLoginForm } from "@/components/auth/PhoneLoginForm";
 import { readUtm } from "@/components/UtmCapture";
 import { buttonClasses } from "@/components/ui/button-styles";
+import { Chips } from "@/components/ui/Chips";
 import { Alert, Field, inputClass } from "@/components/ui/primitives";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
 
-export type Choice = { code: string; label: string };
+export type { Choice } from "@/components/ui/Chips";
+import type { Choice } from "@/components/ui/Chips";
 
 type Props = {
   classes: Choice[];
@@ -28,44 +29,6 @@ type Props = {
 };
 
 type Errors = Partial<Record<"parentName" | "childName" | "class" | "board" | "subjects" | "locality" | "slots" | "budget" | "consent", true>>;
-
-function Chips({
-  options,
-  selected,
-  onToggle,
-  labelledBy,
-  multiple,
-}: {
-  options: Choice[];
-  selected: string[];
-  onToggle: (code: string) => void;
-  labelledBy: string;
-  multiple: boolean;
-}) {
-  return (
-    <div role={multiple ? "group" : "radiogroup"} aria-labelledby={labelledBy} className="flex flex-wrap gap-2">
-      {options.map((option) => {
-        const on = selected.includes(option.code);
-        return (
-          <button
-            key={option.code}
-            type="button"
-            role={multiple ? undefined : "radio"}
-            aria-pressed={multiple ? on : undefined}
-            aria-checked={multiple ? undefined : on}
-            onClick={() => onToggle(option.code)}
-            className={cn(
-              "min-h-11 rounded-full px-4 text-[15px] font-semibold ring-1 transition-colors",
-              on ? "bg-brand-600 text-white ring-brand-600" : "bg-white text-ink ring-line hover:bg-brand-50",
-            )}
-          >
-            {option.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 export function RequestForm(props: Props) {
   const t = useTranslations("request");
