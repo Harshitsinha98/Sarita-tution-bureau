@@ -1,28 +1,35 @@
-import { BookOpenCheck, CalendarClock, ShieldCheck } from "lucide-react";
+import { BadgeCheck, BookOpenCheck, CalendarClock, HandCoins, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { ProgressChart } from "@/components/charts/ProgressChart";
 import { EmptyState } from "@/components/EmptyState";
+import { JoinClassButton } from "@/components/JoinClassButton";
+import { JoinNotice } from "@/components/JoinNotice";
 import { TeacherCard } from "@/components/parent/TeacherCard";
 import { buttonClasses } from "@/components/ui/button-styles";
 import { Alert, Badge, Card, SectionTitle, Stat } from "@/components/ui/primitives";
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { Link } from "@/i18n/navigation";
+import { Link, getPathname } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
 import { requireArea } from "@/lib/auth/session";
 import { payablePaise } from "@/lib/billing";
 import { classLabel, formatDate, formatDateTime, subjectsLabel } from "@/lib/format";
 import { computeMetrics, progressPoints, type MetricAssessment } from "@/lib/metrics";
-import { formatPaise } from "@/lib/money";
+import { feeSplit, formatPaise } from "@/lib/money";
 import { loadParentAssignments } from "@/lib/parent-data";
 import { getPublicCatalog } from "@/lib/settings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { istDate, istToUtc } from "@/lib/time";
 import { payCycleAction } from "./actions";
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ join?: string }> };
 
-export default async function ParentHome({ params }: Props) {
+/** Online classes can be opened from a little before the start until shortly after the end. */
+const JOIN_BEFORE_MS = 15 * 60_000;
+const JOIN_AFTER_MS = 30 * 60_000;
+
+export default async function ParentHome({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
+  const joinError = (await searchParams).join;
   const profile = await requireArea("parent", locale);
   const t = await getTranslations();
   const catalog = await getPublicCatalog();
@@ -34,7 +41,7 @@ export default async function ParentHome({ params }: Props) {
 
   const [{ data: sessions }, { data: homework }, { data: assessments }, { data: cycles }, { data: demos }, { data: requests }] = await Promise.all([
     ids.length
-      ? supabase.from("sessions").select("assignment_id, status, is_late, scheduled_start, topic_text").in("assignment_id", ids).gte("scheduled_start", monthStart).order("scheduled_start")
+      ? supabase.from("sessions").select("id, assignment_id, status, is_late, scheduled_start, scheduled_end, topic_text, mode").in("assignment_id", ids).gte("scheduled_start", monthStart).order("scheduled_start")
       : Promise.resolve({ data: [] }),
     ids.length
       ? supabase.from("homework").select("completion, sessions!inner(assignment_id, scheduled_start)").in("sessions.assignment_id", ids).gte("sessions.scheduled_start", monthStart)
@@ -47,7 +54,23 @@ export default async function ParentHome({ params }: Props) {
     supabase.from("requests").select("id, status, created_at, students(first_name)").order("created_at", { ascending: false }).limit(5),
   ]);
 
-  const sessionRows = (sessions ?? []) as { assignment_id: string; status: string; is_late: boolean; scheduled_start: string; topic_text: string | null }[];
+  const sessionRows = (sessions ?? []) as {
+    id: string;
+    assignment_id: string;
+    status: string;
+    is_late: boolean;
+    scheduled_start: string;
+    scheduled_end: string;
+    topic_text: string | null;
+    mode: "home" | "online";
+  }[];
+  const nowMs = Date.now();
+  const joinable = (s: (typeof sessionRows)[number]) =>
+    s.mode === "online" &&
+    (s.status === "scheduled" || s.status === "held") &&
+    Date.parse(s.scheduled_start) - JOIN_BEFORE_MS <= nowMs &&
+    nowMs <= Date.parse(s.scheduled_end) + JOIN_AFTER_MS;
+  const back = getPathname({ href: "/parent", locale });
   const homeworkRows = (homework ?? []) as unknown as { completion: "done"; sessions: { assignment_id: string } }[];
   const assessmentRows = (assessments ?? []) as (MetricAssessment & { assignment_id: string })[];
   const cycleRows = (cycles ?? []) as { id: string; assignment_id: string; amount_paise: number; credit_applied_paise: number; tax_paise: number; status: string }[];
@@ -60,6 +83,7 @@ export default async function ParentHome({ params }: Props) {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">{profile.fullName ? t("parent.greeting", { name: profile.fullName }) : t("parent.greetingNoName")}</h1>
+      <JoinNotice code={joinError} />
 
       {demoRows.map((d) => (
         <Card key={d.demo_id} className="ring-brand-200">
@@ -80,6 +104,8 @@ export default async function ParentHome({ params }: Props) {
           assessments: myTests,
         });
         const next = mySessions.find((s) => s.scheduled_start > nowIso && s.status === "scheduled");
+        const liveOnline = mySessions.find(joinable);
+        const split = feeSplit(a.fee_paise_per_cycle, Number(a.commission_pct));
         const due = cycleRows.find((c) => c.assignment_id === a.assignment_id);
         const inGuarantee = a.guarantee_ends_at && a.guarantee_ends_at > nowIso;
         const points = progressPoints(myTests, dateLabel, t("parent.child.baseline"));
@@ -91,6 +117,7 @@ export default async function ParentHome({ params }: Props) {
                 {a.child_first_name} · {classLabel(catalog, a.class, locale)}
               </h2>
               <Badge tone={a.status === "active" ? "success" : "warning"}>{t(`status.assignment.${a.status}`)}</Badge>
+              <Badge tone="neutral">{t(`mode.${a.mode ?? "home"}`)}</Badge>
             </div>
             <p className="-mt-2 text-sm text-muted">{subjectsLabel(catalog, a.subjects, locale)}</p>
 
@@ -107,6 +134,13 @@ export default async function ParentHome({ params }: Props) {
               </Card>
             )}
 
+            {liveOnline && (
+              <Card className="space-y-2 ring-brand-200">
+                <p className="font-bold">{t("parent.child.onlineNow", { time: formatDateTime(liveOnline.scheduled_start, locale) })}</p>
+                <JoinClassButton sessionId={liveOnline.id} back={back} label={t("parent.child.joinClass")} />
+              </Card>
+            )}
+
             <Card>
               <TeacherCard teacherId={a.teacher_id} name={a.teacher_name} qualification={a.qualification} experienceYears={a.experience_years} ratingAvg={a.rating_avg} ratingCount={a.rating_count} hasPhoto={a.has_photo} />
             </Card>
@@ -120,18 +154,37 @@ export default async function ParentHome({ params }: Props) {
 
             <Card>
               <SectionTitle>{t("parent.child.progress")}</SectionTitle>
+              {metrics.verified_scores && (
+                <p className="-mt-2 mb-2 flex items-center gap-1 text-sm font-semibold text-success">
+                  <BadgeCheck className="size-4" aria-hidden="true" />
+                  {t("parent.child.verifiedScores")}
+                </p>
+              )}
               {points.length ? <ProgressChart points={points} label={t("parent.child.progress")} /> : <p className="text-muted">{t("parent.child.noTests")}</p>}
             </Card>
 
-            {inGuarantee && (
-              <Alert tone="success">
-                <ShieldCheck className="mr-1 inline size-4" aria-hidden="true" />
-                {t("parent.child.guarantee", { date: formatDate(a.guarantee_ends_at, locale) })}{" "}
-                <Link href="/parent/account#replace" className="font-bold underline">
-                  {t("parent.child.replace")}
-                </Link>
-              </Alert>
-            )}
+            <Card className="flex items-start gap-3">
+              <HandCoins className="mt-0.5 size-5 shrink-0 text-brand-600" aria-hidden="true" />
+              <div>
+                <p className="font-semibold">
+                  {t("parent.child.split", {
+                    fee: formatPaise(a.fee_paise_per_cycle, locale),
+                    teacher: formatPaise(split.teacherPaise, locale),
+                    teacherPct: split.teacherPct,
+                    sarita: formatPaise(split.saritaPaise, locale),
+                  })}
+                </p>
+                <p className="text-sm text-muted">{t("parent.child.splitHint")}</p>
+              </div>
+            </Card>
+
+            <Alert tone="success">
+              <ShieldCheck className="mr-1 inline size-4" aria-hidden="true" />
+              {inGuarantee ? t("parent.child.guarantee", { date: formatDate(a.guarantee_ends_at, locale) }) : t("parent.child.replaceAnytime")}{" "}
+              <Link href="/parent/account#replace" className="font-bold underline">
+                {t("parent.child.replace")}
+              </Link>
+            </Alert>
           </section>
         );
       })}

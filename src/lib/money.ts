@@ -34,3 +34,13 @@ export function formatPaise(paise: Paise, locale: "hi" | "en" = "en"): string {
     numberingSystem: "latn",
   }).format(paise / 100);
 }
+
+/**
+ * How a monthly fee is shared, shown to parents ("transparent 85/15"). Same rounding as the
+ * payout maths: Sarita's commission is rounded, the teacher gets the rest.
+ */
+export function feeSplit(feePaise: Paise, commissionPct: number): { teacherPaise: Paise; saritaPaise: Paise; teacherPct: number } {
+  assertPaise(feePaise);
+  const saritaPaise = Math.round((feePaise * commissionPct) / 100);
+  return { teacherPaise: feePaise - saritaPaise, saritaPaise, teacherPct: Math.round((100 - commissionPct) * 100) / 100 };
+}

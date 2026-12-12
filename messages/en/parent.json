@@ -35,11 +35,17 @@
       "progress": "Progress",
       "baseline": "Start",
       "noTests": "No tests yet",
-      "guarantee": "Guarantee until {date}: replace the teacher or get a refund",
-      "replace": "Replace teacher / refund",
+      "guarantee": "Until {date}: change the teacher or get a refund. After that, changing the teacher is still always free.",
+      "replace": "Change teacher",
       "feeDue": "Fee of {amount} is due",
       "payNow": "Pay now",
-      "awaitingPayment": "Classes start as soon as the fee is paid"
+      "awaitingPayment": "Classes start as soon as the fee is paid",
+      "replaceAnytime": "Not happy with the teacher? Changing is always free.",
+      "onlineNow": "Online class: {time}",
+      "joinClass": "Open online class",
+      "verifiedScores": "Scores come from Sarita's own tests, not the teacher's",
+      "split": "Fee {fee}: teacher gets {teacher} ({teacherPct}%), Sarita keeps {sarita}",
+      "splitHint": "Classes the teacher missed come off your next fee."
     },
     "classes": {
       "title": "Class record",
@@ -56,7 +62,8 @@
       "disputeReason": "What happened?",
       "cancel": "Cancel this class",
       "cancelConfirm": "Cancelling {hours}+ hours ahead moves the class to another day; otherwise it counts. Cancel?",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "backupTeacher": "Backup teacher"
     },
     "payments": {
       "title": "Fees and receipts",
@@ -108,7 +115,8 @@
       "deleteReason": "Reason (optional)",
       "deleteSubmit": "Request deletion",
       "deleteSent": "Request received",
-      "language": "Language"
+      "language": "Language",
+      "replaceFreeNote": "We will give a new teacher for free. (Refunds are only within the guarantee days.)"
     }
   }
 }

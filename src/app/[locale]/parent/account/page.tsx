@@ -28,6 +28,7 @@ export default async function ParentAccount({ params }: Props) {
   const rated = new Map((feedback ?? []).map((f) => [f.assignment_id as string, f.rating as number]));
   const openReplacement = new Set((replacements ?? []).map((r) => r.assignment_id as string));
   const wa = getSupportWhatsApp();
+  const nowIso = new Date().toISOString();
 
   return (
     <div className="space-y-5">
@@ -83,10 +84,17 @@ export default async function ParentAccount({ params }: Props) {
                     </option>
                   ))}
                 </select>
-                <select name="outcome" className={inputClass} aria-label={t("parent.account.replaceOutcome")}>
-                  <option value="new_teacher">{t("parent.account.outcomeNew")}</option>
-                  <option value="refund">{t("parent.account.outcomeRefund")}</option>
-                </select>
+                {a.guarantee_ends_at && a.guarantee_ends_at > nowIso ? (
+                  <select name="outcome" className={inputClass} aria-label={t("parent.account.replaceOutcome")}>
+                    <option value="new_teacher">{t("parent.account.outcomeNew")}</option>
+                    <option value="refund">{t("parent.account.outcomeRefund")}</option>
+                  </select>
+                ) : (
+                  <>
+                    <input type="hidden" name="outcome" value="new_teacher" />
+                    <p className="text-sm text-muted">{t("parent.account.replaceFreeNote")}</p>
+                  </>
+                )}
                 <SubmitButton variant="secondary">{t("parent.account.replaceSubmit")}</SubmitButton>
               </form>
             ),
