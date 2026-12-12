@@ -95,7 +95,10 @@
       "adSpend": "Ad spend this month (₹)",
       "saveSpend": "Save",
       "hours": "{value} h",
-      "none": "—"
+      "none": "—",
+      "byMode": "Home {home} · online {online} · hybrid {hybrid}",
+      "backupClasses": "Classes by backup teacher",
+      "last30": "Last 30 days"
     },
     "settings": {
       "title": "Settings",

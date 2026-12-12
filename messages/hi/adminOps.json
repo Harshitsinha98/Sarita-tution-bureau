@@ -95,7 +95,10 @@
       "adSpend": "इस महीने का विज्ञापन खर्च (₹)",
       "saveSpend": "सेव करें",
       "hours": "{value} घंटे",
-      "none": "—"
+      "none": "—",
+      "byMode": "घर {home} · ऑनलाइन {online} · हाइब्रिड {hybrid}",
+      "backupClasses": "बैकअप टीचर की क्लास",
+      "last30": "पिछले 30 दिन"
     },
     "settings": {
       "title": "सेटिंग्स",

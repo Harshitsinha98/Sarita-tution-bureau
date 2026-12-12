@@ -27,7 +27,12 @@ export default async function KpiPage({ params }: Props) {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label={t("demoToPaid")} value={p(k.demoToPaidPct)} hint={t("target", { value: `${demoTarget}%` })} tone={k.demoToPaidPct !== null && k.demoToPaidPct >= demoTarget ? "success" : undefined} />
         <Stat label={t("month2Renewal")} value={p(k.month2RenewalPct)} hint={t("target", { value: `${renewalTarget}%` })} tone={k.month2RenewalPct !== null && k.month2RenewalPct >= renewalTarget ? "success" : undefined} />
-        <Stat label={t("activeStudents")} value={k.activeStudents} />
+        <Stat
+          label={t("activeStudents")}
+          value={k.activeStudents}
+          hint={t("byMode", { home: k.activeByMode.home, online: k.activeByMode.online, hybrid: k.activeByMode.hybrid })}
+        />
+        <Stat label={t("backupClasses")} value={k.backupClasses30d} hint={t("last30")} />
         <Stat label={t("noShowRate")} value={p(k.noShowRatePct)} tone={k.noShowRatePct && k.noShowRatePct > 5 ? "danger" : undefined} />
         <Stat label={t("responseTime")} value={k.avgResponseHours === null ? t("none") : t("hours", { value: k.avgResponseHours })} />
         <Stat label={t("replacementRate")} value={p(k.replacementRatePct)} />

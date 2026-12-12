@@ -1,4 +1,21 @@
-# Build report: Sarita Tuition Bureau (2 Dec 2026)
+# Build report: Sarita Tuition Bureau (2 Dec 2026, v1.1 update 12 Dec 2026)
+
+## v1.1 (12 Dec 2026): ghar + online
+
+| Hissa | Kya naya hai |
+|---|---|
+| **Request form** | Ghar pe / online / koi bhi. Class 1–5 sirf ghar, 6–10 dono, 11–12 sirf online (Physics, Chemistry, Biology jude). Online mein area zaroori nahi. |
+| **Teacher** | Apply form mein "ghar pe / online / dono". Admin teacher ko **backup pool** mein daal sakte hain. |
+| **Online class** | Enrollment mein ghar / online / hybrid aur meeting link. Teacher aur parent app se hi class kholte hain, isliye joining ka time record hota hai aur late flag automatic lagta hai. |
+| **Class miss nahi hogi** | Admin → Today: teacher na aa paaye to us ek class ko backup teacher ko online dein. Paisa backup teacher ko jaata hai, parent aur backup teacher ko WhatsApp jaata hai. Baarish/baadh wale din ghar ki class ek click mein online. |
+| **Sarita test** | Admin → Sarita tests: test hamari team leti hai, teacher nahi. Dashboard aur report card inhi numbers ko dikhate hain. 3 mahine baad 10 ank se kam sudhar ho to admin ek click mein hamara commission parent ko credit kar sakta hai (vakil/CA se pakka karna baaki). |
+| **Guarantee** | Teacher badalna hamesha free. Refund sirf pehle 14 din mein. |
+| **Transparency** | Parent ko apni fees ka split dikhta hai (teacher 85%, Sarita 15%). Landing page par bhi. |
+| **Hataya** | Student PIN login (bachchon ke data par kamzor jagah thi). |
+
+**Aapko karna hai:** nayi migration `supabase/migrations/20261212000100_online_hybrid_and_guarantees.sql` live database par chalaiye (README, Go-live step 1). Online class ke liye company ka ek Google account banaiye aur usi se Meet link banaiye; ek asli class se Meet ke free plan ke niyam check kar lijiye.
+
+---
 
 Live: https://sarita-tution-bureau.vercel.app · Code: GitHub `main` branch
 
@@ -9,7 +26,7 @@ Live: https://sarita-tution-bureau.vercel.app · Code: GitHub `main` branch
 | **Website** | Landing page (trust points, WhatsApp update ka namoona, sample report card, FAQ), Hindi/English, request form (OTP + consent + ad source tracking), Terms/Privacy/Refund/Teacher Agreement (draft) |
 | **Parent portal** | Bachche ka dashboard: agli class, hazri %, homework %, latest test, progress graph. Teacher card (photo, verified). Har class ka record, "Class hui? Haan/Nahi", class cancel karna. **Fees portal se Razorpay par pay**, receipt print/PDF, monthly report card + image download, rating, teacher badlo/refund, bachche ka PIN, "mera data hatao" |
 | **Teacher panel** | Apply form (subjects, area, time grid, UPI/bank encrypted, 2 references, agreement), documents upload, approval status. Approve hone ke baad: aaj ki classes, "Pahunch gaya" (late flag automatic), 3-tap marking (topic, homework, pichla homework check). **Net na ho to bhi save hota hai.** Offers haan/na, demo ka pata, students ke test marks, kamai aur payout history |
-| **Student panel** | Parent ka number + PIN se login. Homework "ho gaya" tick, marks graph, agli class |
+| **Student panel** | v1.1 mein hata diya gaya (spec: v1 mein student login nahi). |
 | **Admin panel** | Home counters, alerts queue, request pipeline board, matching (top 3 teacher + kyun), offer, demo, baseline test, enrollment, aaj ki classes, students, teacher verification (documents audit-log ke saath), fees/payment links/manual payment/refund/credit, **teacher payouts (hisaab, CSV, UTR)**, WhatsApp messages queue, report cards, KPIs, settings, audit log |
 | **Automatic jobs** | Classes banna, auto-confirm (48 ghante), fee/renewal reminder, overdue, no-show alert + parent ko message, Sunday summary, 1 tarikh ko report card, payout ka hisaab, homework/marks alerts, Razorpay se hisaab milana |
 | **App** | Phone par "Install" (PWA). Play Store ke liye TWA setup taiyaar (`docs/android-app.md`) |
