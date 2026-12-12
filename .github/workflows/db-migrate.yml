@@ -1,6 +1,6 @@
 # Applies supabase/migrations to the hosted Supabase project.
 # Run it from GitHub: Actions > "Apply database migrations" > Run workflow.
-# Needs repository secrets: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD.
+# Needs repository secrets: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD (Settings > Secrets and variables > Actions).
 name: Apply database migrations
 
 on:
