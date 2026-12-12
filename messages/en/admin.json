@@ -16,7 +16,8 @@
       "reports": "Reports",
       "kpis": "KPIs",
       "settings": "Settings",
-      "audit": "Audit log"
+      "audit": "Audit log",
+      "tests": "Sarita tests"
     },
     "overview": {
       "greeting": "Hello, {name}",

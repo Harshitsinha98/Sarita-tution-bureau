@@ -91,3 +91,23 @@ export async function setTeacherStatus(formData: FormData): Promise<void> {
     },
   );
 }
+
+/** Home / online teaching and the backup-online pool ("class kabhi miss nahi hogi"). */
+export async function saveTeachingModes(formData: FormData): Promise<void> {
+  await runFormAction(
+    "saveTeachingModes",
+    z
+      .object({ teacherId: z.uuid(), teachesHome: flag, teachesOnline: flag, backupOnline: flag })
+      .refine((v) => v.teachesHome || v.teachesOnline, "teaches nothing"),
+    formData,
+    async ({ teacherId, teachesHome, teachesOnline, backupOnline }) => {
+      const { supabase, profile } = await requireStaffAction();
+      const { error } = await supabase
+        .from("teachers")
+        .update({ teaches_home: teachesHome, teaches_online: teachesOnline, backup_online: teachesOnline && backupOnline })
+        .eq("id", teacherId);
+      check(error, "teaching modes");
+      await writeAudit({ actorId: profile.id, action: "teacher_modes_changed", entityType: "teacher", entityId: teacherId });
+    },
+  );
+}

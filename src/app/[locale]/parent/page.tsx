@@ -39,7 +39,7 @@ export default async function ParentHome({ params }: Props) {
     ids.length
       ? supabase.from("homework").select("completion, sessions!inner(assignment_id, scheduled_start)").in("sessions.assignment_id", ids).gte("sessions.scheduled_start", monthStart)
       : Promise.resolve({ data: [] }),
-    ids.length ? supabase.from("assessments").select("assignment_id, type, subject, score, max_score, taken_on").in("assignment_id", ids) : Promise.resolve({ data: [] }),
+    ids.length ? supabase.from("assessments").select("assignment_id, type, subject, score, max_score, taken_on, source").in("assignment_id", ids) : Promise.resolve({ data: [] }),
     ids.length
       ? supabase.from("billing_cycles").select("id, assignment_id, amount_paise, credit_applied_paise, tax_paise, status").in("assignment_id", ids).in("status", ["due", "overdue"])
       : Promise.resolve({ data: [] }),

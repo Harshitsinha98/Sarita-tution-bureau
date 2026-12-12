@@ -171,7 +171,7 @@ export async function monthlyReportsJob(periodStart?: string, options: { send?: 
     const [{ data: sessions }, { data: homework }, { data: assessments }] = await Promise.all([
       client.from("sessions").select("status, is_late, scheduled_start, topic_text").eq("assignment_id", a.id).gte("scheduled_start", fromIso).lt("scheduled_start", toIso),
       client.from("homework").select("completion, sessions!inner(assignment_id, scheduled_start)").eq("sessions.assignment_id", a.id).gte("sessions.scheduled_start", fromIso).lt("sessions.scheduled_start", toIso),
-      client.from("assessments").select("type, subject, score, max_score, taken_on").eq("assignment_id", a.id).lte("taken_on", end),
+      client.from("assessments").select("type, subject, score, max_score, taken_on, source").eq("assignment_id", a.id).lte("taken_on", end),
     ]);
     const m = computeMetrics({
       sessions: (sessions ?? []) as MetricSession[],

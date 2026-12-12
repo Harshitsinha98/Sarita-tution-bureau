@@ -17,7 +17,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { PayoutDetails } from "@/lib/validation/teacher";
 import { teacherStatusTone as statusTone } from "@/lib/tones";
 import { weekdayChoices } from "@/lib/weekdays";
-import { markReferenceCalled, saveChecklist, setTeacherStatus, verifyDocument } from "../actions";
+import { markReferenceCalled, saveChecklist, saveTeachingModes, setTeacherStatus, verifyDocument } from "../actions";
 
 type Props = { params: Promise<{ locale: string; id: string }>; searchParams: Promise<{ showPayout?: string }> };
 
@@ -37,6 +37,9 @@ type TeacherRow = {
   bank_or_upi_last4: string | null;
   verification_checklist: { id_checked?: boolean; references_called?: boolean; interview_done?: boolean; notes?: string };
   police_verified: boolean;
+  teaches_home: boolean;
+  teaches_online: boolean;
+  backup_online: boolean;
   agreement_version: string | null;
   agreement_accepted_at: string | null;
   profiles: { full_name: string | null; phone: string | null } | null;
@@ -55,7 +58,7 @@ export default async function TeacherDetail({ params, searchParams }: Props) {
     supabase
       .from("teachers")
       .select(
-        "id, status, status_reason, qualification, experience_years, subjects, classes, boards, localities, availability, rate_expected_paise, bank_or_upi_encrypted, bank_or_upi_last4, verification_checklist, police_verified, agreement_version, agreement_accepted_at, profiles(full_name, phone)",
+        "id, status, status_reason, qualification, experience_years, subjects, classes, boards, localities, availability, rate_expected_paise, bank_or_upi_encrypted, bank_or_upi_last4, verification_checklist, police_verified, teaches_home, teaches_online, backup_online, agreement_version, agreement_accepted_at, profiles(full_name, phone)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -114,6 +117,12 @@ export default async function TeacherDetail({ params, searchParams }: Props) {
             { label: t("adminTeachers.subjects"), value: subjectsLabel(catalog, teacher.subjects, locale) },
             { label: t("adminTeachers.classes"), value: teacher.classes.map((c) => classLabel(catalog, c, locale)).join(", ") },
             { label: t("adminTeachers.boards"), value: teacher.boards.map((b) => boardLabel(catalog, b, locale)).join(", ") },
+            {
+              label: t("mode.label"),
+              value: [teacher.teaches_home && t("mode.home"), teacher.teaches_online && t("mode.online"), teacher.backup_online && t("adminTeachers.backupPool")]
+                .filter(Boolean)
+                .join(" · "),
+            },
             { label: t("adminTeachers.localities"), value: localities || "—" },
             { label: t("adminTeachers.availability"), value: availability || "—" },
             { label: t("adminTeachers.rate"), value: teacher.rate_expected_paise ? formatPaise(teacher.rate_expected_paise, locale) : "—" },
@@ -143,6 +152,27 @@ export default async function TeacherDetail({ params, searchParams }: Props) {
             <Alert tone="danger">{t("adminTeachers.payoutError")}</Alert>
           </div>
         )}
+      </Card>
+
+      <Card>
+        <SectionTitle>{t("adminTeachers.modesTitle")}</SectionTitle>
+        <p className="-mt-2 mb-3 text-sm text-muted">{t("adminTeachers.modesHint")}</p>
+        <form action={saveTeachingModes} className="space-y-2">
+          <input type="hidden" name="teacherId" value={teacher.id} />
+          {(
+            [
+              ["teachesHome", t("mode.home"), teacher.teaches_home],
+              ["teachesOnline", t("mode.online"), teacher.teaches_online],
+              ["backupOnline", t("adminTeachers.backupPool"), teacher.backup_online],
+            ] as const
+          ).map(([name, text, on]) => (
+            <label key={name} className="flex min-h-11 items-center gap-3">
+              <input type="checkbox" name={name} defaultChecked={on} className="size-5 accent-brand-600" />
+              {text}
+            </label>
+          ))}
+          <SubmitButton variant="secondary">{t("common.save")}</SubmitButton>
+        </form>
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2">

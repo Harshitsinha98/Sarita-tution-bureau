@@ -29,7 +29,7 @@ export default async function TeacherStudents({ params }: Props) {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("assignments")
-    .select("id, status, subjects, schedule, students(first_name, class, board), assessments(id, type, subject, score, max_score, taken_on)")
+    .select("id, status, subjects, schedule, students(first_name, class, board), assessments(id, type, subject, score, max_score, taken_on, source)")
     .eq("teacher_id", teacher.id)
     .in("status", ["active", "paused", "pending_payment"])
     .order("created_at");

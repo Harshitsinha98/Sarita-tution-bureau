@@ -129,5 +129,31 @@
       "action": "What",
       "entity": "On"
     }
+  },
+  "tests": {
+    "title": "Sarita tests and result guarantee",
+    "subtitle": "Our team takes these tests, not the teacher. If after {months} months the score has not improved by at least {pts} points (%) over the first test, we credit our commission for the latest month back to the parent. [Pending CA/lawyer review]",
+    "empty": "No active students yet.",
+    "noTests": "No Sarita test yet. Take the first (baseline) test around the demo.",
+    "state": {
+      "no_baseline": "No baseline test",
+      "too_early": "Guarantee check from {date}",
+      "needs_test": "Take a test after {date}",
+      "met": "Guarantee met: {from}% → {to}% (+{pts})",
+      "not_met": "Guarantee not met: {from}% → {to}% ({pts})"
+    },
+    "applyCredit": "Credit {amount} to the parent",
+    "credited": "{amount} already credited (comes off the next fee)",
+    "adminOnly": "Only an admin can give the credit.",
+    "add": "Add a Sarita test",
+    "typeLabel": "Test type",
+    "type": {
+      "baseline": "Baseline",
+      "monthly": "Monthly"
+    },
+    "subject": "Subject",
+    "date": "Date",
+    "notes": "Note (where/how the test was taken)",
+    "save": "Save"
   }
 }

@@ -10,6 +10,7 @@ export function adminNav(t: T): NavItem[] {
     { href: "/admin/requests", label: t("nav.requests"), icon: "requests" },
     { href: "/admin/today", label: t("nav.today"), icon: "today" },
     { href: "/admin/students", label: t("nav.students"), icon: "students" },
+    { href: "/admin/tests", label: t("nav.tests"), icon: "tests" },
     { href: "/admin/teachers", label: t("nav.teachers"), icon: "teachers" },
     { href: "/admin/payments", label: t("nav.payments"), icon: "payments" },
     { href: "/admin/payouts", label: t("nav.payouts"), icon: "payouts" },
