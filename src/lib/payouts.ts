@@ -60,3 +60,11 @@ export function payoutPeriodKey(istDate: string, weekly: boolean): string {
   const week = Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
   return `${d.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
+
+/**
+ * Who is paid for a session: the backup (substitute) teacher if one took the class, otherwise
+ * the assigned teacher. The assigned teacher is never paid for a class a substitute took.
+ */
+export function payoutTeacherId(session: { substituteTeacherId: string | null; assignedTeacherId: string }): string {
+  return session.substituteTeacherId ?? session.assignedTeacherId;
+}

@@ -186,5 +186,15 @@
     "online": "Online",
     "either": "Home or online",
     "hybrid": "Hybrid (home + online)"
+  },
+  "join": {
+    "error": {
+      "not_joinable": "The class opens a few minutes before the start and closes 30 minutes after the end.",
+      "not_online": "This class is at home, not online.",
+      "session_not_found": "This class was not found in your account.",
+      "not_configured": "The system is being set up. Please try again later.",
+      "invalid": "The link is not valid.",
+      "generic": "The class could not be opened. Try again or WhatsApp the office."
+    }
   }
 }

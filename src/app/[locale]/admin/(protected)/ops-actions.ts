@@ -6,7 +6,16 @@ import { writeAudit } from "@/lib/audit";
 import { requireStaffAction } from "@/lib/auth/guards";
 import { generateSessionsJob, monthlyReportsJob, payoutCalcJob } from "@/lib/jobs";
 import { queueNotification } from "@/lib/notifications/queue";
+import { isValidMeetingUrl } from "@/lib/modes";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+
+const meetingUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .optional()
+  .transform((v) => (v ? v : null))
+  .refine((v) => v === null || isValidMeetingUrl(v));
 
 export async function generateSessionsAction(formData: FormData): Promise<void> {
   await runFormAction("generateSessions", z.object({}), formData, async () => {
@@ -24,6 +33,42 @@ export async function resolveSessionAction(formData: FormData): Promise<void> {
       const { supabase } = await requireStaffAction();
       const { error } = await supabase.rpc("staff_resolve_session", { p_session_id: sessionId, p_status: status, p_note: note ?? null });
       check(error, "resolve session");
+    },
+  );
+}
+
+/** Hands one class to a backup online teacher (or removes the backup with teacherId = "none"). */
+export async function assignSubstituteAction(formData: FormData): Promise<void> {
+  await runFormAction(
+    "assignSubstitute",
+    z.object({ sessionId: z.uuid(), teacherId: z.union([z.uuid(), z.literal("none")]), meetingUrl }),
+    formData,
+    async ({ sessionId, teacherId, meetingUrl: url }) => {
+      const { supabase } = await requireStaffAction();
+      const substitute = teacherId === "none" ? null : teacherId;
+      const { error } = await supabase.rpc("staff_assign_substitute", { p_session_id: sessionId, p_teacher_id: substitute, p_meeting_url: url });
+      check(error, "assign substitute");
+      if (substitute) {
+        await queueNotification({ template: "backup_teacher_assigned", relatedId: sessionId, dedupeKey: `backup:${sessionId}:${substitute}` });
+        await queueNotification({ template: "backup_class_teacher", relatedId: sessionId, dedupeKey: `backup_t:${sessionId}:${substitute}` });
+      }
+    },
+  );
+}
+
+/** Moves one class between home and online (hybrid days: rain, flood, fog, festival crowds). */
+export async function setSessionModeAction(formData: FormData): Promise<void> {
+  await runFormAction(
+    "setSessionMode",
+    z.object({ sessionId: z.uuid(), mode: z.enum(["home", "online"]), meetingUrl }),
+    formData,
+    async ({ sessionId, mode, meetingUrl: url }) => {
+      const { supabase } = await requireStaffAction();
+      const { error } = await supabase.rpc("staff_set_session_mode", { p_session_id: sessionId, p_mode: mode, p_meeting_url: url });
+      check(error, "session mode");
+      if (mode === "online") {
+        await queueNotification({ template: "class_moved_online", relatedId: sessionId, dedupeKey: `online:${sessionId}` });
+      }
     },
   );
 }

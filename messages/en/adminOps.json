@@ -8,7 +8,20 @@
       "unmarked": "Not marked",
       "resolve": "Set status",
       "late": "Late",
-      "callTeacher": "Call teacher"
+      "callTeacher": "Call teacher",
+      "backupFor": "Backup for {name}",
+      "parentJoined": "Parent joined at {time}",
+      "noMissTitle": "No missed class: backup teacher / online",
+      "noMissHint": "Teacher cannot come? Give this one class to a backup teacher online. This class is paid to the backup teacher and the parent gets a WhatsApp.",
+      "backupTeacher": "Backup teacher",
+      "chooseBackup": "Choose backup teacher",
+      "removeBackup": "Remove backup",
+      "inPool": "backup pool",
+      "linkOptional": "Link (empty = assignment link)",
+      "assignBackup": "Assign backup",
+      "noBackups": "No online teachers yet. Turn on \"teaches online\" on a teacher's profile.",
+      "moveOnline": "Move this class online",
+      "moveHome": "Move this class home"
     },
     "students": {
       "title": "Students",

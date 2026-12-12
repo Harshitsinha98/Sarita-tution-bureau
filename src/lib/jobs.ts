@@ -5,7 +5,7 @@ import { log } from "@/lib/log";
 import { computeMetrics, type MetricAssessment, type MetricHomework, type MetricSession } from "@/lib/metrics";
 import { processWhatsAppQueue, queueNotification } from "@/lib/notifications/queue";
 import { notifyStrings } from "@/lib/notifications/templates";
-import { computePayout, payoutPeriodKey } from "@/lib/payouts";
+import { computePayout, payoutPeriodKey, payoutTeacherId } from "@/lib/payouts";
 import { listPayments, razorpayConfigured } from "@/lib/razorpay";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { addDays, istDate, istToUtc } from "@/lib/time";
@@ -49,18 +49,18 @@ export async function noShowCheckJob(): Promise<number> {
   const since = new Date(Date.now() - 24 * 3600_000).toISOString();
   const { data } = await client
     .from("sessions")
-    .select("id, assignment_id, assignments(teacher_id)")
+    .select("id, assignment_id, substitute_teacher_id, assignments(teacher_id)")
     .eq("status", "scheduled")
     .is("arrival_at", null)
     .lt("scheduled_start", cutoff)
     .gt("scheduled_start", since)
     .limit(200);
   let opened = 0;
-  for (const row of (data ?? []) as unknown as { id: string; assignment_id: string; assignments: { teacher_id: string } }[]) {
+  for (const row of (data ?? []) as unknown as { id: string; assignment_id: string; substitute_teacher_id: string | null; assignments: { teacher_id: string } }[]) {
     const { error } = await client.from("alerts").insert({
       type: "no_show",
       assignment_id: row.assignment_id,
-      teacher_id: row.assignments.teacher_id,
+      teacher_id: row.substitute_teacher_id ?? row.assignments.teacher_id,
       session_id: row.id,
       severity: "high",
       due_by: new Date(Date.now() + 2 * 3600_000).toISOString(),
@@ -204,12 +204,17 @@ export async function payoutCalcJob(): Promise<number> {
   const weeklyWeeks = num(s, "new_teacher_weekly_payout_weeks", 4);
   const { data } = await client
     .from("sessions")
-    .select("id, assignment_id, scheduled_start, billing_cycles(amount_paise, sessions_planned), assignments!inner(teacher_id, commission_pct, fee_paise_per_cycle, sessions_per_cycle, teachers(new_teacher_weekly_payout, approved_at))")
+    .select(
+      "id, assignment_id, scheduled_start, substitute_teacher_id, substitute:teachers!sessions_substitute_teacher_id_fkey(new_teacher_weekly_payout, approved_at), " +
+        "billing_cycles(amount_paise, sessions_planned), assignments!inner(teacher_id, commission_pct, fee_paise_per_cycle, sessions_per_cycle, teachers(new_teacher_weekly_payout, approved_at))",
+    )
     .eq("payout_eligible", true)
     .is("payout_id", null)
     .limit(5000);
   type Row = {
     id: string; assignment_id: string; scheduled_start: string;
+    substitute_teacher_id: string | null;
+    substitute: { new_teacher_weekly_payout: boolean; approved_at: string | null } | null;
     billing_cycles: { amount_paise: number; sessions_planned: number } | null;
     assignments: { teacher_id: string; commission_pct: number; fee_paise_per_cycle: number; sessions_per_cycle: number; teachers: { new_teacher_weekly_payout: boolean; approved_at: string | null } };
   };
@@ -220,13 +225,15 @@ export async function payoutCalcJob(): Promise<number> {
   const groups = new Map<string, { teacherId: string; ref: string; weekly: boolean; rows: Row[] }>();
   for (const r of rows) {
     const day = istDate(new Date(r.scheduled_start));
-    const t = r.assignments.teachers;
-    const weekly = Boolean(t.new_teacher_weekly_payout && t.approved_at && Date.parse(r.scheduled_start) < Date.parse(t.approved_at) + weeklyWeeks * 7 * 86400000);
+    // A backup teacher who took the class is paid for it, not the assigned teacher.
+    const teacherId = payoutTeacherId({ substituteTeacherId: r.substitute_teacher_id, assignedTeacherId: r.assignments.teacher_id });
+    const t = r.substitute_teacher_id ? r.substitute : r.assignments.teachers;
+    const weekly = Boolean(t?.new_teacher_weekly_payout && t.approved_at && Date.parse(r.scheduled_start) < Date.parse(t.approved_at) + weeklyWeeks * 7 * 86400000);
     let ref = payoutPeriodKey(day, weekly);
     // A late-confirmed session whose period was already paid goes into the current month.
-    if (paid.has(`${r.assignments.teacher_id}|${ref}`)) ref = payoutPeriodKey(istDate(), false);
-    const key = `${r.assignments.teacher_id}|${ref}`;
-    const g = groups.get(key) ?? { teacherId: r.assignments.teacher_id, ref, weekly, rows: [] };
+    if (paid.has(`${teacherId}|${ref}`)) ref = payoutPeriodKey(istDate(), false);
+    const key = `${teacherId}|${ref}`;
+    const g = groups.get(key) ?? { teacherId, ref, weekly, rows: [] };
     g.rows.push(r);
     groups.set(key, g);
   }

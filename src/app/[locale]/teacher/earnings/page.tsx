@@ -3,7 +3,7 @@ import { Badge, Card, EmptyNote, PageTitle, SectionTitle, Stat } from "@/compone
 import { toLocale } from "@/i18n/routing";
 import { formatDate } from "@/lib/format";
 import { formatPaise } from "@/lib/money";
-import { computePayout } from "@/lib/payouts";
+import { computePayout, payoutTeacherId } from "@/lib/payouts";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireApprovedTeacher } from "@/lib/teacher-guard";
@@ -17,6 +17,7 @@ type SessionRow = {
   status: string;
   parent_confirmation: string;
   payout_eligible: boolean;
+  substitute_teacher_id: string | null;
   billing_cycles: { amount_paise: number; sessions_planned: number } | null;
   assignments: { commission_pct: number; fee_paise_per_cycle: number; sessions_per_cycle: number; teacher_id: string };
 };
@@ -30,13 +31,26 @@ export default async function TeacherEarnings({ params }: Props) {
   // Cycle amounts are not readable by teachers through RLS, so compute server-side for this teacher only.
   const monthStart = istToUtc(`${istDate().slice(0, 7)}-01`, "00:00");
   const admin = createSupabaseAdminClient();
-  const { data } = await admin
-    .from("sessions")
-    .select("id, assignment_id, status, parent_confirmation, payout_eligible, billing_cycles(amount_paise, sessions_planned), assignments!inner(commission_pct, fee_paise_per_cycle, sessions_per_cycle, teacher_id)")
-    .eq("assignments.teacher_id", teacher.id)
-    .gte("scheduled_start", monthStart.toISOString())
-    .in("status", ["held", "student_absent"]);
-  const sessions = (data ?? []) as unknown as SessionRow[];
+  const columns =
+    "id, assignment_id, status, parent_confirmation, payout_eligible, substitute_teacher_id, billing_cycles(amount_paise, sessions_planned), assignments!inner(commission_pct, fee_paise_per_cycle, sessions_per_cycle, teacher_id)";
+  // Own classes (minus those a backup teacher took) plus backup classes this teacher took.
+  const [{ data: own }, { data: backup }] = await Promise.all([
+    admin
+      .from("sessions")
+      .select(columns)
+      .eq("assignments.teacher_id", teacher.id)
+      .gte("scheduled_start", monthStart.toISOString())
+      .in("status", ["held", "student_absent"]),
+    admin
+      .from("sessions")
+      .select(columns)
+      .eq("substitute_teacher_id", teacher.id)
+      .gte("scheduled_start", monthStart.toISOString())
+      .in("status", ["held", "student_absent"]),
+  ]);
+  const sessions = [...((own ?? []) as unknown as SessionRow[]), ...((backup ?? []) as unknown as SessionRow[])].filter(
+    (s) => payoutTeacherId({ substituteTeacherId: s.substitute_teacher_id, assignedTeacherId: s.assignments.teacher_id }) === teacher.id,
+  );
   const toPayout = (s: SessionRow) => ({
     sessionId: s.id,
     assignmentId: s.assignment_id,

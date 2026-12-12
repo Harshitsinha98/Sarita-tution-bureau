@@ -3,7 +3,7 @@
     "templates": {
       "session_confirm_request": "Aaj {child} ki class hui? ({time})\nHaan: {yes}\nNahi: {no}",
       "weekly_summary": "Namaste! {child} ka is hafte ka update:\n✅ Classes: {held}/{planned} hui, teacher {on_time_text}\n📘 Padha: {topics}\n✍️ Homework: {hw_done}/{hw_total} complete\n👍 Achha: {positive}\n🎯 Focus: {focus}\nAgle hafte: {next_plan}",
-      "teacher_late_alert": "{child} ki aaj {time} ki class abhi tak mark nahi hui. Teacher late ya absent hain to hum turant doosra teacher de sakte hain. Reply karein ya call karein: {support}",
+      "teacher_late_alert": "{child} ki aaj {time} ki class abhi tak mark nahi hui. Teacher late ya absent hain to hum turant backup teacher se online class karwa sakte hain, taaki class miss na ho. Reply karein ya call karein: {support}",
       "fee_reminder": "{child} ki fees {amount} {due} tak jama karni hai. Pay karein: {link}",
       "payment_receipt": "Dhanyavaad! {child} ki {period} ki fees {amount} mil gayi. Receipt: {link}",
       "renewal_reminder": "{child} ka is mahine ka cycle {date} ko khatam ho raha hai. Agle mahine ki fees {amount}: {link}",
@@ -11,13 +11,17 @@
       "teacher_offer": "Namaste {teacher}! Naya student: {child}, {class}, {subjects}, {locality}. Haan/Nahi app mein batayein: {link}",
       "demo_scheduled": "{child} ki free demo class tay ho gayi: {when}. Teacher: {teacher} (verified ✅). Profile: {link}",
       "payout_done": "Namaste {teacher}! {period} ka payment {amount} bhej diya gaya hai. UTR: {utr}",
-      "generic": "{text}"
+      "generic": "{text}",
+      "backup_teacher_assigned": "{child} ki {when} ki class miss nahi hogi: backup teacher {teacher} (verified ✅) online padhayenge. Class kholein: {link}",
+      "backup_class_teacher": "Namaste {teacher}! Ek backup online class: {when}, {child}, {class}. App mein dekhein: {link}",
+      "class_moved_online": "{child} ki {when} ki class aaj online hogi. Teacher: {teacher}. Class kholein: {link}"
     },
     "onTime": "time par aaye",
     "lateTimes": "{count} baar late aaye",
     "none": "—",
     "keepGoing": "Mehnat jaari rakhein",
-    "nextPlanDefault": "Pichhle topics ka revision aur naya chapter"
+    "nextPlanDefault": "Pichhle topics ka revision aur naya chapter",
+    "online": "Online"
   },
   "messagesAdmin": {
     "title": "मैसेज",

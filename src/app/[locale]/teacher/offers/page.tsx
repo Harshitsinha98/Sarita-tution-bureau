@@ -18,7 +18,7 @@ export default async function TeacherOffers({ params }: Props) {
   const catalog = await getPublicCatalog();
   const supabase = await createSupabaseServerClient();
   const [{ data: offers }, { data: demos }] = await Promise.all([supabase.rpc("teacher_offers"), supabase.rpc("teacher_demos")]);
-  const offerRows = (offers ?? []) as { offer_id: string; status: "sent" | "accepted"; child_first_name: string; class: string; board: string; subjects: string[]; locality: string | null; preferred_slots: string[] }[];
+  const offerRows = (offers ?? []) as { offer_id: string; status: "sent" | "accepted"; child_first_name: string; class: string; board: string; subjects: string[]; locality: string | null; preferred_slots: string[]; mode: "home" | "online" | "either" }[];
   const demoRows = (demos ?? []) as { demo_id: string; scheduled_at: string; outcome: "pending"; child_first_name: string; class: string; subjects: string[]; locality: string | null; address: string | null }[];
 
   return (
@@ -38,7 +38,8 @@ export default async function TeacherOffers({ params }: Props) {
               <p className="text-muted">{subjectsLabel(catalog, o.subjects, locale)}</p>
               <p className="mt-1 flex items-center gap-1 text-sm">
                 <MapPin className="size-4" aria-hidden="true" />
-                {o.locality}
+                {o.mode === "online" ? t("mode.online") : o.locality}
+                {o.mode === "either" ? ` · ${t("mode.either")}` : ""}
               </p>
               <p className="text-sm text-muted">
                 {t("tp.offers.slots", { slots: (o.preferred_slots ?? []).map((s) => t(`request.slot.${s}` as "request.slot.morning")).join(", ") })}
