@@ -51,6 +51,12 @@ Details in PROJECT_SPEC.md Section 18.
 - **Transparency.** `commission_pct` is now a public setting. Parents see the fee split (teacher 85% / Sarita 15%) on their dashboard, and the landing page states the teacher share.
 - **Not built (next).** "Mohalla batch" (2–3 children of one colony at one home) is the next experiment after the pilot; it needs per-child billing.
 
+## Pilot SMS via an Android phone (founder decision, 12 Dec 2026)
+
+- The founder has a DLT registration but cannot pay the ₹5,900 yearly fee yet, so the pilot may send OTPs from an Android phone (`SMS_PROVIDER=gateway`, textbee). It is an ordinary-SIM message, outside DLT, and TRAI treats OTPs as commercial messages. The risk (a barred SIM) was explained and accepted for the pilot.
+- Safeguards: use a dedicated SIM; daily cap 80 (`SMS_GATEWAY_DAILY_CAP`, max 100); refused in production unless `SMS_GATEWAY_ALLOW_PRODUCTION=true`; Supabase test numbers stay as a fallback for staff.
+- **Exit:** pay the DLT fee, set `SMS_PROVIDER=msg91`, and remove the gateway variables. See `docs/auth.md`.
+
 ## Technical
 
 - **OTP.** Login uses Supabase phone auth with a Send SMS hook to MSG91 (`docs/auth.md`). Verify the MSG91 Flow template variable name with one real SMS.

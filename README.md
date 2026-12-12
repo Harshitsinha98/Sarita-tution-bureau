@@ -49,6 +49,7 @@ npm run build
    - Copy the webhook secret into `RAZORPAY_WEBHOOK_SECRET`.
    - To go live, switch to the `rzp_live_` keys **and** set `RAZORPAY_MODE=live`.
 6. **SMS.** Set `SMS_PROVIDER=msg91`, `MSG91_AUTH_KEY` and `MSG91_OTP_TEMPLATE_ID` (DLT-approved), and `MSG91_OTP_VAR_NAME`.
+   - **Pilot before DLT:** `SMS_PROVIDER=gateway` sends OTPs from an Android phone through textbee. Setup, limits and risks are in `docs/auth.md` ("Pilot option"). Switch to MSG91 once DLT is paid.
 7. **WhatsApp (optional).** Until this is set up, every message appears in **Admin > Messages** with a one-tap "Open WhatsApp" button.
    - Create the templates listed on that screen in Meta.
    - Set `WHATSAPP_*`.

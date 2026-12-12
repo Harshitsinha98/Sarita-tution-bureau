@@ -48,6 +48,33 @@ All limits are rows in `app_settings` (`otp_send_max`, `otp_ip_send_max`, `otp_v
 
 The stub refuses to run when `NODE_ENV=production`, so a missing SMS setup fails loudly instead of silently.
 
+### Pilot option: Android phone as the SMS sender (`SMS_PROVIDER=gateway`)
+
+Until the DLT fee is paid, an Android phone with a SIM can send the OTPs through [textbee](https://github.com/textbee/textbee). Our server calls textbee's HTTP API, textbee wakes the phone, and the phone sends a normal SMS.
+
+Setup:
+
+1. Create an account at textbee.dev. Install the Android app from textbee.dev/download on the phone, sign in, and give it SMS permission. Turn off battery optimisation for the app and keep the phone charged and online.
+2. In the textbee dashboard click **Generate API Key**. Send one test SMS from the dashboard to your own number first.
+3. In Vercel set `SMS_PROVIDER=gateway`, `SMS_GATEWAY_API_KEY=<key>`, `SMS_GATEWAY_ALLOW_PRODUCTION=true` and (optional) `SMS_GATEWAY_DAILY_CAP`. Redeploy.
+4. Supabase: Authentication > Hooks > Send SMS hook must point at `/api/auth/sms-hook` (same as for MSG91). Phone auth stays enabled, with test numbers still available.
+
+What the code does:
+
+- The message is plain ASCII (`Sarita Tuition Bureau: aapka OTP 123456 hai...`) and ends with `@<domain> #<code>`, so Android Chrome can fill the code in automatically.
+- The OTP travels only in the request body, never in the URL, and is never logged.
+- `SMS_GATEWAY_DAILY_CAP` (default 80) is enforced from the database (`otp_attempts`, kind `hook_send`) before every send. Above it the hook returns an error, so one SIM cannot go past the carrier's 100 SMS per day, and an SMS-pumping attack costs at most the cap.
+- The existing per-number and per-IP limits still apply first.
+- In production the gateway is refused unless `SMS_GATEWAY_ALLOW_PRODUCTION=true`.
+
+Limits you accept by using it:
+
+- The SMS comes from an ordinary 10-digit number, not a registered sender name. TRAI treats OTPs as commercial messages, so this is for the pilot only. Use a **dedicated SIM**, not your personal number or one you need for the business, because a violation can bar that SIM.
+- The phone must be on, charged and online. If it is not, logins fail. Keep Supabase test numbers for your own accounts as a fallback.
+- Delivery is not confirmed to us. If an OTP does not arrive, check the textbee dashboard message history.
+
+Switch to MSG91 as soon as the DLT registration fee is paid: set `SMS_PROVIDER=msg91` and the `MSG91_*` variables. Nothing else changes.
+
 ## Sessions and route protection
 
 - `src/proxy.ts` refreshes the session cookie on each page. It also sends logged-out visitors of `/admin`, `/teacher` and `/parent` to the right login page.
