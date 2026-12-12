@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # supabase/config.jsonc reads this variable and the CLI refuses to run if it is missing or
+  # malformed. `supabase db push` only applies migrations and never sends auth settings, so a
+  # placeholder in the right format is enough here. The real secret lives in Supabase and Vercel.
+  CONFIG_PLACEHOLDER_HOOK_SECRET: "v1,whsec_Y2ktcGxhY2Vob2xkZXItbm90LWEtcmVhbC1zZWNyZXQ="
+
 jobs:
   migrate:
     runs-on: ubuntu-latest
@@ -19,13 +25,15 @@ jobs:
         with:
           version: 3.6.0
       - name: Link project
-        run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_SMS_HOOK_SECRET: ${{ env.CONFIG_PLACEHOLDER_HOOK_SECRET }}
       - name: Push migrations
         run: supabase db push --password "$SUPABASE_DB_PASSWORD"
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_SMS_HOOK_SECRET: ${{ env.CONFIG_PLACEHOLDER_HOOK_SECRET }}
