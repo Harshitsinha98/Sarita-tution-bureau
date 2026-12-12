@@ -7,7 +7,6 @@ export function SiteFooter() {
   const t = useTranslations();
   const links = [
     { href: "/teach", label: t("nav.teachWithUs") },
-    { href: "/student/login", label: t("nav.studentLogin") },
     { href: "/terms", label: t("nav.terms") },
     { href: "/privacy", label: t("nav.privacy") },
     { href: "/refund-policy", label: t("nav.refund") },
