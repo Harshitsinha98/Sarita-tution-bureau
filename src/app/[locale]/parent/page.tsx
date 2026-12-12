@@ -15,6 +15,7 @@ import { payablePaise } from "@/lib/billing";
 import { classLabel, formatDate, formatDateTime, subjectsLabel } from "@/lib/format";
 import { computeMetrics, progressPoints, type MetricAssessment } from "@/lib/metrics";
 import { feeSplit, formatPaise } from "@/lib/money";
+import { isJoinable } from "@/lib/modes";
 import { loadParentAssignments } from "@/lib/parent-data";
 import { getPublicCatalog } from "@/lib/settings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -22,10 +23,6 @@ import { istDate, istToUtc } from "@/lib/time";
 import { payCycleAction } from "./actions";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ join?: string }> };
-
-/** Online classes can be opened from a little before the start until shortly after the end. */
-const JOIN_BEFORE_MS = 15 * 60_000;
-const JOIN_AFTER_MS = 30 * 60_000;
 
 export default async function ParentHome({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
@@ -64,12 +61,7 @@ export default async function ParentHome({ params, searchParams }: Props) {
     topic_text: string | null;
     mode: "home" | "online";
   }[];
-  const nowMs = Date.now();
-  const joinable = (s: (typeof sessionRows)[number]) =>
-    s.mode === "online" &&
-    (s.status === "scheduled" || s.status === "held") &&
-    Date.parse(s.scheduled_start) - JOIN_BEFORE_MS <= nowMs &&
-    nowMs <= Date.parse(s.scheduled_end) + JOIN_AFTER_MS;
+  const joinable = (s: (typeof sessionRows)[number]) => isJoinable(s, nowIso);
   const back = getPathname({ href: "/parent", locale });
   const homeworkRows = (homework ?? []) as unknown as { completion: "done"; sessions: { assignment_id: string } }[];
   const assessmentRows = (assessments ?? []) as (MetricAssessment & { assignment_id: string })[];

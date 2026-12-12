@@ -110,6 +110,9 @@ insert into public.app_settings (key, value, description, is_public, needs_legal
   ('backup_teacher_enabled', 'true', 'Offer a backup online teacher when a teacher cannot come.', true, false)
 on conflict (key) do nothing;
 
+-- Transparency: parents and the landing page see the default split (teacher 85% / Sarita 15%).
+update public.app_settings set is_public = true where key = 'commission_pct';
+
 -- Modes allowed for a class code (both when the setting has no "modes" list).
 create or replace function public.class_modes(p_class text)
 returns text[]

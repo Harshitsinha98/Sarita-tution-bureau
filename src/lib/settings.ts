@@ -30,6 +30,8 @@ export type PublicCatalog = {
   /** ...and met when the Sarita test improved by at least this many percentage points. */
   resultGuaranteeMinPts: number;
   backupTeacherEnabled: boolean;
+  /** Default Sarita share of the fee (%), shown publicly; the teacher gets the rest. */
+  commissionPct: number;
   consentVersion: string;
   teacherAgreementVersion: string;
   source: "database" | "defaults";
@@ -72,6 +74,7 @@ const DEFAULTS: Omit<PublicCatalog, "source"> = {
   resultGuaranteeMonths: 3,
   resultGuaranteeMinPts: 10,
   backupTeacherEnabled: true,
+  commissionPct: 15,
   consentVersion: "v0-draft",
   teacherAgreementVersion: "v0-draft",
 };
@@ -126,6 +129,7 @@ export const getPublicCatalog = cache(async (): Promise<PublicCatalog> => {
       resultGuaranteeMonths: asNumber(map.get("result_guarantee_months"), DEFAULTS.resultGuaranteeMonths),
       resultGuaranteeMinPts: asNumber(map.get("result_guarantee_min_improvement_pts"), DEFAULTS.resultGuaranteeMinPts),
       backupTeacherEnabled: asBool(map.get("backup_teacher_enabled"), DEFAULTS.backupTeacherEnabled),
+      commissionPct: asNumber(map.get("commission_pct"), DEFAULTS.commissionPct),
       consentVersion: String(map.get("consent_version") ?? DEFAULTS.consentVersion),
       teacherAgreementVersion: String(map.get("teacher_agreement_version") ?? DEFAULTS.teacherAgreementVersion),
       source: "database",

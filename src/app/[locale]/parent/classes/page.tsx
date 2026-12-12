@@ -8,6 +8,7 @@ import { toLocale } from "@/i18n/routing";
 import { DEFAULT_RESCHEDULE_NOTICE_HOURS } from "@/lib/config";
 import { DISPUTE_REASONS } from "@/lib/domain";
 import { formatDateTime, formatTime } from "@/lib/format";
+import { isJoinable } from "@/lib/modes";
 import { loadParentAssignments } from "@/lib/parent-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { windowAroundNow } from "@/lib/time";
@@ -53,12 +54,7 @@ export default async function ParentClasses({ params, searchParams }: Props) {
     : { data: [] };
   const rows = (data ?? []) as Row[];
   const nowIso = new Date().toISOString();
-  const nowMs = Date.now();
-  const joinable = (r: Row) =>
-    r.mode === "online" &&
-    (r.status === "scheduled" || r.status === "held") &&
-    Date.parse(r.scheduled_start) - 15 * 60_000 <= nowMs &&
-    nowMs <= Date.parse(r.scheduled_end) + 30 * 60_000;
+  const joinable = (r: Row) => isJoinable(r, nowIso);
   const tags = (r: Row) => (
     <>
       {r.mode === "online" && <Badge tone="brand">{t("mode.online")}</Badge>}

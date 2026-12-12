@@ -61,3 +61,21 @@ export function isValidMeetingUrl(value: string): boolean {
   if (value.length > 500) return false;
   return /^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?(\/[^\s<>"]*)?$/.test(value);
 }
+
+/** Join window shown in the apps (the database enforces join_window_before_min and +30 min). */
+export const JOIN_BEFORE_MS = 15 * 60_000;
+export const JOIN_AFTER_MS = 30 * 60_000;
+
+/** Should the "join online class" button be shown for this session right now? */
+export function isJoinable(
+  session: { mode: string; status: string; scheduled_start: string; scheduled_end: string },
+  nowIso: string,
+): boolean {
+  const now = Date.parse(nowIso);
+  return (
+    session.mode === "online" &&
+    (session.status === "scheduled" || session.status === "held") &&
+    Date.parse(session.scheduled_start) - JOIN_BEFORE_MS <= now &&
+    now <= Date.parse(session.scheduled_end) + JOIN_AFTER_MS
+  );
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   assignmentModesFor,
   defaultAssignmentMode,
+  isJoinable,
   isValidMeetingUrl,
   needsLocality,
   requestModesForClass,
@@ -56,5 +57,16 @@ describe("online fee and links", () => {
     expect(isValidMeetingUrl("http://meet.google.com/abc")).toBe(false);
     expect(isValidMeetingUrl("javascript:alert(1)")).toBe(false);
     expect(isValidMeetingUrl("https://meet.google.com/a b")).toBe(false);
+  });
+});
+
+describe("join window", () => {
+  const s = { mode: "online", status: "scheduled", scheduled_start: "2026-12-12T12:00:00.000Z", scheduled_end: "2026-12-12T13:00:00.000Z" };
+  it("opens 15 minutes before and closes 30 minutes after", () => {
+    expect(isJoinable(s, "2026-12-12T11:44:00.000Z")).toBe(false);
+    expect(isJoinable(s, "2026-12-12T11:46:00.000Z")).toBe(true);
+    expect(isJoinable(s, "2026-12-12T13:29:00.000Z")).toBe(true);
+    expect(isJoinable(s, "2026-12-12T13:31:00.000Z")).toBe(false);
+    expect(isJoinable({ ...s, mode: "home" }, "2026-12-12T12:10:00.000Z")).toBe(false);
   });
 });

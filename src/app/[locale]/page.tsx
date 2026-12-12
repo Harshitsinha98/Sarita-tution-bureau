@@ -5,8 +5,14 @@ import {
   CheckCheck,
   ChevronDown,
   Gift,
+  ClipboardCheck,
   GraduationCap,
+  HandCoins,
+  House,
+  LifeBuoy,
   ShieldCheck,
+  Video,
+  Wallet,
 } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -26,22 +32,34 @@ export default async function HomePage({ params }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   const t = await getTranslations("home");
-  const { guaranteeDays: days } = await getPublicCatalog();
+  const catalog = await getPublicCatalog();
+  const days = catalog.guaranteeDays;
+  const teacherPct = Math.round((100 - catalog.commissionPct) * 100) / 100;
+  const months = catalog.resultGuaranteeMonths;
+  const pts = catalog.resultGuaranteeMinPts;
 
   const points = [
     { icon: BadgeCheck, title: t("points.verifiedTitle"), body: t("points.verifiedBody") },
     { icon: Gift, title: t("points.demoTitle"), body: t("points.demoBody") },
-    { icon: ShieldCheck, title: t("points.guaranteeTitle", { days }), body: t("points.guaranteeBody") },
+    { icon: LifeBuoy, title: t("points.noMissTitle"), body: t("points.noMissBody") },
+    { icon: ShieldCheck, title: t("points.guaranteeTitle"), body: t("points.guaranteeBody", { days }) },
+    { icon: ClipboardCheck, title: t("points.neutralTitle"), body: t("points.neutralBody", { months, pts }) },
     { icon: ChartNoAxesCombined, title: t("points.reportTitle"), body: t("points.reportBody") },
+    { icon: HandCoins, title: t("points.splitTitle", { pct: teacherPct }), body: t("points.splitBody") },
+    { icon: Wallet, title: t("points.payHeldTitle"), body: t("points.payHeldBody") },
+  ];
+  const modes = [
+    { icon: House, title: t("modes.homeTitle"), body: t("modes.homeBody"), tag: t("modes.homeTag") },
+    { icon: Video, title: t("modes.onlineTitle"), body: t("modes.onlineBody"), tag: t("modes.onlineTag") },
   ];
   const steps = [
     { title: t("steps.oneTitle"), body: t("steps.oneBody") },
     { title: t("steps.twoTitle"), body: t("steps.twoBody") },
     { title: t("steps.threeTitle"), body: t("steps.threeBody") },
   ];
-  const faqs = [1, 2, 3, 4, 5].map((n) => ({
+  const faqs = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
     q: t(`faq.q${n}` as "faq.q1"),
-    a: t(`faq.a${n}` as "faq.a1", { days }),
+    a: t(`faq.a${n}` as "faq.a1", { days, months, pts, pct: teacherPct }),
   }));
   const bars = [
     { label: t("reportAttendance"), value: 92, tone: "bg-success" },
@@ -88,6 +106,28 @@ export default async function HomePage({ params }: Props) {
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <p className="mt-3 font-bold">{title}</p>
+                <p className="mt-1 text-sm text-muted">{body}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Home or online */}
+        <section className="mx-auto max-w-5xl px-4 pt-14" aria-labelledby="modes-title">
+          <h2 id="modes-title" className="text-2xl font-bold">
+            {t("modes.title")}
+          </h2>
+          <p className="mt-2 text-muted">{t("modes.body")}</p>
+          <ul className="mt-5 grid gap-3 md:grid-cols-2">
+            {modes.map(({ icon: Icon, title, body, tag }) => (
+              <li key={title} className="rounded-[var(--radius-card)] bg-white p-5 ring-1 ring-line">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex size-11 items-center justify-center rounded-xl bg-marigold-50 text-marigold-600">
+                    <Icon className="size-6" aria-hidden="true" />
+                  </span>
+                  <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">{tag}</span>
+                </div>
+                <p className="mt-3 text-lg font-bold">{title}</p>
                 <p className="mt-1 text-sm text-muted">{body}</p>
               </li>
             ))}
@@ -193,7 +233,7 @@ export default async function HomePage({ params }: Props) {
           <div className="rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-line">
             <GraduationCap className="size-8 text-marigold-500" aria-hidden="true" />
             <h2 className="mt-3 text-lg font-bold">{t("teacherTitle")}</h2>
-            <p className="mt-1 text-sm text-muted">{t("teacherBody")}</p>
+            <p className="mt-1 text-sm text-muted">{t("teacherBody", { pct: teacherPct })}</p>
             <Link href="/teach" className={buttonClasses({ variant: "ghost", size: "md", className: "mt-3 -ml-3" })}>
               {t("teacherCta")} →
             </Link>

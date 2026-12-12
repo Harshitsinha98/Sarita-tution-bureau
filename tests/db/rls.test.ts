@@ -216,7 +216,10 @@ describe("anonymous visitors and server-only tables", () => {
     await as(db, { role: "anon" }, async (tx) => {
       const keys = (await tx.query<{ key: string }>("select key from public.app_settings")).rows.map((r) => r.key);
       expect(keys).toContain("supported_classes");
-      expect(keys).not.toContain("commission_pct");
+      // commission_pct is public since v1.1 (transparent split); other business settings stay private.
+      expect(keys).toContain("commission_pct");
+      expect(keys).not.toContain("max_students_per_teacher");
+      expect(keys).not.toContain("online_fee_discount_pct");
       expect((await tx.query("select 1 from public.localities")).rows.length).toBeGreaterThan(0);
     });
   });
