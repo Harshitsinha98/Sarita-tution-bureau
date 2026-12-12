@@ -14,7 +14,8 @@
       "new_teacher": "नया टीचर",
       "load": "स्टूडेंट {students}/{max}",
       "full": "पूरा भरा हुआ",
-      "experience": "{years} साल अनुभव"
+      "experience": "{years} साल अनुभव",
+      "online": "ऑनलाइन पढ़ा सकते हैं"
     },
     "offersTitle": "ऑफ़र",
     "declineReason": "कारण: {reason}",

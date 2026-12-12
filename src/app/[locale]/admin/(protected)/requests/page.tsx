@@ -14,6 +14,7 @@ type Row = {
   status: RequestStatus;
   subjects: string[];
   locality: string | null;
+  mode: "home" | "online" | "either";
   utm: Record<string, string> | null;
   created_at: string;
   students: { first_name: string; class: string; board: string } | null;
@@ -28,7 +29,7 @@ export default async function RequestsPipeline({ params }: Props) {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("requests")
-    .select("id, status, subjects, locality, utm, created_at, students(first_name, class, board), parents(profiles(full_name))")
+    .select("id, status, subjects, locality, mode, utm, created_at, students(first_name, class, board), parents(profiles(full_name))")
     .neq("status", "cancelled")
     .order("created_at", { ascending: false })
     .limit(300);
@@ -57,7 +58,10 @@ export default async function RequestsPipeline({ params }: Props) {
                           {r.students?.first_name ?? "—"} · {classLabel(catalog, r.students?.class, locale)}
                         </p>
                         <p className="text-sm text-muted">{subjectsLabel(catalog, r.subjects, locale)}</p>
-                        <p className="mt-1 text-sm">{r.locality ?? "—"}</p>
+                        <p className="mt-1 text-sm">
+                          {r.mode === "online" ? t("mode.online") : (r.locality ?? "—")}
+                          {r.mode === "either" ? ` · ${t("mode.either")}` : ""}
+                        </p>
                         <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
                           <span>{r.parents?.profiles?.full_name ?? ""}</span>
                           <span>{format.relativeTime(new Date(r.created_at), now)}</span>

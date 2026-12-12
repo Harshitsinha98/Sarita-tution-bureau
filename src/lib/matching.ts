@@ -1,6 +1,13 @@
+import type { RequestMode } from "@/lib/domain";
+import { teacherFitsRequest } from "@/lib/modes";
+
 /**
- * Teacher suggestions for a tuition request (PROJECT_SPEC 6.3).
- * Hard filters: approved, teaches the class and board, covers at least one requested subject.
+ * Teacher suggestions for a tuition request (PROJECT_SPEC 6.3, 18.2).
+ * Hard filters: approved, teaches the class and board, covers at least one requested subject,
+ * and can teach in the requested mode (home visits or online).
+ * Area: for home requests the same area earns the locality weight. Online requests ignore the
+ * area and give every online teacher the full locality weight. "Either" requests prefer a
+ * nearby home teacher, then an online teacher (ONLINE_FOR_EITHER of the weight).
  * Score (0-100): weights below. The admin always makes the final choice; `reasons` explain the score.
  */
 
@@ -13,6 +20,9 @@ export const MATCH_WEIGHTS = {
   experience: 5,
 } as const;
 
+/** Share of the locality weight an online teacher gets on an "either" request. */
+export const ONLINE_FOR_EITHER = 0.8;
+
 /** Rating used for teachers without reviews yet (so new teachers are not buried). */
 export const NEW_TEACHER_RATING = 3.5;
 
@@ -22,6 +32,7 @@ export type MatchRequest = {
   board: string;
   localityId: string | null;
   slots: string[];
+  mode: RequestMode;
 };
 
 export type MatchTeacher = {
@@ -31,6 +42,8 @@ export type MatchTeacher = {
   classes: string[];
   boards: string[];
   localities: string[];
+  teachesHome: boolean;
+  teachesOnline: boolean;
   availability: Record<string, string[]>;
   ratingAvg: number | null;
   ratingCount: number;
@@ -41,6 +54,7 @@ export type MatchTeacher = {
 export type MatchReason =
   | { code: "same_area" }
   | { code: "other_area" }
+  | { code: "online" }
   | { code: "time_match"; matched: number; wanted: number }
   | { code: "subjects"; covered: number; wanted: number }
   | { code: "rating"; value: number; count: number }
@@ -67,13 +81,25 @@ export function scoreTeacher(request: MatchRequest, teacher: MatchTeacher, maxSt
   if (!teacher.classes.includes(request.classCode) || !teacher.boards.includes(request.board)) return null;
   const subjects = subjectCoverage(request.subjects, teacher.subjects);
   if (subjects.covered === 0) return null;
+  if (!teacherFitsRequest(teacher, request.mode)) return null;
 
   const reasons: MatchReason[] = [];
   let score = 0;
 
-  const sameArea = request.localityId !== null && teacher.localities.includes(request.localityId);
-  score += sameArea ? MATCH_WEIGHTS.locality : 0;
-  reasons.push({ code: sameArea ? "same_area" : "other_area" });
+  const sameArea =
+    request.mode !== "online" && teacher.teachesHome && request.localityId !== null && teacher.localities.includes(request.localityId);
+  if (request.mode === "online") {
+    score += MATCH_WEIGHTS.locality;
+    reasons.push({ code: "online" });
+  } else if (sameArea) {
+    score += MATCH_WEIGHTS.locality;
+    reasons.push({ code: "same_area" });
+  } else if (request.mode === "either" && teacher.teachesOnline) {
+    score += MATCH_WEIGHTS.locality * ONLINE_FOR_EITHER;
+    reasons.push({ code: "online" });
+  } else {
+    reasons.push({ code: "other_area" });
+  }
 
   const offered = new Set(Object.values(teacher.availability ?? {}).flat());
   const matchedSlots = request.slots.filter((s) => offered.has(s)).length;

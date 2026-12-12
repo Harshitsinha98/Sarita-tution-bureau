@@ -14,7 +14,12 @@
     "enrolled": "एडमिशन हो गया",
     "viewPayments": "फीस देखें",
     "perSession": "प्रति क्लास {amount}",
-    "teacherGets": "टीचर को {amount}/महीना (कमीशन के बाद)"
+    "teacherGets": "टीचर को {amount}/महीना (कमीशन के बाद)",
+    "meetingUrl": "ऑनलाइन क्लास लिंक",
+    "meetingUrlPlaceholder": "https://meet.google.com/…",
+    "meetingUrlHint": "ऑनलाइन या हाइब्रिड के लिए ज़रूरी। कंपनी के Google अकाउंट से बना लिंक डालें, टीचर का निजी लिंक नहीं।",
+    "onlineFeeHint": "ऑनलाइन फीस सुझाव: घर की फीस से {pct}% कम ({home} → {online})।",
+    "saveMode": "सेव करें"
   },
   "payments": {
     "title": "फीस और पेमेंट",

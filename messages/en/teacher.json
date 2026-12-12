@@ -67,8 +67,13 @@
       "agreement_outdated": "The agreement has changed. Please refresh the page",
       "not_configured": "Applications are being set up. Please try again later",
       "invalid": "Some details are not valid. Please check the form",
-      "generic": "The application could not be sent. Please try again"
-    }
+      "generic": "The application could not be sent. Please try again",
+      "modes": "Choose at least one way"
+    },
+    "modes": "How will you teach?",
+    "modesHint": "You can pick both. Online teachers can also join the backup pool.",
+    "modeHome": "At the child's home",
+    "modeOnline": "Online (video call)"
   },
   "pending": {
     "title": "Your application",

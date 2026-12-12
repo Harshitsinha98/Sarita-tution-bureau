@@ -114,7 +114,18 @@
       "too_many_requests": "Many requests were already sent today. We will contact you soon",
       "consent_outdated": "This page is out of date. Refresh and send again",
       "invalid": "Some details are not valid. Please check the form",
-      "generic": "The request could not be sent. Please try again"
-    }
+      "generic": "The request could not be sent. Please try again",
+      "mode": "Choose home or online",
+      "invalid_mode": "This mode is not available for this class"
+    },
+    "mode": "How should classes happen?",
+    "modeHint": "Online classes cost less than home classes",
+    "modeOption": {
+      "home": "At home",
+      "online": "Online (video)",
+      "either": "Either is fine"
+    },
+    "onlyHome": "For this class the teacher comes to your home.",
+    "onlyOnline": "Class 11–12 is taught online, with subject-expert teachers."
   }
 }

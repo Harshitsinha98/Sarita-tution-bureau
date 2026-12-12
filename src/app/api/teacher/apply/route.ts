@@ -46,6 +46,8 @@ export async function POST(request: NextRequest) {
     p_references: input.references,
     p_agreement_version: input.agreementVersion,
     p_ip_hash: secret && ip !== "unknown" ? hashIdentifier(ip, secret) : null,
+    p_teaches_home: input.teachesHome,
+    p_teaches_online: input.teachesOnline,
   });
   if (error) {
     const code = mapTeacherDbError(error.message);

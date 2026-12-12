@@ -27,7 +27,7 @@ const IFSC = /^[A-Z]{4}0[A-Z0-9]{6}$/;
 export function TeacherApplicationForm(props: Props) {
   const t = useTranslations("apply");
   const router = useRouter();
-  const ids = { subjects: useId(), classes: useId(), boards: useId(), localities: useId() };
+  const ids = { subjects: useId(), classes: useId(), boards: useId(), localities: useId(), modes: useId() };
 
   const [fullName, setFullName] = useState(props.defaultName);
   const [qualification, setQualification] = useState("");
@@ -36,6 +36,9 @@ export function TeacherApplicationForm(props: Props) {
   const [classes, setClasses] = useState<string[]>([]);
   const [boards, setBoards] = useState<string[]>([]);
   const [localities, setLocalities] = useState<string[]>([]);
+  const [teachModes, setTeachModes] = useState<string[]>(["home"]);
+  const teachesHome = teachModes.includes("home");
+  const teachesOnline = teachModes.includes("online");
   const [availability, setAvailability] = useState<Record<string, string[]>>({});
   const [rate, setRate] = useState("");
   const [method, setMethod] = useState<"upi" | "bank">("upi");
@@ -67,7 +70,8 @@ export function TeacherApplicationForm(props: Props) {
     if (!fullName.trim()) e.fullName = t("errors.required");
     if (qualification.trim().length < 2) e.qualification = t("errors.required");
     if (experience === "" || Number(experience) < 0 || Number(experience) > 60) e.experience = t("errors.required");
-    if (!subjects.length || !classes.length || !boards.length || !localities.length) e.lists = t("errors.lists");
+    if (!teachesHome && !teachesOnline) e.modes = t("errors.modes");
+    if (!subjects.length || !classes.length || !boards.length || (teachesHome && !localities.length)) e.lists = t("errors.lists");
     if (!Object.values(availability).some((s) => s.length)) e.availability = t("errors.availability");
     if (method === "upi" && !UPI.test(upiId.trim())) e.payout = t("errors.upi");
     if (method === "bank" && (accountName.trim().length < 2 || !/^\d{9,18}$/.test(accountNumber.trim()) || !IFSC.test(ifsc.trim().toUpperCase())))
@@ -98,7 +102,9 @@ export function TeacherApplicationForm(props: Props) {
           subjects,
           classes,
           boards,
-          localities,
+          localities: teachesHome ? localities : [],
+          teachesHome,
+          teachesOnline,
           availability: Object.fromEntries(Object.entries(availability).filter(([, s]) => s.length)),
           rateRupees: rate ? Number(rate) : undefined,
           payout:
@@ -161,6 +167,20 @@ export function TeacherApplicationForm(props: Props) {
         </Field>
       </div>
 
+      <Field label={t("modes")} hint={t("modesHint")} error={errors.modes}>
+        <span id={ids.modes} className="sr-only">{t("modes")}</span>
+        <Chips
+          options={[
+            { code: "home", label: t("modeHome") },
+            { code: "online", label: t("modeOnline") },
+          ]}
+          selected={teachModes}
+          onToggle={toggle(teachModes, setTeachModes)}
+          labelledBy={ids.modes}
+          multiple
+        />
+      </Field>
+
       <div className="space-y-4">
         {errors.lists && <Alert tone="danger">{errors.lists}</Alert>}
         <Field label={t("subjects")}>
@@ -175,10 +195,12 @@ export function TeacherApplicationForm(props: Props) {
           <span id={ids.boards} className="sr-only">{t("boards")}</span>
           <Chips options={props.boards} selected={boards} onToggle={toggle(boards, setBoards)} labelledBy={ids.boards} multiple />
         </Field>
-        <Field label={t("localities")}>
-          <span id={ids.localities} className="sr-only">{t("localities")}</span>
-          <Chips options={props.localities} selected={localities} onToggle={toggle(localities, setLocalities)} labelledBy={ids.localities} multiple />
-        </Field>
+        {teachesHome && (
+          <Field label={t("localities")}>
+            <span id={ids.localities} className="sr-only">{t("localities")}</span>
+            <Chips options={props.localities} selected={localities} onToggle={toggle(localities, setLocalities)} labelledBy={ids.localities} multiple />
+          </Field>
+        )}
       </div>
 
       <Field label={t("availability")} hint={t("availabilityHint")} error={errors.availability}>

@@ -5,11 +5,20 @@ import { check, runFormAction } from "@/lib/actions";
 import { writeAudit } from "@/lib/audit";
 import { requireStaffAction } from "@/lib/auth/guards";
 import { ensurePaymentLink } from "@/lib/billing";
-import { REFUND_REASONS } from "@/lib/domain";
+import { ASSIGNMENT_MODES, REFUND_REASONS } from "@/lib/domain";
 import { queueNotification } from "@/lib/notifications/queue";
+import { isValidMeetingUrl } from "@/lib/modes";
 import { createRefund } from "@/lib/razorpay";
 
 const rupees = z.coerce.number().positive().max(100000).transform((v) => Math.round(v * 100));
+/** Empty means "no link"; otherwise an https meeting link (checked again in the database). */
+const meetingUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .optional()
+  .transform((v) => (v ? v : null))
+  .refine((v) => v === null || isValidMeetingUrl(v));
 
 export async function enrollStudent(formData: FormData): Promise<void> {
   await runFormAction(
@@ -25,6 +34,8 @@ export async function enrollStudent(formData: FormData): Promise<void> {
       "days[]": z.array(z.enum(["1", "2", "3", "4", "5", "6", "7"])).min(1),
       startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
       minutes: z.coerce.number().int().min(30).max(180),
+      mode: z.enum(ASSIGNMENT_MODES).default("home"),
+      meetingUrl: meetingUrl,
     }),
     formData,
     async (input) => {
@@ -44,6 +55,8 @@ export async function enrollStudent(formData: FormData): Promise<void> {
         p_schedule: schedule,
         p_start_date: input.startDate,
         p_baseline: baseline,
+        p_mode: input.mode,
+        p_meeting_url: input.meetingUrl,
       });
       check(error, "enroll");
       const cycleId = (Array.isArray(data) ? data[0] : data)?.billing_cycle_id as string | undefined;
@@ -51,6 +64,19 @@ export async function enrollStudent(formData: FormData): Promise<void> {
         await ensurePaymentLink(cycleId);
         await queueNotification({ template: "fee_reminder", relatedId: cycleId, dedupeKey: `fee:${cycleId}:first` });
       }
+    },
+  );
+}
+
+export async function updateAssignmentMode(formData: FormData): Promise<void> {
+  await runFormAction(
+    "updateAssignmentMode",
+    z.object({ assignmentId: z.uuid(), mode: z.enum(ASSIGNMENT_MODES), meetingUrl }),
+    formData,
+    async ({ assignmentId, mode, meetingUrl: url }) => {
+      const { supabase } = await requireStaffAction();
+      const { error } = await supabase.rpc("staff_update_assignment_mode", { p_assignment_id: assignmentId, p_mode: mode, p_meeting_url: url });
+      check(error, "assignment mode");
     },
   );
 }

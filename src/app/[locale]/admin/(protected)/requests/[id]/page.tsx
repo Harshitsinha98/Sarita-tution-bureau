@@ -28,7 +28,7 @@ export default async function RequestDetail({ params }: Props) {
   const { data: request } = await supabase
     .from("requests")
     .select(
-      "id, status, subjects, preferred_slots, budget_band, locality, utm, created_at, notes, student_id, parent_id, students(id, first_name, class, board), parents(id, locality, address, profiles(full_name, phone, whatsapp_opt_in))",
+      "id, status, subjects, preferred_slots, budget_band, locality, mode, utm, created_at, notes, student_id, parent_id, students(id, first_name, class, board), parents(id, locality, address, profiles(full_name, phone, whatsapp_opt_in))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -48,6 +48,7 @@ export default async function RequestDetail({ params }: Props) {
     preferred_slots: string[];
     budget_band: string | null;
     locality: string | null;
+    mode: "home" | "online" | "either";
     utm: Record<string, string>;
     created_at: string;
     students: { id: string; first_name: string; class: string; board: string } | null;
@@ -79,6 +80,7 @@ export default async function RequestDetail({ params }: Props) {
             items={[
               { label: t("admin.requests.classBoard"), value: `${classLabel(catalog, r.students?.class, locale)} · ${boardLabel(catalog, r.students?.board, locale)}` },
               { label: t("admin.requests.subjects"), value: subjectsLabel(catalog, r.subjects, locale) },
+              { label: t("mode.label"), value: t(`mode.${r.mode ?? "home"}`) },
               { label: t("admin.requests.locality"), value: r.locality ?? "—" },
               { label: t("admin.requests.slots"), value: (r.preferred_slots ?? []).map((s) => t(`request.slot.${s}` as "request.slot.morning")).join(", ") || "—" },
               { label: t("admin.requests.budget"), value: r.budget_band ?? "—" },

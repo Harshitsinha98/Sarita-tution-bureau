@@ -179,5 +179,12 @@
   "notFound": {
     "title": "Page not found",
     "body": "The link is wrong or the page was removed."
+  },
+  "mode": {
+    "label": "Mode",
+    "home": "At home",
+    "online": "Online",
+    "either": "Home or online",
+    "hybrid": "Hybrid (home + online)"
   }
 }
