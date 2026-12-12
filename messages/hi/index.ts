@@ -11,9 +11,8 @@ import legal from "./legal.json";
 import notify from "./notify.json";
 import parent from "./parent.json";
 import report from "./report.json";
-import student from "./student.json";
 import teacher from "./teacher.json";
 import teacherPanel from "./teacherPanel.json";
 
-const messages = { ...core, ...landing, ...legal, ...admin, ...adminTeachers, ...adminWorkflow, ...adminMoney, ...adminOps, ...teacher, ...teacherPanel, ...parent, ...student, ...notify, ...confirm, ...report };
+const messages = { ...core, ...landing, ...legal, ...admin, ...adminTeachers, ...adminWorkflow, ...adminMoney, ...adminOps, ...teacher, ...teacherPanel, ...parent, ...notify, ...confirm, ...report };
 export default messages;

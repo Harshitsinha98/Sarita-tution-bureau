@@ -46,6 +46,9 @@
     "checkNotes": "Interview notes",
     "statusTitle": "Change status",
     "statusReason": "Reason (required to reject/block)",
-    "approveHint": "Finish the ID and reference checks before approving"
+    "approveHint": "Finish the ID and reference checks before approving",
+    "backupPool": "Backup pool (online)",
+    "modesTitle": "How they teach",
+    "modesHint": "Backup-pool teachers take an online class when a child's own teacher cannot come. Turn on only after an online demo interview."
   }
 }

@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     p_class: input.classCode,
     p_board: input.board,
     p_subjects: input.subjects,
-    p_locality_id: input.localityId,
+    p_locality_id: input.localityId ?? null,
     p_locality_text: input.localityText,
     p_preferred_slots: input.slots,
     p_budget_band: input.budgetBand,
@@ -36,6 +36,7 @@ export async function POST(request: NextRequest) {
     p_whatsapp_opt_in: input.whatsappOptIn,
     p_utm: input.utm,
     p_ip_hash: secret && ip !== "unknown" ? hashIdentifier(ip, secret) : null,
+    p_mode: input.mode,
   });
 
   if (error) {

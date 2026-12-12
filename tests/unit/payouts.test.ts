@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computePayout, payoutPeriodKey, perSessionValue, type PayoutSession } from "@/lib/payouts";
+import { computePayout, payoutPeriodKey, payoutTeacherId, perSessionValue, type PayoutSession } from "@/lib/payouts";
 
 const s = (sessionId: string, o: Partial<PayoutSession> = {}): PayoutSession => ({
   sessionId,
@@ -50,5 +50,29 @@ describe("payoutPeriodKey", () => {
     expect(payoutPeriodKey("2026-12-01", false)).toBe("2026-12");
     expect(payoutPeriodKey("2026-12-01", true)).toBe("2026-W49");
     expect(payoutPeriodKey("2027-01-01", true)).toBe("2026-W53");
+  });
+});
+
+describe("backup teacher payouts", () => {
+  it("pays the substitute, never the assigned teacher, for a class the substitute took", () => {
+    expect(payoutTeacherId({ substituteTeacherId: null, assignedTeacherId: "main" })).toBe("main");
+    expect(payoutTeacherId({ substituteTeacherId: "backup", assignedTeacherId: "main" })).toBe("backup");
+  });
+
+  it("splits one month correctly: 11 classes by the teacher, 1 by the backup (₹2,400 fee, 12 classes, 15%)", () => {
+    const sessions = Array.from({ length: 12 }, (_, i) => ({
+      sessionId: `s${i}`,
+      assignmentId: "a1",
+      cycleAmountPaise: 240000,
+      sessionsPlanned: 12,
+      commissionPct: 15,
+      teacher: payoutTeacherId({ substituteTeacherId: i === 5 ? "backup" : null, assignedTeacherId: "main" }),
+    }));
+    const main = computePayout(sessions.filter((s) => s.teacher === "main"));
+    const backup = computePayout(sessions.filter((s) => s.teacher === "backup"));
+    // Per class ₹200. Teacher: 11 × 200 = 2,200 gross, 330 commission, 1,870 net. Backup: 200, 30, 170.
+    expect([main.gross, main.commission, main.net]).toEqual([220000, 33000, 187000]);
+    expect([backup.gross, backup.commission, backup.net]).toEqual([20000, 3000, 17000]);
+    expect(main.gross + backup.gross).toBe(240000);
   });
 });

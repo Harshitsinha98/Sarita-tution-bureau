@@ -21,6 +21,8 @@ export type ParentAssignment = {
   rating_avg: number | null;
   rating_count: number;
   has_photo: boolean;
+  mode: "home" | "online" | "hybrid";
+  commission_pct: number;
 };
 
 /** The logged-in parent's assignments with teacher public profile (via parent_assignments()). */

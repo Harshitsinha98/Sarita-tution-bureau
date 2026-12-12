@@ -1,5 +1,5 @@
 import "server-only";
-import { createCipheriv, createDecipheriv, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { MissingConfigError } from "@/lib/env";
 
 /**
@@ -47,19 +47,4 @@ export function verifySignature(value: string, signature: string, secret: string
   const expected = Buffer.from(sign(value, secret));
   const given = Buffer.from(signature);
   return expected.length === given.length && timingSafeEqual(expected, given);
-}
-
-/** Student PINs: scrypt with a random salt. Format "s1:<salt b64>:<hash b64>". */
-export function hashPin(pin: string): string {
-  const salt = randomBytes(16);
-  const hash = scryptSync(pin, salt, 32);
-  return `s1:${salt.toString("base64")}:${hash.toString("base64")}`;
-}
-
-export function verifyPin(pin: string, stored: string): boolean {
-  const [version, salt, hash] = stored.split(":");
-  if (version !== "s1" || !salt || !hash) return false;
-  const expected = Buffer.from(hash, "base64");
-  const actual = scryptSync(pin, Buffer.from(salt, "base64"), 32);
-  return expected.length === actual.length && timingSafeEqual(expected, actual);
 }

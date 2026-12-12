@@ -1,4 +1,4 @@
-import { BadgeIndianRupee, CheckCircle2, MapPin, Star, Users } from "lucide-react";
+import { BadgeIndianRupee, CheckCircle2, MapPin, Star, Users, Video } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -17,6 +17,7 @@ export default async function TeachPage({ params }: Props) {
     { icon: BadgeIndianRupee, text: t("points.pay") },
     { icon: MapPin, text: t("points.near") },
     { icon: Star, text: t("points.rating") },
+    { icon: Video, text: t("points.backup") },
   ];
   return (
     <>

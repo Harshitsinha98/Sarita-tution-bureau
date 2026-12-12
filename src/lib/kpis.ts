@@ -8,6 +8,10 @@ export type Kpis = {
   demoToPaidPct: number | null;
   month2RenewalPct: number | null;
   activeStudents: number;
+  /** Active students by mode (home / online / hybrid). */
+  activeByMode: { home: number; online: number; hybrid: number };
+  /** Classes in the last 30 days taken by a backup teacher ("no missed class"). */
+  backupClasses30d: number;
   noShowRatePct: number | null;
   avgResponseHours: number | null;
   replacementRatePct: number | null;
@@ -34,9 +38,9 @@ export async function loadKpis(db: SupabaseClient): Promise<Kpis> {
   const [requests, demos, assignments, cycles, sessions, feedback, replacements, payments, payouts, adSpend] = await Promise.all([
     db.from("requests").select("created_at, utm").gte("created_at", since90),
     db.from("demos").select("request_id, outcome, scheduled_at").gte("scheduled_at", since90).in("outcome", ["liked", "not_liked"]),
-    db.from("assignments").select("id, request_id, status, created_at"),
+    db.from("assignments").select("id, request_id, status, created_at, mode"),
     db.from("billing_cycles").select("assignment_id, cycle_no, status, paid_at, period_end"),
-    db.from("sessions").select("status").gte("scheduled_start", since30).in("status", ["held", "teacher_absent"]),
+    db.from("sessions").select("status, substitute_teacher_id").gte("scheduled_start", since30).in("status", ["held", "teacher_absent"]),
     db.from("feedback").select("created_at, responded_at").not("responded_at", "is", null).gte("created_at", since90),
     db.from("replacements").select("id").gte("created_at", since90),
     db.from("payments").select("amount_paise, captured_at, status").eq("status", "captured").gte("captured_at", monthStart),
@@ -86,6 +90,12 @@ export async function loadKpis(db: SupabaseClient): Promise<Kpis> {
     demoToPaidPct: pct(demoPaid, demoRequests.size),
     month2RenewalPct: pct(renewed, cycle1Ended.length),
     activeStudents: (assignments.data ?? []).filter((a) => a.status === "active").length,
+    activeByMode: {
+      home: (assignments.data ?? []).filter((a) => a.status === "active" && a.mode === "home").length,
+      online: (assignments.data ?? []).filter((a) => a.status === "active" && a.mode === "online").length,
+      hybrid: (assignments.data ?? []).filter((a) => a.status === "active" && a.mode === "hybrid").length,
+    },
+    backupClasses30d: (sessions.data ?? []).filter((x) => x.status === "held" && x.substitute_teacher_id).length,
     noShowRatePct: pct(absent, held + absent),
     avgResponseHours,
     replacementRatePct: pct(replacements.data?.length ?? 0, startedRecently),

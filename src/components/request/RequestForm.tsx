@@ -9,12 +9,16 @@ import { buttonClasses } from "@/components/ui/button-styles";
 import { Chips } from "@/components/ui/Chips";
 import { Alert, Field, inputClass } from "@/components/ui/primitives";
 import { Link } from "@/i18n/navigation";
+import type { RequestMode, TeachingMode } from "@/lib/domain";
+import { needsLocality, requestModesForClass } from "@/lib/modes";
 
 export type { Choice } from "@/components/ui/Chips";
 import type { Choice } from "@/components/ui/Chips";
 
+export type ClassChoice = Choice & { modes: TeachingMode[] };
+
 type Props = {
-  classes: Choice[];
+  classes: ClassChoice[];
   boards: Choice[];
   subjects: Choice[];
   budgets: Choice[];
@@ -28,16 +32,31 @@ type Props = {
   privacyHref: string;
 };
 
-type Errors = Partial<Record<"parentName" | "childName" | "class" | "board" | "subjects" | "locality" | "slots" | "budget" | "consent", true>>;
+type Errors = Partial<
+  Record<
+    | "parentName"
+    | "childName"
+    | "class"
+    | "mode"
+    | "board"
+    | "subjects"
+    | "locality"
+    | "slots"
+    | "budget"
+    | "consent",
+    true
+  >
+>;
 
 export function RequestForm(props: Props) {
   const t = useTranslations("request");
-  const ids = { board: useId(), subjects: useId(), slots: useId(), budget: useId() };
+  const ids = { mode: useId(), board: useId(), subjects: useId(), slots: useId(), budget: useId() };
 
   const [step, setStep] = useState<"details" | "phone" | "done">("details");
   const [parentName, setParentName] = useState(props.defaultParentName);
   const [childName, setChildName] = useState("");
   const [classCode, setClassCode] = useState("");
+  const [mode, setMode] = useState<RequestMode | "">("");
   const [board, setBoard] = useState("");
   const [subjects, setSubjects] = useState<string[]>([]);
   const [localityId, setLocalityId] = useState("");
@@ -50,6 +69,13 @@ export function RequestForm(props: Props) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const classModes = props.classes.find((c) => c.code === classCode)?.modes ?? [];
+  const modeChoices = requestModesForClass(classModes);
+  // A class taught one way only (e.g. class 1-5 home, 11-12 online) needs no choice.
+  const effectiveMode: RequestMode | "" =
+    modeChoices.length === 1 ? modeChoices[0]! : modeChoices.includes(mode as RequestMode) ? mode : "";
+  const showLocality = effectiveMode === "" || needsLocality(effectiveMode);
+
   const toggle = (list: string[], set: (v: string[]) => void, code: string) =>
     set(list.includes(code) ? list.filter((c) => c !== code) : [...list, code]);
 
@@ -60,7 +86,8 @@ export function RequestForm(props: Props) {
     if (!classCode) next.class = true;
     if (!board) next.board = true;
     if (subjects.length === 0) next.subjects = true;
-    if (!localityId) next.locality = true;
+    if (classCode && !effectiveMode) next.mode = true;
+    if (showLocality && !localityId) next.locality = true;
     if (slots.length === 0) next.slots = true;
     if (!budget) next.budget = true;
     if (!consent) next.consent = true;
@@ -82,8 +109,9 @@ export function RequestForm(props: Props) {
           classCode,
           board,
           subjects,
-          localityId,
-          localityText,
+          mode: effectiveMode || "home",
+          localityId: showLocality ? localityId || null : null,
+          localityText: showLocality ? localityText : "",
           slots,
           budgetBand: budget,
           consent,
@@ -102,7 +130,13 @@ export function RequestForm(props: Props) {
         setStep("phone");
         return;
       }
-      const known = ["not_parent", "too_many_requests", "consent_outdated", "invalid"] as const;
+      const known = [
+        "not_parent",
+        "too_many_requests",
+        "consent_outdated",
+        "invalid_mode",
+        "invalid",
+      ] as const;
       const code = known.find((k) => k === data?.error) ?? "generic";
       setSubmitError(t(`errors.${code}`));
       setStep("details");
@@ -130,7 +164,12 @@ export function RequestForm(props: Props) {
           <Link href="/parent" className={buttonClasses({ full: true })}>
             {t("doneDashboard")}
           </Link>
-          <a href={props.whatsappHref} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: "secondary", full: true })}>
+          <a
+            href={props.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClasses({ variant: "secondary", full: true })}
+          >
             <MessageCircle className="size-5 text-success" aria-hidden="true" />
             {t("doneWhatsapp")}
           </a>
@@ -142,7 +181,11 @@ export function RequestForm(props: Props) {
   if (step === "phone") {
     return (
       <div className="space-y-4">
-        <button type="button" className="text-sm font-semibold text-brand-700" onClick={() => setStep("details")}>
+        <button
+          type="button"
+          className="text-sm font-semibold text-brand-700"
+          onClick={() => setStep("details")}
+        >
           ← {t("stepDetails")}
         </button>
         <h1 className="text-2xl font-bold">{t("stepPhone")}</h1>
@@ -165,15 +208,34 @@ export function RequestForm(props: Props) {
       {submitError && <Alert tone="danger">{submitError}</Alert>}
 
       <Field label={t("parentName")} htmlFor="parentName" error={err("parentName")}>
-        <input id="parentName" className={inputClass} value={parentName} maxLength={80} autoComplete="name" onChange={(e) => setParentName(e.target.value)} />
+        <input
+          id="parentName"
+          className={inputClass}
+          value={parentName}
+          maxLength={80}
+          autoComplete="name"
+          onChange={(e) => setParentName(e.target.value)}
+        />
       </Field>
 
       <Field label={t("childName")} htmlFor="childName" hint={t("childNameHint")} error={err("childName")}>
-        <input id="childName" className={inputClass} value={childName} maxLength={60} autoComplete="off" onChange={(e) => setChildName(e.target.value)} />
+        <input
+          id="childName"
+          className={inputClass}
+          value={childName}
+          maxLength={60}
+          autoComplete="off"
+          onChange={(e) => setChildName(e.target.value)}
+        />
       </Field>
 
       <Field label={t("class")} htmlFor="classCode" error={err("class")}>
-        <select id="classCode" className={inputClass} value={classCode} onChange={(e) => setClassCode(e.target.value)}>
+        <select
+          id="classCode"
+          className={inputClass}
+          value={classCode}
+          onChange={(e) => setClassCode(e.target.value)}
+        >
           <option value="">{t("chooseClass")}</option>
           {props.classes.map((c) => (
             <option key={c.code} value={c.code}>
@@ -183,70 +245,134 @@ export function RequestForm(props: Props) {
         </select>
       </Field>
 
+      {classCode && modeChoices.length > 1 && (
+        <Field label={t("mode")} hint={t("modeHint")} error={err("mode")}>
+          <span id={ids.mode} className="sr-only">
+            {t("mode")}
+          </span>
+          <Chips
+            options={modeChoices.map((m) => ({ code: m, label: t(`modeOption.${m}`) }))}
+            selected={[effectiveMode]}
+            onToggle={(c) => setMode(c as RequestMode)}
+            labelledBy={ids.mode}
+            multiple={false}
+          />
+        </Field>
+      )}
+      {classCode && modeChoices.length === 1 && (
+        <Alert>{t(modeChoices[0] === "online" ? "onlyOnline" : "onlyHome")}</Alert>
+      )}
+
       <Field label={t("board")} error={err("board")}>
         <span id={ids.board} className="sr-only">
           {t("board")}
         </span>
-        <Chips options={props.boards} selected={[board]} onToggle={setBoard} labelledBy={ids.board} multiple={false} />
+        <Chips
+          options={props.boards}
+          selected={[board]}
+          onToggle={setBoard}
+          labelledBy={ids.board}
+          multiple={false}
+        />
       </Field>
 
       <Field label={t("subjects")} hint={t("subjectsHint")} error={err("subjects")}>
         <span id={ids.subjects} className="sr-only">
           {t("subjects")}
         </span>
-        <Chips options={props.subjects} selected={subjects} onToggle={(c) => toggle(subjects, setSubjects, c)} labelledBy={ids.subjects} multiple />
-      </Field>
-
-      <Field label={t("locality")} htmlFor="locality" error={err("locality")}>
-        <select id="locality" className={inputClass} value={localityId} onChange={(e) => setLocalityId(e.target.value)}>
-          <option value="">{t("chooseLocality")}</option>
-          {props.localities.map((l) => (
-            <option key={l.code} value={l.code}>
-              {l.label}
-            </option>
-          ))}
-        </select>
-      </Field>
-
-      <Field label={`${t("localityDetail")}`} htmlFor="localityText">
-        <input
-          id="localityText"
-          className={inputClass}
-          value={localityText}
-          maxLength={120}
-          placeholder={t("localityDetailPlaceholder")}
-          onChange={(e) => setLocalityText(e.target.value)}
+        <Chips
+          options={props.subjects}
+          selected={subjects}
+          onToggle={(c) => toggle(subjects, setSubjects, c)}
+          labelledBy={ids.subjects}
+          multiple
         />
       </Field>
+
+      {showLocality && (
+        <>
+          <Field label={t("locality")} htmlFor="locality" error={err("locality")}>
+            <select
+              id="locality"
+              className={inputClass}
+              value={localityId}
+              onChange={(e) => setLocalityId(e.target.value)}
+            >
+              <option value="">{t("chooseLocality")}</option>
+              {props.localities.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          <Field label={`${t("localityDetail")}`} htmlFor="localityText">
+            <input
+              id="localityText"
+              className={inputClass}
+              value={localityText}
+              maxLength={120}
+              placeholder={t("localityDetailPlaceholder")}
+              onChange={(e) => setLocalityText(e.target.value)}
+            />
+          </Field>
+        </>
+      )}
 
       <Field label={t("slots")} hint={t("slotsHint")} error={err("slots")}>
         <span id={ids.slots} className="sr-only">
           {t("slots")}
         </span>
-        <Chips options={props.slots} selected={slots} onToggle={(c) => toggle(slots, setSlots, c)} labelledBy={ids.slots} multiple />
+        <Chips
+          options={props.slots}
+          selected={slots}
+          onToggle={(c) => toggle(slots, setSlots, c)}
+          labelledBy={ids.slots}
+          multiple
+        />
       </Field>
 
       <Field label={t("budget")} error={err("budget")}>
         <span id={ids.budget} className="sr-only">
           {t("budget")}
         </span>
-        <Chips options={props.budgets} selected={[budget]} onToggle={setBudget} labelledBy={ids.budget} multiple={false} />
+        <Chips
+          options={props.budgets}
+          selected={[budget]}
+          onToggle={setBudget}
+          labelledBy={ids.budget}
+          multiple={false}
+        />
       </Field>
 
       <div className="space-y-3 rounded-2xl bg-canvas p-4">
         <label className="flex gap-3">
-          <input type="checkbox" className="mt-1 size-5 shrink-0 accent-brand-600" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <input
+            type="checkbox"
+            className="mt-1 size-5 shrink-0 accent-brand-600"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+          />
           <span className="text-sm">
             {t("consent")}{" "}
             <span className="text-muted">
               {t.rich("consentLinks", {
                 terms: (chunks) => (
-                  <a href={props.termsHref} target="_blank" className="font-semibold text-brand-700 underline">
+                  <a
+                    href={props.termsHref}
+                    target="_blank"
+                    className="font-semibold text-brand-700 underline"
+                  >
                     {chunks}
                   </a>
                 ),
                 privacy: (chunks) => (
-                  <a href={props.privacyHref} target="_blank" className="font-semibold text-brand-700 underline">
+                  <a
+                    href={props.privacyHref}
+                    target="_blank"
+                    className="font-semibold text-brand-700 underline"
+                  >
                     {chunks}
                   </a>
                 ),

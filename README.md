@@ -1,6 +1,6 @@
 # Sarita Tuition Bureau
 
-Managed home tuition for parents in Varanasi. A parent requests a tutor, and the team matches one verified teacher. The parent gets a free demo, pays monthly in the parent portal, and tracks every class. Teachers are paid monthly for parent-confirmed classes, minus commission.
+Managed home and online tuition for parents in Varanasi. A parent requests a tutor (at home, online or either), and the team matches one verified teacher. The parent gets a free demo, pays monthly in the parent portal, and tracks every class. If a teacher cannot come, a backup teacher can take that class online. Teachers are paid monthly for parent-confirmed classes, minus commission (15% by default, shown to parents).
 
 - Spec: [PROJECT_SPEC.md](PROJECT_SPEC.md)
 - Decisions: [ASSUMPTIONS.md](ASSUMPTIONS.md)
@@ -14,10 +14,11 @@ Managed home tuition for parents in Varanasi. A parent requests a tutor, and the
 
 | Who | Where | Login |
 |---|---|---|
-| Parent | `/parent`: child dashboard, classes, fees and pay, reports, settings | Mobile OTP |
-| Teacher | `/teach` → apply. `/teacher`: today, offers, students, earnings | Mobile OTP |
-| Student | `/student`: homework, marks, next class | Parent's mobile + 4-digit PIN |
-| Admin / ops | `/admin`: alerts, requests, today, students, teachers, fees, payouts, messages, reports, KPIs, settings, audit | Email + password |
+| Parent | `/parent`: child dashboard, classes (join online classes), fees and pay, reports, settings | Mobile OTP |
+| Teacher | `/teach` → apply (home, online or both). `/teacher`: today (start online classes, backup classes), offers, students, earnings | Mobile OTP |
+| Admin / ops | `/admin`: alerts, requests, today (backup teacher, move class online), students, Sarita tests, teachers, fees, payouts, messages, reports, KPIs, settings, audit | Email + password |
+
+Students have no login (spec Section 2). The earlier student PIN login was removed in v1.1.
 
 ## Run locally
 
@@ -31,7 +32,7 @@ npm run build
 
 ## Go-live checklist
 
-1. **Database.** The migrations in `supabase/migrations/` are already applied to the Mumbai project. To apply new ones, use GitHub Actions > *Apply database migrations*, or run them in the Supabase SQL Editor in order.
+1. **Database.** The migrations up to `20261201000900` are already applied to the Mumbai project. **Apply `20261212000100_online_hybrid_and_guarantees.sql` (v1.1)** with GitHub Actions > *Apply database migrations*, or paste it into the Supabase SQL Editor. It drops the old `student_pins` table.
 2. **Vercel environment variables.** Copy every **REQUIRED** item from `.env.example`, then redeploy.
 3. **Supabase Auth.**
    - **Phone provider:** turn it on, with OTP length 6 and expiry 300 s.
@@ -72,13 +73,15 @@ npm run build
    - send an offer to a suggested teacher;
    - schedule the demo;
    - record the outcome and baseline scores;
-   - enroll the student. This creates the fee and the payment link.
-3. **Messages:** send pending WhatsApp messages with one tap each.
-4. **Payouts:** at month end, tap *Calculate now* and download the CSV. Pay by bank/UPI, then enter each UTR.
+   - enroll the student: choose home, online or hybrid and paste the meeting link (made from the company Google account) for online. This creates the fee and the payment link.
+3. **Today:** a red card means the teacher has not arrived or joined. Call the teacher; if they cannot come, open "No missed class" and give the class to a backup teacher, or move a home class online for the day.
+4. **Sarita tests:** take the baseline test around the demo and a test every month (at home or online), and enter it under **Admin > Sarita tests**. After 3 months the page shows whether the result guarantee is met; an admin can apply the commission credit.
+5. **Messages:** send pending WhatsApp messages with one tap each.
+6. **Payouts:** at month end, tap *Calculate now* and download the CSV. Pay by bank/UPI, then enter each UTR.
 
 ## Business settings
 
-Everything in spec Section 3 is in **Admin > Settings**: commission, guarantee days, late threshold, OTP limits, classes, boards, subjects, budget bands, areas and topics.
+Everything in spec Section 3 is in **Admin > Settings**: commission, guarantee days, late threshold, OTP limits, classes (with the allowed modes per class), boards, subjects, budget bands, areas and topics. v1.1 adds `online_fee_discount_pct`, `replacement_free_anytime`, `result_guarantee_months`, `result_guarantee_min_improvement_pts`, `join_window_before_min` and `backup_teacher_enabled` (see spec Section 18).
 
 ## Project layout
 

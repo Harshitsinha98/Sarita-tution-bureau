@@ -5,9 +5,7 @@ import { z } from "zod";
 import { check, runFormAction } from "@/lib/actions";
 import { requireRoleAction } from "@/lib/auth/guards";
 import { ensurePaymentLink } from "@/lib/billing";
-import { hashPin, verifyPin } from "@/lib/crypto";
 import { DISPUTE_REASONS, REPLACEMENT_REASONS } from "@/lib/domain";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export async function confirmSessionAction(formData: FormData): Promise<void> {
   await runFormAction(
@@ -75,31 +73,4 @@ export async function requestDeletionAction(formData: FormData): Promise<void> {
     const { error } = await supabase.from("data_deletion_requests").insert({ profile_id: profile.id, reason: reason || null });
     check(error, "deletion request");
   });
-}
-
-/** Sets or disables a child's 4-digit student-login PIN. PINs must differ between siblings. */
-export async function setStudentPinAction(formData: FormData): Promise<void> {
-  await runFormAction(
-    "setStudentPin",
-    z.object({ studentId: z.uuid(), pin: z.string().regex(/^\d{4}$/).optional(), disable: z.enum(["1"]).optional() }),
-    formData,
-    async ({ studentId, pin, disable }) => {
-      const { supabase } = await requireRoleAction("parent");
-      // RLS: a parent can read only their own children.
-      const { data: children } = await supabase.from("students").select("id");
-      const ids = (children ?? []).map((c) => c.id as string);
-      if (!ids.includes(studentId)) throw new Error("not own student");
-      const admin = createSupabaseAdminClient();
-      if (disable) {
-        const { error } = await admin.from("student_pins").update({ enabled: false }).eq("student_id", studentId);
-        check(error, "disable pin");
-        return;
-      }
-      if (!pin) return;
-      const { data: siblings } = await admin.from("student_pins").select("student_id, pin_hash").in("student_id", ids.filter((id) => id !== studentId)).eq("enabled", true);
-      if ((siblings ?? []).some((s) => verifyPin(pin, s.pin_hash as string))) throw new Error("pin_taken");
-      const { error } = await admin.from("student_pins").upsert({ student_id: studentId, pin_hash: hashPin(pin), enabled: true }, { onConflict: "student_id" });
-      check(error, "set pin");
-    },
-  );
 }

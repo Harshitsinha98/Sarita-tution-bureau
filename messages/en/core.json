@@ -1,9 +1,9 @@
 {
   "meta": {
-    "title": "Sarita Tuition Bureau | Trusted home tuition in Varanasi",
-    "description": "Verified home tutors, a free first class, and a full record of every class. For parents in Varanasi.",
+    "title": "Sarita Tuition Bureau | Home and online tuition in Varanasi",
+    "description": "Verified teachers at home or online. First class free, no missed classes, and a record of every class. For Varanasi parents.",
     "appName": "Sarita Tuition",
-    "appDescription": "Verified home tuition in Varanasi"
+    "appDescription": "Home and online tuition in Varanasi"
   },
   "common": {
     "brand": "Sarita Tuition Bureau",
@@ -61,7 +61,6 @@
     "privacy": "Privacy Policy",
     "refund": "Refund & Guarantee",
     "teachWithUs": "Teach with us",
-    "studentLogin": "Student login",
     "contact": "Contact"
   },
   "auth": {
@@ -180,5 +179,22 @@
   "notFound": {
     "title": "Page not found",
     "body": "The link is wrong or the page was removed."
+  },
+  "mode": {
+    "label": "Mode",
+    "home": "At home",
+    "online": "Online",
+    "either": "Home or online",
+    "hybrid": "Hybrid (home + online)"
+  },
+  "join": {
+    "error": {
+      "not_joinable": "The class opens a few minutes before the start and closes 30 minutes after the end.",
+      "not_online": "This class is at home, not online.",
+      "session_not_found": "This class was not found in your account.",
+      "not_configured": "The system is being set up. Please try again later.",
+      "invalid": "The link is not valid.",
+      "generic": "The class could not be opened. Try again or WhatsApp the office."
+    }
   }
 }

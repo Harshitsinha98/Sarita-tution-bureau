@@ -43,6 +43,7 @@ export async function ReportCard({ report, locale }: { report: ReportData; local
       <div className="space-y-5 p-5">
         <section>
           <h2 className="mb-2 font-bold">{t("baselineVsNow")}</h2>
+          {m.verified_scores && <p className="-mt-1 mb-2 text-sm font-semibold text-success">{t("verifiedScores")}</p>}
           {m.baseline_pct !== null && m.latest_pct !== null ? (
             <div className="flex flex-wrap items-end gap-5">
               <div>

@@ -1,9 +1,9 @@
 {
   "home": {
-    "badge": "Varanasi • Verified home tutors",
-    "titleLine1": "A trusted tutor at home.",
+    "badge": "Varanasi • Home and online tuition",
+    "titleLine1": "Trusted teachers, at home or online.",
     "titleLine2": "Every class on record.",
-    "subtitle": "We pick one verified teacher for your child. First class free, {days}-day guarantee.",
+    "subtitle": "We choose one verified teacher for your child. First class free. Changing the teacher is always free, and you can get your money back within {days} days.",
     "ctaPrimary": "Book a free demo",
     "ctaSecondary": "Already with us? Log in",
     "priceFrom": "Fees from {amount}/month",
@@ -12,17 +12,25 @@
       "verifiedBody": "Checked by ID, references and a demo",
       "demoTitle": "First class free",
       "demoBody": "Pay only if you like it",
-      "guaranteeTitle": "{days}-day guarantee",
-      "guaranteeBody": "New teacher or your money back",
       "reportTitle": "Monthly report card",
-      "reportBody": "Marks at the start vs now"
+      "reportBody": "Marks at the start vs now",
+      "noMissTitle": "No missed classes",
+      "noMissBody": "If the teacher cannot come, a backup teacher teaches online the same day",
+      "guaranteeTitle": "Change teacher anytime, free",
+      "guaranteeBody": "Money back within the first {days} days",
+      "neutralTitle": "We take the tests",
+      "neutralBody": "Our team, not the teacher, takes the tests. No {pts}% gain in {months} months? We return our commission*",
+      "splitTitle": "{pct}% of the fee goes to the teacher",
+      "splitBody": "You always see exactly what we keep",
+      "payHeldTitle": "Pay only for classes held",
+      "payHeldBody": "If the teacher missed a class, it comes off the next fee"
     },
     "stepsTitle": "How it works",
     "steps": {
       "oneTitle": "1-minute form",
       "oneBody": "Tell us the class, subjects and area",
       "twoTitle": "Free demo class",
-      "twoBody": "We send the right teacher home",
+      "twoBody": "We send the right teacher home or connect you online",
       "threeTitle": "Update after every class",
       "threeBody": "Time, topic and homework on WhatsApp"
     },
@@ -45,17 +53,33 @@
       "q2": "When and how do I pay?",
       "a2": "The demo is free. If you like it, you pay the month's fee in advance by UPI, card or net banking. Every payment gets a receipt.",
       "q3": "What if I don't like the teacher?",
-      "a3": "Within the first {days} days, tap one button in the app. We give you a new teacher or refund the remaining fee.",
+      "a3": "Changing the teacher is free at any time: tap one button in the app. In the first {days} days you can also take the unused fee back.",
       "q4": "Will the teacher get my number?",
       "a4": "No. All contact goes through us. The teacher sees your address only after agreeing to teach your child.",
       "q5": "Which areas and classes?",
-      "a5": "All main areas of Varanasi for now, classes 1 to 10, CBSE, ICSE and UP Board."
+      "a5": "Home tuition across the main areas of Varanasi (classes 1–10) and online classes (classes 6–12). CBSE, ICSE and UP Board.",
+      "q6": "How do online classes work?",
+      "a6": "One teacher and your child on a video call such as Google Meet. The link opens from our app, so we know when the teacher joined. Everything else is like a home class: topic, homework and report.",
+      "q7": "What if the teacher is on leave?",
+      "a7": "On that day our backup teacher takes the class online, so studies do not stop. If the class still cannot happen, its fee comes off your next payment.",
+      "q8": "*What is the commission-back promise?",
+      "a8": "Our team takes the first test around the demo and the later tests. If after {months} months the score has not gone up by at least {pts} points, our share of that month comes back to you on the next fee. The teacher's pay is not cut. Full terms are under legal review."
     },
     "teacherTitle": "Are you a teacher?",
-    "teacherBody": "Payment on time every month, students near your home, no hunting for tuitions.",
+    "teacherBody": "Paid on time every month, students near you or online, no searching. {pct}% of the fee is yours.",
     "teacherCta": "Join as a teacher",
     "finalTitle": "Book a free demo today",
-    "finalBody": "A 1-minute form. We will contact you within 24 hours."
+    "finalBody": "A 1-minute form. We will contact you within 24 hours.",
+    "modes": {
+      "title": "Home or online, you choose",
+      "body": "The same verified teachers, the same class-by-class record and the same report card.",
+      "homeTitle": "Home tuition",
+      "homeBody": "A teacher who lives near your area comes to your home. Classes 1 to 10.",
+      "homeTag": "Class 1–10",
+      "onlineTitle": "Online 1-on-1 classes",
+      "onlineBody": "One teacher, one child, on a video call. Cheaper than home classes, no travel time. Class 11–12 (physics, chemistry, biology, maths) is online only.",
+      "onlineTag": "Class 6–12"
+    }
   },
   "request": {
     "title": "Book a free demo",
@@ -114,7 +138,18 @@
       "too_many_requests": "Many requests were already sent today. We will contact you soon",
       "consent_outdated": "This page is out of date. Refresh and send again",
       "invalid": "Some details are not valid. Please check the form",
-      "generic": "The request could not be sent. Please try again"
-    }
+      "generic": "The request could not be sent. Please try again",
+      "mode": "Choose home or online",
+      "invalid_mode": "This mode is not available for this class"
+    },
+    "mode": "How should classes happen?",
+    "modeHint": "Online classes cost less than home classes",
+    "modeOption": {
+      "home": "At home",
+      "online": "Online (video)",
+      "either": "Either is fine"
+    },
+    "onlyHome": "For this class the teacher comes to your home.",
+    "onlyOnline": "Class 11–12 is taught online, with subject-expert teachers."
   }
 }

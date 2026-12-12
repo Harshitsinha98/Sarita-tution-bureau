@@ -16,7 +16,8 @@
       "reports": "रिपोर्ट",
       "kpis": "KPI",
       "settings": "सेटिंग्स",
-      "audit": "ऑडिट लॉग"
+      "audit": "ऑडिट लॉग",
+      "tests": "सरिता टेस्ट"
     },
     "overview": {
       "greeting": "नमस्ते, {name}",

@@ -34,7 +34,16 @@
         "not_markable": "This class cannot be marked yet",
         "generic": "Not saved. Please try again"
       },
-      "marked": "Marked"
+      "marked": "Marked",
+      "online": "Online class",
+      "backupClass": "Backup class",
+      "coveredByBackup": "A backup teacher takes this class online. It is paid to them.",
+      "coveredShort": "Backup teacher",
+      "joinedAt": "Joined at {time}",
+      "joinClass": "Start online class",
+      "rejoin": "Open class again",
+      "joinHint": "Open the class from here so your time is recorded. Come back after class to mark it.",
+      "noLink": "The class link is not set yet. Please WhatsApp the office."
     },
     "offers": {
       "title": "New student offers",

@@ -128,8 +128,3 @@ describe("parent cancellation", () => {
   });
 });
 
-describe("student pins", () => {
-  it("are not readable by any logged-in user", async () => {
-    await expect(as(db, user(ids.users.parentA), (tx) => tx.query("select 1 from public.student_pins"))).rejects.toThrow(/permission denied/);
-  });
-});

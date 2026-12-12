@@ -20,9 +20,6 @@ export default async function LoginPage({ params, searchParams }: Props) {
           <PhoneLoginForm next={next} />
         </div>
         <div className="mt-6 flex justify-center gap-6 text-sm">
-          <Link href="/student/login" className="text-muted underline underline-offset-4">
-            {t("nav.studentLogin")}
-          </Link>
           <Link href="/admin/login" className="text-muted underline underline-offset-4">
             {t("auth.staffLink")}
           </Link>

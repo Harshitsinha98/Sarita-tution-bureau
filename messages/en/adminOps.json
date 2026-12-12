@@ -8,7 +8,20 @@
       "unmarked": "Not marked",
       "resolve": "Set status",
       "late": "Late",
-      "callTeacher": "Call teacher"
+      "callTeacher": "Call teacher",
+      "backupFor": "Backup for {name}",
+      "parentJoined": "Parent joined at {time}",
+      "noMissTitle": "No missed class: backup teacher / online",
+      "noMissHint": "Teacher cannot come? Give this one class to a backup teacher online. This class is paid to the backup teacher and the parent gets a WhatsApp.",
+      "backupTeacher": "Backup teacher",
+      "chooseBackup": "Choose backup teacher",
+      "removeBackup": "Remove backup",
+      "inPool": "backup pool",
+      "linkOptional": "Link (empty = assignment link)",
+      "assignBackup": "Assign backup",
+      "noBackups": "No online teachers yet. Turn on \"teaches online\" on a teacher's profile.",
+      "moveOnline": "Move this class online",
+      "moveHome": "Move this class home"
     },
     "students": {
       "title": "Students",
@@ -82,7 +95,10 @@
       "adSpend": "Ad spend this month (₹)",
       "saveSpend": "Save",
       "hours": "{value} h",
-      "none": "—"
+      "none": "—",
+      "byMode": "Home {home} · online {online} · hybrid {hybrid}",
+      "backupClasses": "Classes by backup teacher",
+      "last30": "Last 30 days"
     },
     "settings": {
       "title": "Settings",
@@ -116,5 +132,31 @@
       "action": "What",
       "entity": "On"
     }
+  },
+  "tests": {
+    "title": "Sarita tests and result guarantee",
+    "subtitle": "Our team takes these tests, not the teacher. If after {months} months the score has not improved by at least {pts} points (%) over the first test, we credit our commission for the latest month back to the parent. [Pending CA/lawyer review]",
+    "empty": "No active students yet.",
+    "noTests": "No Sarita test yet. Take the first (baseline) test around the demo.",
+    "state": {
+      "no_baseline": "No baseline test",
+      "too_early": "Guarantee check from {date}",
+      "needs_test": "Take a test after {date}",
+      "met": "Guarantee met: {from}% → {to}% (+{pts})",
+      "not_met": "Guarantee not met: {from}% → {to}% ({pts})"
+    },
+    "applyCredit": "Credit {amount} to the parent",
+    "credited": "{amount} already credited (comes off the next fee)",
+    "adminOnly": "Only an admin can give the credit.",
+    "add": "Add a Sarita test",
+    "typeLabel": "Test type",
+    "type": {
+      "baseline": "Baseline",
+      "monthly": "Monthly"
+    },
+    "subject": "Subject",
+    "date": "Date",
+    "notes": "Note (where/how the test was taken)",
+    "save": "Save"
   }
 }

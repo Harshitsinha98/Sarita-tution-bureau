@@ -20,6 +20,7 @@
     "nextPlan": "Plan for next month",
     "downloadImage": "Download image",
     "view": "View",
-    "back": "← Reports"
+    "back": "← Reports",
+    "verifiedScores": "Scores come from Sarita's own tests, not the teacher's."
   }
 }

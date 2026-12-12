@@ -36,7 +36,7 @@ export default async function RequestPage({ params }: Props) {
       <main className="mx-auto max-w-lg px-4 py-8">
         <div className="rounded-[var(--radius-card)] bg-white p-5 ring-1 ring-line md:p-7">
           <RequestForm
-            classes={catalog.classes.map((c) => ({ code: c.code, label: label(c, locale) }))}
+            classes={catalog.classes.map((c) => ({ code: c.code, label: label(c, locale), modes: c.modes }))}
             boards={catalog.boards.map((c) => ({ code: c.code, label: label(c, locale) }))}
             subjects={catalog.subjects.map((c) => ({ code: c.code, label: label(c, locale) }))}
             budgets={budgets}

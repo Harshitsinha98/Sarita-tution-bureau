@@ -1,16 +1,20 @@
 import { getTranslations } from "next-intl/server";
 import { Badge, Card, EmptyNote, PageTitle, SectionTitle, inputClass, type Tone } from "@/components/ui/primitives";
+import { JoinClassButton } from "@/components/JoinClassButton";
+import { JoinNotice } from "@/components/JoinNotice";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { getPathname } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
 import { DEFAULT_RESCHEDULE_NOTICE_HOURS } from "@/lib/config";
 import { DISPUTE_REASONS } from "@/lib/domain";
 import { formatDateTime, formatTime } from "@/lib/format";
+import { isJoinable } from "@/lib/modes";
 import { loadParentAssignments } from "@/lib/parent-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { windowAroundNow } from "@/lib/time";
 import { cancelSessionAction, confirmSessionAction } from "../actions";
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ join?: string }> };
 
 type Row = {
   id: string;
@@ -22,12 +26,17 @@ type Row = {
   topic_text: string | null;
   homework_text: string | null;
   parent_confirmation: "pending" | "confirmed" | "disputed" | "auto_confirmed";
+  scheduled_end: string;
+  mode: "home" | "online";
+  substitute_teacher_id: string | null;
 };
 
 const statusTone: Record<string, Tone> = { held: "success", teacher_absent: "danger", student_absent: "warning", scheduled: "neutral", rescheduled: "neutral", cancelled: "neutral" };
 
-export default async function ParentClasses({ params }: Props) {
+export default async function ParentClasses({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
+  const joinError = (await searchParams).join;
+  const back = getPathname({ href: "/parent/classes", locale });
   const t = await getTranslations();
   const assignments = await loadParentAssignments();
   const names = new Map(assignments.map((a) => [a.assignment_id, a.child_first_name]));
@@ -36,7 +45,7 @@ export default async function ParentClasses({ params }: Props) {
   const { data } = assignments.length
     ? await supabase
         .from("sessions")
-        .select("id, assignment_id, scheduled_start, status, is_late, arrival_at, topic_text, homework_text, parent_confirmation")
+        .select("id, assignment_id, scheduled_start, scheduled_end, status, mode, substitute_teacher_id, is_late, arrival_at, topic_text, homework_text, parent_confirmation")
         .in("assignment_id", assignments.map((a) => a.assignment_id))
         .gte("scheduled_start", from)
         .lte("scheduled_start", to)
@@ -45,12 +54,20 @@ export default async function ParentClasses({ params }: Props) {
     : { data: [] };
   const rows = (data ?? []) as Row[];
   const nowIso = new Date().toISOString();
+  const joinable = (r: Row) => isJoinable(r, nowIso);
+  const tags = (r: Row) => (
+    <>
+      {r.mode === "online" && <Badge tone="brand">{t("mode.online")}</Badge>}
+      {r.substitute_teacher_id && <Badge tone="brand">{t("parent.classes.backupTeacher")}</Badge>}
+    </>
+  );
   const upcoming = rows.filter((r) => r.scheduled_start > nowIso).reverse();
   const past = rows.filter((r) => r.scheduled_start <= nowIso);
 
   return (
     <div className="space-y-6">
       <PageTitle title={t("parent.classes.title")} />
+      <JoinNotice code={joinError} />
       {rows.length === 0 && <EmptyNote>{t("parent.classes.empty")}</EmptyNote>}
 
       {upcoming.length > 0 && (
@@ -60,10 +77,12 @@ export default async function ParentClasses({ params }: Props) {
             {upcoming.slice(0, 8).map((s) => (
               <li key={s.id}>
                 <Card className="flex flex-wrap items-center justify-between gap-2 p-3">
-                  <span className="font-semibold">
-                    {formatDateTime(s.scheduled_start, locale)} · {names.get(s.assignment_id)}
+                  <span className="flex flex-wrap items-center gap-1.5 font-semibold">
+                    {formatDateTime(s.scheduled_start, locale)} · {names.get(s.assignment_id)} {tags(s)}
                   </span>
-                  {s.status === "scheduled" ? (
+                  {joinable(s) ? (
+                    <JoinClassButton sessionId={s.id} back={back} label={t("parent.child.joinClass")} full={false} />
+                  ) : s.status === "scheduled" ? (
                     <form action={cancelSessionAction}>
                       <input type="hidden" name="sessionId" value={s.id} />
                       <SubmitButton variant="ghost" confirm={t("parent.classes.cancelConfirm", { hours: DEFAULT_RESCHEDULE_NOTICE_HOURS })}>
@@ -88,11 +107,16 @@ export default async function ParentClasses({ params }: Props) {
               <li key={s.id}>
                 <Card className="p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-bold">
-                      {formatDateTime(s.scheduled_start, locale)} · {names.get(s.assignment_id)}
+                    <p className="flex flex-wrap items-center gap-1.5 font-bold">
+                      {formatDateTime(s.scheduled_start, locale)} · {names.get(s.assignment_id)} {tags(s)}
                     </p>
                     <Badge tone={statusTone[s.status] ?? "neutral"}>{t(`status.session.${s.status as "held"}`)}</Badge>
                   </div>
+                  {joinable(s) && (
+                    <div className="mt-2">
+                      <JoinClassButton sessionId={s.id} back={back} label={t("parent.child.joinClass")} full={false} />
+                    </div>
+                  )}
                   {s.status === "held" && (
                     <p className="mt-1 text-sm">
                       {s.is_late ? (

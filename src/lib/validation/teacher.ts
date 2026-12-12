@@ -29,21 +29,26 @@ export const payoutSchema = z.discriminatedUnion("method", [
 ]);
 export type PayoutDetails = z.infer<typeof payoutSchema>;
 
-export const teacherApplicationSchema = z.object({
+export const teacherApplicationSchema = z
+  .object({
   fullName: z.string().trim().min(1).max(80),
   qualification: z.string().trim().min(2).max(200),
   experienceYears: z.coerce.number().int().min(0).max(60),
   subjects: z.array(z.string().min(1).max(40)).min(1).max(8),
   classes: z.array(z.string().min(1).max(20)).min(1).max(12),
   boards: z.array(z.string().min(1).max(40)).min(1).max(5),
-  localities: z.array(z.uuid()).min(1).max(30),
+  localities: z.array(z.uuid()).max(30),
+  teachesHome: z.boolean().default(true),
+  teachesOnline: z.boolean().default(false),
   availability: availabilitySchema,
   rateRupees: z.coerce.number().int().min(0).max(100000).optional(),
   payout: payoutSchema,
   references: z.array(z.object({ name: z.string().trim().min(1).max(120), phone })).length(2),
   agreement: z.literal(true),
   agreementVersion: z.string().min(1).max(40),
-});
+})
+  .refine((v) => v.teachesHome || v.teachesOnline, { path: ["teachesHome"] })
+  .refine((v) => !v.teachesHome || v.localities.length > 0, { path: ["localities"] });
 export type TeacherApplication = z.infer<typeof teacherApplicationSchema>;
 
 /** Last 4 characters shown in admin screens instead of the full account / UPI id. */

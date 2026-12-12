@@ -4,31 +4,46 @@ import { Badge, Card, SectionTitle, inputClass } from "@/components/ui/primitive
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Link } from "@/i18n/navigation";
 import { settingNumber } from "@/lib/admin-settings";
+import type { AssignmentMode, RequestMode } from "@/lib/domain";
+import { assignmentModesFor, defaultAssignmentMode, suggestedOnlineFeePaise } from "@/lib/modes";
 import { formatPaise } from "@/lib/money";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { istDate } from "@/lib/time";
 import { weekdayChoices } from "@/lib/weekdays";
-import { enrollStudent } from "../../payments/actions";
+import { enrollStudent, updateAssignmentMode } from "../../payments/actions";
 
 type Props = {
   requestId: string;
   studentId: string;
   likedDemo: { id: string; teacher_id: string; teachers: { profiles: { full_name: string | null } } } | null;
+  requestMode: RequestMode;
   locale: string;
 };
 
-export async function EnrollmentSection({ requestId, likedDemo, locale }: Props) {
+const HOME_FEE_DEFAULT_PAISE = 250000;
+
+export async function EnrollmentSection({ requestId, likedDemo, requestMode, locale }: Props) {
   const t = await getTranslations();
   const supabase = await createSupabaseServerClient();
   const { data: assignment } = await supabase
     .from("assignments")
-    .select("id, status, fee_paise_per_cycle, sessions_per_cycle, commission_pct, teachers(profiles(full_name))")
+    .select("id, status, fee_paise_per_cycle, sessions_per_cycle, commission_pct, mode, meeting_url, teachers(teaches_home, teaches_online, profiles(full_name))")
     .eq("request_id", requestId)
     .neq("status", "ended")
     .maybeSingle();
 
   if (assignment) {
-    const a = assignment as unknown as { id: string; status: "active"; fee_paise_per_cycle: number; sessions_per_cycle: number; commission_pct: number; teachers: { profiles: { full_name: string | null } } };
+    const a = assignment as unknown as {
+      id: string;
+      status: "active";
+      fee_paise_per_cycle: number;
+      sessions_per_cycle: number;
+      commission_pct: number;
+      mode: AssignmentMode;
+      meeting_url: string | null;
+      teachers: { teaches_home: boolean; teaches_online: boolean; profiles: { full_name: string | null } };
+    };
+    const modes = assignmentModesFor({ teachesHome: a.teachers?.teaches_home ?? true, teachesOnline: a.teachers?.teaches_online ?? false });
     const perSession = Math.floor(a.fee_paise_per_cycle / a.sessions_per_cycle);
     const teacherMonthly = a.fee_paise_per_cycle - Math.round((a.fee_paise_per_cycle * Number(a.commission_pct)) / 100);
     return (
@@ -48,6 +63,24 @@ export async function EnrollmentSection({ requestId, likedDemo, locale }: Props)
         <Link href={`/admin/payments?assignment=${a.id}`} className={buttonClasses({ variant: "secondary", size: "md", className: "mt-3" })}>
           {t("enroll.viewPayments")}
         </Link>
+        <form action={updateAssignmentMode} className="mt-4 space-y-2 border-t border-line pt-4">
+          <input type="hidden" name="assignmentId" value={a.id} />
+          <p className="text-sm font-semibold">
+            {t("mode.label")}: {t(`mode.${a.mode}`)}
+          </p>
+          <div className="grid gap-2 sm:grid-cols-[10rem_1fr_auto]">
+            <select name="mode" defaultValue={a.mode} className={inputClass} aria-label={t("mode.label")}>
+              {modes.map((m) => (
+                <option key={m} value={m}>
+                  {t(`mode.${m}`)}
+                </option>
+              ))}
+            </select>
+            <input name="meetingUrl" type="url" defaultValue={a.meeting_url ?? ""} placeholder={t("enroll.meetingUrlPlaceholder")} aria-label={t("enroll.meetingUrl")} className={inputClass} />
+            <SubmitButton variant="secondary">{t("enroll.saveMode")}</SubmitButton>
+          </div>
+          <p className="text-xs text-muted">{t("enroll.meetingUrlHint")}</p>
+        </form>
       </Card>
     );
   }
@@ -62,6 +95,13 @@ export async function EnrollmentSection({ requestId, likedDemo, locale }: Props)
   }
 
   const commission = await settingNumber("commission_pct", 15);
+  const onlineDiscount = await settingNumber("online_fee_discount_pct", 20);
+  const { data: teacherRow } = await supabase.from("teachers").select("teaches_home, teaches_online").eq("id", likedDemo.teacher_id).maybeSingle();
+  const teacherModes = { teachesHome: teacherRow?.teaches_home ?? true, teachesOnline: teacherRow?.teaches_online ?? false };
+  const modes = assignmentModesFor(teacherModes);
+  const defaultMode = defaultAssignmentMode(requestMode, teacherModes);
+  const onlineFee = suggestedOnlineFeePaise(HOME_FEE_DEFAULT_PAISE, onlineDiscount);
+  const money = (p: number) => formatPaise(p, locale === "en" ? "en" : "hi");
   const today = istDate();
   return (
     <Card>
@@ -76,7 +116,7 @@ export async function EnrollmentSection({ requestId, likedDemo, locale }: Props)
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <label className="text-sm font-semibold">
             {t("enroll.fee")}
-            <input name="fee" type="number" inputMode="numeric" min={100} required defaultValue={2500} className={`${inputClass} mt-1`} />
+            <input name="fee" type="number" inputMode="numeric" min={100} required defaultValue={(defaultMode === "online" ? onlineFee : HOME_FEE_DEFAULT_PAISE) / 100} className={`${inputClass} mt-1`} />
           </label>
           <label className="text-sm font-semibold">
             {t("enroll.sessions")}
@@ -91,6 +131,25 @@ export async function EnrollmentSection({ requestId, likedDemo, locale }: Props)
             <input name="startDate" type="date" required defaultValue={today} className={`${inputClass} mt-1`} />
           </label>
         </div>
+        <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
+          <label className="text-sm font-semibold">
+            {t("mode.label")}
+            <select name="mode" defaultValue={defaultMode} className={`${inputClass} mt-1`}>
+              {modes.map((m) => (
+                <option key={m} value={m}>
+                  {t(`mode.${m}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm font-semibold">
+            {t("enroll.meetingUrl")}
+            <input name="meetingUrl" type="url" placeholder={t("enroll.meetingUrlPlaceholder")} className={`${inputClass} mt-1`} />
+          </label>
+        </div>
+        <p className="-mt-2 text-xs text-muted">
+          {t("enroll.meetingUrlHint")} {t("enroll.onlineFeeHint", { pct: onlineDiscount, home: money(HOME_FEE_DEFAULT_PAISE), online: money(onlineFee) })}
+        </p>
         <fieldset>
           <legend className="text-sm font-semibold">{t("enroll.days")}</legend>
           <div className="mt-2 flex flex-wrap gap-2">

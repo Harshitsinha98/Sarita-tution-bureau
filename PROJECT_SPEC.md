@@ -1,6 +1,6 @@
 # Sarita Tuition Bureau — Managed Home Tuition Platform (Varanasi, India)
 
-Spec v1.0, written for an AI coding assistant. Brand name chosen by the founder: **Sarita Tuition Bureau**. Deviations from this spec agreed with the founder are recorded in `ASSUMPTIONS.md` (for example, default commission 15%).
+Spec v1.1 (v1.0 plus Section 18: home + online classes, backup teacher, neutral tests), written for an AI coding assistant. Brand name chosen by the founder: **Sarita Tuition Bureau**. Deviations from this spec agreed with the founder are recorded in `ASSUMPTIONS.md` (for example, default commission 15%).
 
 ---
 
@@ -19,7 +19,7 @@ Spec v1.0, written for an AI coding assistant. Brand name chosen by the founder:
 
 ## 1. Product summary
 
-A **managed** home-tuition service for parents in Varanasi. Parents do **not** browse a list of teachers. They submit a request; the operations team matches **one verified teacher**; the parent attends a **free demo**, **prepays monthly**, and then receives **clear progress updates** through WhatsApp and a simple parent web app. Parents pay the company; the company pays teachers after parent-confirmed sessions and keeps a commission.
+A **managed** home and online tuition service for parents in Varanasi (online 1-on-1 classes since v1.1, Section 18). Parents do **not** browse a list of teachers. They submit a request; the operations team matches **one verified teacher**; the parent attends a **free demo**, **prepays monthly**, and then receives **clear progress updates** through WhatsApp and a simple parent web app. Parents pay the company; the company pays teachers after parent-confirmed sessions and keeps a commission.
 
 **Why parents choose it over local bureaus and listing sites:**
 - Verified teachers, a free demo, and a replacement or refund guarantee in the first 14 days.
@@ -330,7 +330,7 @@ KPI page, audit-log viewer, security review checklist, performance pass, Playwri
 - Masked phone bridge between parent and teacher (Plivo) with recording notice and consent
 - RazorpayX automated teacher payouts; Razorpay Route (needs eligibility under RBI payment-aggregator rules)
 - Native mobile apps (consider a Capacitor wrapper later)
-- Group batches, online/video classes, parent–teacher chat
+- Group batches and "mohalla batches" (2–3 children at one home), parent–teacher chat. (Online 1-on-1 classes moved into v1.1, see Section 18.)
 - Multi-city support, teacher subscription or lead fees, AI-generated insights
 
 ---
@@ -369,3 +369,43 @@ SENTRY_DSN=
 5. WhatsApp Business number and Meta API approval status; MSG91 sender and DLT template IDs.
 6. Who is the first admin/ops user, and what exactly should ops (father) be allowed to do?
 7. Final text for Terms, Privacy Policy, Refund/Guarantee Policy and Teacher Agreement, reviewed by a professional.
+
+---
+
+## 18. v1.1 additions: home + online, no missed class, neutral tests (agreed 12 Dec 2026)
+
+The founder approved these after a review of the Varanasi market (local bureaus already offer verified tutors, free demos and free teacher changes; PW Vidyapeeth runs group batches). Decisions and defaults are in `ASSUMPTIONS.md` ("v1.1 decisions").
+
+### 18.1 Home, online and hybrid
+- A **request** asks for `home`, `online` or `either`. Allowed modes come from `supported_classes[].modes` (default: class 1–5 home, 6–10 both, 11–12 online). The area is required unless the request is online only.
+- A **teacher** teaches at home, online or both (`teaches_home`, `teaches_online`). Online-only teachers need no areas.
+- An **assignment** is `home`, `online` or `hybrid`, with a `meeting_url` (https) for online and hybrid. Each **session** is `home` or `online` and may override the link.
+- Online classes open only through the app (`POST /api/join` → `join_session`), which records `teacher_joined_at` / `parent_joined_at`. The teacher's first join is the arrival time and sets the late flag, so no-show alerts work the same way for online classes.
+- Staff can move a single class between home and online (hybrid days) from Admin → Today.
+- Online fees are suggested `online_fee_discount_pct` (20%) below home fees. Classes 11–12 add physics, chemistry and biology.
+
+### 18.2 Matching
+- Hard filter: the teacher must be able to teach in the requested mode.
+- Online requests ignore the area and give every online teacher the full locality weight. "Either" requests prefer a nearby home teacher, then an online teacher at 80% of the locality weight. Unit tests cover all three.
+
+### 18.3 "Class kabhi miss nahi hogi" (backup online teacher)
+- Teachers can be put in a **backup pool** (`backup_online`, requires `teaches_online`).
+- From Admin → Today, staff hand one class to an approved online teacher (`staff_assign_substitute`). The session becomes online with a link, the open no-show alert is acknowledged, and the parent and the backup teacher get a WhatsApp (`backup_teacher_assigned`, `backup_class_teacher`).
+- The backup teacher sees and marks that one class (RLS `sessions_select_substitute`, `teacher_teaches_session`), but never the home address. The assigned teacher sees it as "covered by backup" and cannot mark it.
+- **Payout:** the class is paid to the backup teacher at the same per-class value and commission (`payoutTeacherId`); the assigned teacher is not paid for it.
+
+### 18.4 Sarita neutral tests and the result guarantee
+- Staff record tests with `source = 'sarita'` (`staff_add_neutral_test`, Admin → Sarita tests). Teacher-entered tests stay `source = 'teacher'`.
+- Metrics prefer Sarita tests for "baseline vs now"; the dashboard and report card label them.
+- **Result guarantee [CONFIRM WITH CA/LAWYER]:** after `result_guarantee_months` (3), if the latest Sarita monthly test is less than `result_guarantee_min_improvement_pts` (10 points) above the first Sarita baseline, an admin credits Sarita's commission for the latest paid month (`credits.reason = 'result_guarantee'`, once per assignment). Teacher pay is never reduced.
+
+### 18.5 Guarantee and transparency
+- Teacher replacement is free at any time (`replacement_free_anytime`). Refunds can be requested only inside `guarantee_days`; `parent_request_replacement` rejects later refund requests.
+- `commission_pct` is public. Parents see the split of their fee (teacher share and Sarita share), and the landing page states the teacher share.
+
+### 18.6 Removed
+- The student login (parent phone + PIN) and the `student_pins` table. Students have no login in v1 (Section 2).
+
+### 18.7 Acceptance
+- RLS/DB tests (`tests/db/online-hybrid.test.ts`): mode rules per class, enrollment needs an online-capable teacher and an https link, sessions inherit the mode, join records times and the late flag, other families cannot join, only staff assign backups, the backup teacher can mark and cannot see the address, only staff enter Sarita tests, refunds are refused after the window.
+- Unit tests: matching by mode, mode helpers, join window, Sarita-test metrics, result guarantee, fee split, backup payout split.

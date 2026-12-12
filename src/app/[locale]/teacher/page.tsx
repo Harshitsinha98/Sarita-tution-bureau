@@ -2,6 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { OfflineMarkSync, SessionCard, type TeacherSession } from "@/components/teacher/SessionCard";
 import { TeacherPending } from "@/components/teacher/TeacherPending";
 import { EmptyNote, PageTitle, SectionTitle } from "@/components/ui/primitives";
+import { JoinNotice } from "@/components/JoinNotice";
+import { getPathname } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
 import { requireArea } from "@/lib/auth/session";
 import { classLabel, formatTime, subjectsLabel } from "@/lib/format";
@@ -10,7 +12,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getOwnTeacher } from "@/lib/teacher";
 import { addDays, istDate, istDayBounds } from "@/lib/time";
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ join?: string }> };
 
 type Row = {
   session_id: string;
@@ -25,10 +27,15 @@ type Row = {
   locality: string | null;
   address: string | null;
   prev_homework_text: string | null;
+  mode: "home" | "online";
+  has_meeting_link: boolean;
+  is_substitute: boolean;
+  covered_by_backup: boolean;
 };
 
-export default async function TeacherToday({ params }: Props) {
+export default async function TeacherToday({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
+  const joinError = (await searchParams).join;
   const profile = await requireArea("teacher", locale);
   const teacher = await getOwnTeacher(profile.id);
   const supabase = await createSupabaseServerClient();
@@ -64,6 +71,11 @@ export default async function TeacherToday({ params }: Props) {
     locality: r.locality,
     address: r.address,
     prevHomework: r.prev_homework_text,
+    mode: r.mode,
+    hasMeetingLink: r.has_meeting_link,
+    isSubstitute: r.is_substitute,
+    coveredByBackup: r.covered_by_backup,
+    joinBack: getPathname({ href: "/teacher", locale }),
     topics: topicRows
       .filter((x) => x.class === r.class && (r.subjects.includes(x.subject) || r.subjects.includes("all")))
       .map((x) => ({ id: x.id, label: locale === "en" ? x.name_en : x.name_hi })),
@@ -75,6 +87,7 @@ export default async function TeacherToday({ params }: Props) {
     <div className="space-y-4">
       <PageTitle title={profile.fullName ? t("teacher.greeting", { name: profile.fullName }) : t("tp.today.title")} subtitle={t("tp.today.title")} />
       <OfflineMarkSync />
+      <JoinNotice code={joinError} />
       {todayRows.length === 0 && <EmptyNote>{t("tp.today.empty")}</EmptyNote>}
       {todayRows.map((r) => (
         <SessionCard key={r.session_id} session={toCard(r)} />
@@ -85,7 +98,10 @@ export default async function TeacherToday({ params }: Props) {
           <ul className="space-y-2">
             {tomorrowRows.map((r) => (
               <li key={r.session_id} className="rounded-2xl bg-white p-3 ring-1 ring-line">
-                <span className="font-semibold">{formatTime(r.scheduled_start, locale)}</span> · {r.child_first_name} · {classLabel(catalog, r.class, locale)} · {r.locality}
+                <span className="font-semibold">{formatTime(r.scheduled_start, locale)}</span> · {r.child_first_name} · {classLabel(catalog, r.class, locale)} ·{" "}
+                {r.mode === "online" ? t("mode.online") : r.locality}
+                {r.is_substitute ? ` · ${t("tp.today.backupClass")}` : ""}
+                {r.covered_by_backup ? ` · ${t("tp.today.coveredShort")}` : ""}
               </li>
             ))}
           </ul>

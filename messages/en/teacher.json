@@ -8,12 +8,13 @@
   },
   "teach": {
     "title": "Teach with Sarita Tuition Bureau",
-    "subtitle": "Students near your home, payment on time every month.",
+    "subtitle": "Students near you or online, paid on time every month.",
     "points": {
       "students": "We bring the students, no hunting needed",
       "pay": "Monthly payment to bank/UPI (weekly for a new teacher's first 4 weeks)",
-      "near": "Classes only in the areas you choose",
-      "rating": "Good ratings = more students"
+      "near": "Home classes in the areas you choose, or online classes from home",
+      "rating": "Good ratings = more students",
+      "backup": "Online teachers can join the backup pool and take extra classes"
     },
     "stepsTitle": "3 steps to join",
     "step1": "Log in with mobile OTP and fill the form",
@@ -67,8 +68,13 @@
       "agreement_outdated": "The agreement has changed. Please refresh the page",
       "not_configured": "Applications are being set up. Please try again later",
       "invalid": "Some details are not valid. Please check the form",
-      "generic": "The application could not be sent. Please try again"
-    }
+      "generic": "The application could not be sent. Please try again",
+      "modes": "Choose at least one way"
+    },
+    "modes": "How will you teach?",
+    "modesHint": "You can pick both. Online teachers can also join the backup pool.",
+    "modeHome": "At the child's home",
+    "modeOnline": "Online (video call)"
   },
   "pending": {
     "title": "Your application",

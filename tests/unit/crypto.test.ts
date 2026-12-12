@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { decryptSecret, encryptSecret, hashPin, sign, verifyPin, verifySignature } from "@/lib/crypto";
+import { decryptSecret, encryptSecret, sign, verifySignature } from "@/lib/crypto";
 
 describe("bank detail encryption", () => {
   const key = randomBytes(32);
@@ -26,11 +26,5 @@ describe("signatures and PINs", () => {
     expect(verifySignature("session:1:yes", s, secret)).toBe(true);
     expect(verifySignature("session:1:no", s, secret)).toBe(false);
     expect(verifySignature("session:1:yes", "short", secret)).toBe(false);
-  });
-  it("hashes PINs with salt", () => {
-    const a = hashPin("4821");
-    expect(a).not.toBe(hashPin("4821"));
-    expect(verifyPin("4821", a)).toBe(true);
-    expect(verifyPin("4822", a)).toBe(false);
   });
 });

@@ -3,7 +3,7 @@
     "templates": {
       "session_confirm_request": "Did {child}'s class happen today? ({time})\nYes: {yes}\nNo: {no}",
       "weekly_summary": "Hello! {child}'s update for this week:\n✅ Classes: {held}/{planned} held, teacher {on_time_text}\n📘 Studied: {topics}\n✍️ Homework: {hw_done}/{hw_total} complete\n👍 Good: {positive}\n🎯 Focus: {focus}\nNext week: {next_plan}",
-      "teacher_late_alert": "{child}'s class at {time} today has not been marked yet. If the teacher is late or absent we can send a replacement right away. Reply or call: {support}",
+      "teacher_late_alert": "{child}'s class at {time} today is not marked yet. If the teacher is late or absent, we can have a backup teacher take the class online right away, so no class is missed. Reply or call: {support}",
       "fee_reminder": "{child}'s fee of {amount} is due by {due}. Pay here: {link}",
       "payment_receipt": "Thank you! We received {amount} for {child} ({period}). Receipt: {link}",
       "renewal_reminder": "{child}'s current cycle ends on {date}. Next month's fee is {amount}: {link}",
@@ -11,13 +11,17 @@
       "teacher_offer": "Hello {teacher}! New student: {child}, {class}, {subjects}, {locality}. Reply Yes/No in the app: {link}",
       "demo_scheduled": "{child}'s free demo class is fixed: {when}. Teacher: {teacher} (verified ✅). Profile: {link}",
       "payout_done": "Hello {teacher}! Your payment of {amount} for {period} has been sent. UTR: {utr}",
-      "generic": "{text}"
+      "generic": "{text}",
+      "backup_teacher_assigned": "{child}'s class on {when} will not be missed: backup teacher {teacher} (verified ✅) will teach online. Open the class: {link}",
+      "backup_class_teacher": "Hello {teacher}! One backup online class: {when}, {child}, {class}. See the app: {link}",
+      "class_moved_online": "{child}'s class on {when} will be online today. Teacher: {teacher}. Open the class: {link}"
     },
     "onTime": "on time",
     "lateTimes": "late {count} times",
     "none": "—",
     "keepGoing": "Keep up the effort",
-    "nextPlanDefault": "Revision of past topics and a new chapter"
+    "nextPlanDefault": "Revision of past topics and a new chapter",
+    "online": "Online"
   },
   "messagesAdmin": {
     "title": "Messages",

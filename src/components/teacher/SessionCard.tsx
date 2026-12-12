@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, MapPin, X } from "lucide-react";
+import { Check, LifeBuoy, MapPin, Video, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { JoinClassButton } from "@/components/JoinClassButton";
 import { buttonClasses } from "@/components/ui/button-styles";
 import { Alert, Badge, inputClass } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,14 @@ export type TeacherSession = {
   address: string | null;
   prevHomework: string | null;
   topics: { id: string; label: string }[];
+  mode: "home" | "online";
+  hasMeetingLink: boolean;
+  /** This teacher is the backup teacher for this one class. */
+  isSubstitute: boolean;
+  /** A backup teacher takes this class instead of this teacher. */
+  coveredByBackup: boolean;
+  /** Page to come back to if the class cannot be opened. */
+  joinBack: string;
 };
 
 type Mark = {
@@ -156,10 +165,25 @@ export function SessionCard({ session }: { session: TeacherSession }) {
           <p className="text-sm text-muted">
             {session.classLabel} · {session.subjectsLabel}
           </p>
-          {session.locality && (
+          {session.mode === "online" ? (
             <p className="mt-1 flex items-center gap-1 text-sm">
-              <MapPin className="size-4 text-muted" aria-hidden="true" />
-              {session.locality}
+              <Video className="size-4 text-muted" aria-hidden="true" />
+              {t("online")}
+            </p>
+          ) : (
+            session.locality && (
+              <p className="mt-1 flex items-center gap-1 text-sm">
+                <MapPin className="size-4 text-muted" aria-hidden="true" />
+                {session.locality}
+              </p>
+            )
+          )}
+          {session.isSubstitute && (
+            <p className="mt-1">
+              <Badge tone="brand">
+                <LifeBuoy className="mr-1 inline size-3.5" aria-hidden="true" />
+                {t("backupClass")}
+              </Badge>
             </p>
           )}
         </div>
@@ -183,18 +207,32 @@ export function SessionCard({ session }: { session: TeacherSession }) {
         </div>
       )}
 
-      {done ? (
+      {session.coveredByBackup ? (
+        <p className="mt-3 rounded-xl bg-canvas p-2 text-sm">{t("coveredByBackup")}</p>
+      ) : done ? (
         <p className={cn("mt-3 font-semibold", done === "saved" ? "text-success" : "text-marigold-600")}>{done === "saved" ? t("saved") : t("savedOffline")}</p>
       ) : (
         <div className="mt-3 space-y-3">
           {arrival ? (
             <p className="text-sm font-semibold">
-              {t("arrivedAt", { time: arrival })} {late && <Badge tone="danger">{t("late")}</Badge>}
+              {t(session.mode === "online" ? "joinedAt" : "arrivedAt", { time: arrival })} {late && <Badge tone="danger">{t("late")}</Badge>}
             </p>
+          ) : session.mode === "online" ? (
+            session.hasMeetingLink ? (
+              <>
+                <JoinClassButton sessionId={session.sessionId} back={session.joinBack} label={t("joinClass")} />
+                <p className="text-xs text-muted">{t("joinHint")}</p>
+              </>
+            ) : (
+              <Alert tone="warning">{t("noLink")}</Alert>
+            )
           ) : (
             <button type="button" disabled={busy} onClick={checkIn} className={buttonClasses({ full: true })}>
               {t("checkIn")}
             </button>
+          )}
+          {arrival && session.mode === "online" && session.hasMeetingLink && (
+            <JoinClassButton sessionId={session.sessionId} back={session.joinBack} label={t("rejoin")} full={false} />
           )}
 
           <p className="font-bold">{t("markTitle")}</p>

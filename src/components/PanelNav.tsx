@@ -6,11 +6,11 @@ import {
   Bell,
   BookOpen,
   CalendarCheck,
+  ClipboardCheck,
   ClipboardList,
   FileText,
   GraduationCap,
   Home,
-  KeyRound,
   MessageSquare,
   ScrollText,
   Settings,
@@ -36,7 +36,7 @@ const ICONS = {
   settings: Settings,
   audit: ScrollText,
   homework: BookOpen,
-  pin: KeyRound,
+  tests: ClipboardCheck,
 } satisfies Record<string, LucideIcon>;
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number };

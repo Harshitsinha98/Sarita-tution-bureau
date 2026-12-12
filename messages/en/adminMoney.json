@@ -14,7 +14,12 @@
     "enrolled": "Enrolled",
     "viewPayments": "View fees",
     "perSession": "{amount} per class",
-    "teacherGets": "Teacher gets {amount}/month (after commission)"
+    "teacherGets": "Teacher gets {amount}/month (after commission)",
+    "meetingUrl": "Online class link",
+    "meetingUrlPlaceholder": "https://meet.google.com/…",
+    "meetingUrlHint": "Needed for online or hybrid. Use a link made from the company Google account, not the teacher's own.",
+    "onlineFeeHint": "Suggested online fee: {pct}% below home ({home} → {online}).",
+    "saveMode": "Save"
   },
   "payments": {
     "title": "Fees and payments",

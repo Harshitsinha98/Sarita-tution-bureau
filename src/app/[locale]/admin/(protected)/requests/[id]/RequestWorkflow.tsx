@@ -3,7 +3,7 @@ import { Badge, Card, SectionTitle, inputClass } from "@/components/ui/primitive
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Link } from "@/i18n/navigation";
 import { settingNumber } from "@/lib/admin-settings";
-import type { RequestStatus } from "@/lib/domain";
+import type { RequestMode, RequestStatus } from "@/lib/domain";
 import { formatDateTime, optionLabel } from "@/lib/format";
 import { suggestTeachers, type MatchReason, type MatchTeacher } from "@/lib/matching";
 import { getPublicCatalog } from "@/lib/settings";
@@ -22,13 +22,13 @@ export async function RequestWorkflow({ requestId, status, studentId, locale }: 
   const supabase = await createSupabaseServerClient();
 
   const [{ data: request }, { data: offersData }, { data: demosData }] = await Promise.all([
-    supabase.from("requests").select("subjects, locality_id, preferred_slots, students(class, board)").eq("id", requestId).single(),
+    supabase.from("requests").select("subjects, locality_id, preferred_slots, mode, students(class, board)").eq("id", requestId).single(),
     supabase.from("offers").select("id, teacher_id, status, decline_reason, sent_at, teachers(profiles(full_name))").eq("request_id", requestId).order("sent_at", { ascending: false }),
     supabase.from("demos").select("id, teacher_id, scheduled_at, outcome, notes, baseline, teachers(profiles(full_name))").eq("request_id", requestId).order("scheduled_at", { ascending: false }),
   ]);
   const offers = (offersData ?? []) as unknown as OfferRow[];
   const demos = (demosData ?? []) as unknown as DemoRow[];
-  const req = request as unknown as { subjects: string[]; locality_id: string | null; preferred_slots: string[]; students: { class: string; board: string } | null } | null;
+  const req = request as unknown as { subjects: string[]; locality_id: string | null; preferred_slots: string[]; mode: RequestMode; students: { class: string; board: string } | null } | null;
   const accepted = offers.filter((o) => o.status === "accepted");
   const liveTeacherIds = new Set(offers.filter((o) => o.status === "sent" || o.status === "accepted").map((o) => o.teacher_id));
 
@@ -37,22 +37,24 @@ export async function RequestWorkflow({ requestId, status, studentId, locale }: 
   if (req?.students && accepted.length === 0 && ["new", "matched", "at_risk"].includes(status)) {
     const { data: teachers } = await supabase
       .from("teachers")
-      .select("id, status, subjects, classes, boards, localities, availability, rating_avg, rating_count, experience_years, profiles(full_name), assignments(status)")
+      .select("id, status, subjects, classes, boards, localities, teaches_home, teaches_online, availability, rating_avg, rating_count, experience_years, profiles(full_name), assignments(status)")
       .eq("status", "approved")
       .contains("classes", [req.students.class])
       .contains("boards", [req.students.board])
       .limit(200);
-    const rows = (teachers ?? []) as unknown as (Omit<MatchTeacher, "ratingAvg" | "ratingCount" | "experienceYears" | "activeStudents"> & {
-      rating_avg: number | null; rating_count: number; experience_years: number | null; profiles: { full_name: string | null }; assignments: { status: string }[];
+    const rows = (teachers ?? []) as unknown as (Omit<MatchTeacher, "ratingAvg" | "ratingCount" | "experienceYears" | "activeStudents" | "teachesHome" | "teachesOnline"> & {
+      teaches_home: boolean; teaches_online: boolean; rating_avg: number | null; rating_count: number; experience_years: number | null; profiles: { full_name: string | null }; assignments: { status: string }[];
     })[];
     const maxStudents = await settingNumber("max_students_per_teacher", 6);
     const names = new Map(rows.map((r) => [r.id, r.profiles?.full_name ?? "—"]));
     suggestions = suggestTeachers(
-      { subjects: req.subjects, classCode: req.students.class, board: req.students.board, localityId: req.locality_id, slots: req.preferred_slots ?? [] },
+      { subjects: req.subjects, classCode: req.students.class, board: req.students.board, localityId: req.locality_id, slots: req.preferred_slots ?? [], mode: req.mode ?? "home" },
       rows
         .filter((r) => !liveTeacherIds.has(r.id))
         .map((r) => ({
           ...r,
+          teachesHome: r.teaches_home,
+          teachesOnline: r.teaches_online,
           ratingAvg: r.rating_avg === null ? null : Number(r.rating_avg),
           ratingCount: r.rating_count,
           experienceYears: r.experience_years,
@@ -223,7 +225,7 @@ export async function RequestWorkflow({ requestId, status, studentId, locale }: 
           ))}
       </Card>
 
-      {studentId && <EnrollmentSection requestId={requestId} studentId={studentId} likedDemo={likedDemo ?? null} locale={locale} />}
+      {studentId && <EnrollmentSection requestId={requestId} studentId={studentId} likedDemo={likedDemo ?? null} requestMode={req?.mode ?? "home"} locale={locale} />}
     </div>
   );
 }

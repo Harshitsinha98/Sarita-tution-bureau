@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertPaise, formatPaise, parseRupeesToPaise } from "@/lib/money";
+import { assertPaise, feeSplit, formatPaise, parseRupeesToPaise } from "@/lib/money";
 
 describe("parseRupeesToPaise", () => {
   it.each([
@@ -31,5 +31,12 @@ describe("formatPaise", () => {
   it("rejects non-integer amounts", () => {
     expect(() => assertPaise(10.5)).toThrow();
     expect(() => formatPaise(0.1)).toThrow();
+  });
+});
+
+describe("feeSplit", () => {
+  it("shows the teacher and Sarita share of a fee", () => {
+    expect(feeSplit(250000, 15)).toEqual({ teacherPaise: 212500, saritaPaise: 37500, teacherPct: 85 });
+    expect(feeSplit(199900, 12.5)).toEqual({ teacherPaise: 174912, saritaPaise: 24988, teacherPct: 87.5 });
   });
 });

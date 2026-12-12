@@ -7,7 +7,7 @@ import { log } from "@/lib/log";
 import { formatPaise } from "@/lib/money";
 import { getPublicCatalog, label } from "@/lib/settings";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { renderTemplate, type TemplateName } from "./templates";
+import { notifyStrings, renderTemplate, type TemplateName } from "./templates";
 import { sendWhatsAppTemplate, whatsappApiConfigured } from "./whatsapp";
 
 /**
@@ -46,10 +46,10 @@ async function resolve(db: SupabaseClient, input: NotifyInput): Promise<Resolved
     case "teacher_offer": {
       const { data } = await db
         .from("offers")
-        .select(`id, teachers(profiles(${PROFILE})), requests(subjects, locality, students(first_name, class))`)
+        .select(`id, teachers(profiles(${PROFILE})), requests(subjects, locality, mode, students(first_name, class))`)
         .eq("id", input.relatedId)
         .maybeSingle();
-      const o = data as unknown as { teachers: { profiles: ProfileRow }; requests: { subjects: string[]; locality: string | null; students: { first_name: string; class: string } | null } } | null;
+      const o = data as unknown as { teachers: { profiles: ProfileRow }; requests: { subjects: string[]; locality: string | null; mode: string; students: { first_name: string; class: string } | null } } | null;
       const r = toRecipient(o?.teachers?.profiles);
       if (!o || !r) return null;
       const cls = catalog.classes.find((c) => c.code === o.requests.students?.class);
@@ -61,7 +61,7 @@ async function resolve(db: SupabaseClient, input: NotifyInput): Promise<Resolved
           child: o.requests.students?.first_name ?? "",
           class: cls ? label(cls, r.language) : (o.requests.students?.class ?? ""),
           subjects: subjectsLabel(catalog, o.requests.subjects, r.language),
-          locality: o.requests.locality ?? "",
+          locality: o.requests.mode === "online" ? notifyStrings(r.language).online : (o.requests.locality ?? ""),
           link: `${app}/teacher`,
         },
       };
@@ -156,6 +156,53 @@ async function resolve(db: SupabaseClient, input: NotifyInput): Promise<Resolved
       const r = toRecipient(p?.teachers?.profiles);
       if (!p || !r) return null;
       return { recipient: r, relatedType: "payout", vars: { teacher: r.name ?? "", amount: formatPaise(p.net_paise, r.language), period: p.cycle_ref, utr: p.utr ?? "—" } };
+    }
+    case "backup_teacher_assigned":
+    case "class_moved_online":
+    case "backup_class_teacher": {
+      const { data } = await db
+        .from("sessions")
+        .select(
+          `id, scheduled_start, substitute:teachers!sessions_substitute_teacher_id_fkey(profiles(${PROFILE})), ` +
+            `assignments(students(first_name, class, parents(profiles(${PROFILE}))), teachers(profiles(${PROFILE})))`,
+        )
+        .eq("id", input.relatedId)
+        .maybeSingle();
+      const s = data as unknown as {
+        scheduled_start: string;
+        substitute: { profiles: ProfileRow } | null;
+        assignments: { students: { first_name: string; class: string; parents: { profiles: ProfileRow } }; teachers: { profiles: ProfileRow } };
+      } | null;
+      if (!s) return null;
+      const teacherProfile = s.substitute?.profiles ?? s.assignments.teachers.profiles;
+      if (input.template === "backup_class_teacher") {
+        const r = toRecipient(s.substitute?.profiles);
+        if (!r) return null;
+        const cls = catalog.classes.find((c) => c.code === s.assignments.students.class);
+        return {
+          recipient: r,
+          relatedType: "session",
+          vars: {
+            teacher: r.name ?? "",
+            when: formatDateTime(s.scheduled_start, r.language),
+            child: s.assignments.students.first_name,
+            class: cls ? label(cls, r.language) : s.assignments.students.class,
+            link: `${app}/teacher`,
+          },
+        };
+      }
+      const r = toRecipient(s.assignments.students.parents.profiles);
+      if (!r) return null;
+      return {
+        recipient: r,
+        relatedType: "session",
+        vars: {
+          child: s.assignments.students.first_name,
+          when: formatDateTime(s.scheduled_start, r.language),
+          teacher: teacherProfile?.full_name ?? "",
+          link: `${app}/parent/classes`,
+        },
+      };
     }
     case "weekly_summary": {
       const { data } = await db.from("assignments").select(`students(first_name, parents(profiles(${PROFILE})))`).eq("id", input.relatedId).maybeSingle();
