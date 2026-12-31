@@ -58,7 +58,9 @@ export default async function SettingsPage({ params }: Props) {
   const otpTemplate = otpTemplateName();
   const otpApproved = templates?.some((x) => x.name === otpTemplate && x.status === "APPROVED") ?? false;
   const waReady = connection ? otpApproved : integrations.find((i) => i.key === "whatsapp")!.ready;
-  const otpOn = effectiveOtpMode(env, otpSwitch, waReady).channel === "whatsapp";
+  const otpMode = effectiveOtpMode(env, otpSwitch, waReady);
+  const otpOn = otpMode.channel === "whatsapp";
+  const otpNoBackup = otpMode.channel === "whatsapp" && otpMode.fallback === "none";
   const aiSwitch = (settings ?? []).find((s) => s.key === "whatsapp_ai_enabled")?.value === true;
 
   return (
@@ -118,7 +120,7 @@ export default async function SettingsPage({ params }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="font-semibold">{ts("otpTitle")}</p>
-              <p className="text-sm text-muted">{otpForced ? ts("otpForced") : otpOn ? ts("otpOn") : ts("otpOff")}</p>
+              <p className="text-sm text-muted">{otpForced ? ts("otpForced") : otpOn ? (otpNoBackup ? ts("otpOnNoBackup") : ts("otpOn")) : ts("otpOff")}</p>
               {!waReady && !otpForced && <p className="text-sm text-muted">{connection ? tw("otpNeedsTemplate", { name: otpTemplate }) : ts("otpNeedsKeys")}</p>}
             </div>
             {isAdmin && !otpForced && (waReady || otpSwitch) && (

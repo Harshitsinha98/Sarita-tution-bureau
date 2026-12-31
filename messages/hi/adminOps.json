@@ -147,7 +147,8 @@
           "openai": "सरिता AI (OpenAI)",
           "razorpay": "Razorpay पेमेंट",
           "bankKey": "बैंक डिटेल encryption key"
-        }
+        },
+        "otpOnNoBackup": "चालू: लॉगिन कोड WhatsApp पर जाते हैं (primary)। SMS backup सेट नहीं है, इसलिए जिनके पास WhatsApp नहीं है उन्हें कोड नहीं मिलेगा।"
       },
       "whatsapp": {
         "title": "WhatsApp",
