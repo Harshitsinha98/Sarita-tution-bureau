@@ -3,12 +3,16 @@ import { type ServerEnv, getServerEnv } from "@/lib/env";
 import { log } from "@/lib/log";
 import { maskPhone, toProviderDigits } from "@/lib/phone";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { graphMessagesUrl } from "@/lib/whatsapp/graph";
 
 export type SmsResult = { ok: true } | { ok: false; reason: string };
 
+/** How the user asked to receive the code. Only the WhatsApp provider looks at it. */
+export type OtpChannel = "whatsapp" | "sms";
+
 export interface OtpSmsProvider {
-  readonly name: "stub" | "msg91" | "gateway";
-  sendOtp(phoneE164: string, otp: string): Promise<SmsResult>;
+  readonly name: "stub" | "msg91" | "gateway" | "whatsapp";
+  sendOtp(phoneE164: string, otp: string, preferred?: OtpChannel): Promise<SmsResult>;
 }
 
 /**
@@ -37,6 +41,7 @@ export function createMsg91Provider(config: {
   authKey: string;
   templateId: string;
   otpVarName: string;
+  timeoutMs?: number;
   fetchImpl?: typeof fetch;
 }): OtpSmsProvider {
   const doFetch = config.fetchImpl ?? fetch;
@@ -52,7 +57,7 @@ export function createMsg91Provider(config: {
             short_url: "0",
             recipients: [{ mobiles: toProviderDigits(phoneE164), [config.otpVarName]: otp }],
           }),
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(config.timeoutMs ?? 8000),
         });
         const body = (await response.json().catch(() => null)) as { type?: string } | null;
         if (!response.ok || body?.type !== "success") {
@@ -90,6 +95,7 @@ export function createGatewayProvider(config: {
   dailyCap: number;
   /** Number of OTP SMS already sent in the last 24 hours (including the current one). */
   sentLast24h: () => Promise<number>;
+  timeoutMs?: number;
   fetchImpl?: typeof fetch;
 }): OtpSmsProvider {
   const doFetch = config.fetchImpl ?? fetch;
@@ -106,7 +112,7 @@ export function createGatewayProvider(config: {
             message: gatewayMessage(otp, config.appHost),
             ...(config.deviceId ? { deviceId: config.deviceId } : {}),
           }),
-          signal: AbortSignal.timeout(4500), // Supabase gives the hook about 5 seconds
+          signal: AbortSignal.timeout(config.timeoutMs ?? 4500), // Supabase gives the hook about 5 seconds
         });
         if (!response.ok) return { ok: false, reason: `gateway_http_${response.status}` };
         return { ok: true };
@@ -117,12 +123,85 @@ export function createGatewayProvider(config: {
   };
 }
 
-export function getOtpSmsProvider(): OtpSmsProvider {
-  const env = getServerEnv();
-  if (env.SMS_PROVIDER === "gateway") {
-    if (!env.SMS_GATEWAY_API_KEY) throw new Error("SMS_PROVIDER=gateway requires SMS_GATEWAY_API_KEY");
+/**
+ * WhatsApp OTP through the Meta Cloud API, using an approved AUTHENTICATION template with a
+ * "Copy code" button. Meta requires the code twice: as the body parameter and as the button's URL
+ * parameter. https://developers.facebook.com/docs/whatsapp/business-management-api/authentication-templates/copy-code-button-authentication-templates
+ *
+ * With a `fallback` SMS provider:
+ *  - `preferred = "sms"` (the user tapped "send by SMS") goes straight to SMS;
+ *  - a WhatsApp API error falls back to SMS.
+ * Meta accepts a message even when the number has no WhatsApp and reports that later, so the
+ * login screen also offers "send by SMS" after the resend timer.
+ */
+export function createWhatsAppOtpProvider(config: {
+  phoneNumberId: string;
+  accessToken: string;
+  templateName: string;
+  language: string;
+  fallback: OtpSmsProvider | null;
+  /** Supabase waits about 5 s for the hook, so leave time for the SMS fallback. */
+  timeoutMs?: number;
+  fetchImpl?: typeof fetch;
+}): OtpSmsProvider {
+  const doFetch = config.fetchImpl ?? fetch;
+
+  async function sendWhatsApp(phoneE164: string, otp: string): Promise<SmsResult> {
+    try {
+      const response = await doFetch(graphMessagesUrl(config.phoneNumberId), {
+        method: "POST",
+        headers: { authorization: `Bearer ${config.accessToken}`, "content-type": "application/json" },
+        body: JSON.stringify({
+          messaging_product: "whatsapp",
+          recipient_type: "individual",
+          to: toProviderDigits(phoneE164),
+          type: "template",
+          template: {
+            name: config.templateName,
+            language: { code: config.language },
+            components: [
+              { type: "body", parameters: [{ type: "text", text: otp }] },
+              { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: otp }] },
+            ],
+          },
+        }),
+        signal: AbortSignal.timeout(config.timeoutMs ?? 2000),
+      });
+      const body = (await response.json().catch(() => null)) as {
+        messages?: { id: string }[];
+        error?: { code?: number };
+      } | null;
+      if (response.ok && body?.messages?.[0]?.id) return { ok: true };
+      return { ok: false, reason: `whatsapp_http_${response.status}_${body?.error?.code ?? "unknown"}` };
+    } catch (error) {
+      return {
+        ok: false,
+        reason:
+          error instanceof Error && error.name === "TimeoutError" ? "whatsapp_timeout" : "whatsapp_network",
+      };
+    }
+  }
+
+  return {
+    name: "whatsapp",
+    async sendOtp(phoneE164, otp, preferred) {
+      if (preferred === "sms" && config.fallback) return config.fallback.sendOtp(phoneE164, otp);
+      const result = await sendWhatsApp(phoneE164, otp);
+      if (result.ok || !config.fallback) return result;
+      log.warn("otp_whatsapp_failed_using_sms", { reason: result.reason, fallback: config.fallback.name });
+      return config.fallback.sendOtp(phoneE164, otp);
+    },
+  };
+}
+
+/** Builds the SMS provider for `kind`. `timeoutMs` is shortened when SMS is the WhatsApp fallback. */
+function buildSmsProvider(env: ServerEnv, kind: "msg91" | "gateway", timeoutMs?: number): OtpSmsProvider {
+  if (kind === "gateway") {
+    if (!env.SMS_GATEWAY_API_KEY) throw new Error("The SMS gateway requires SMS_GATEWAY_API_KEY");
     if (env.NODE_ENV === "production" && env.SMS_GATEWAY_ALLOW_PRODUCTION !== "true") {
-      throw new Error("SMS_PROVIDER=gateway in production needs SMS_GATEWAY_ALLOW_PRODUCTION=true (pilot only, see docs/auth.md)");
+      throw new Error(
+        "The SMS gateway in production needs SMS_GATEWAY_ALLOW_PRODUCTION=true (pilot only, see docs/auth.md)",
+      );
     }
     const db = createSupabaseAdminClient();
     return createGatewayProvider({
@@ -131,24 +210,67 @@ export function getOtpSmsProvider(): OtpSmsProvider {
       deviceId: env.SMS_GATEWAY_DEVICE_ID,
       appHost: env.NEXT_PUBLIC_APP_URL ? new URL(env.NEXT_PUBLIC_APP_URL).host : null,
       dailyCap: env.SMS_GATEWAY_DAILY_CAP,
-      // hook_send rows are written once per allowed OTP send, so they count what this SIM sent.
+      timeoutMs,
+      // hook_send rows are written once per allowed OTP send. With WhatsApp first this over-counts
+      // (it includes WhatsApp sends), which only makes the SIM cap stricter.
       sentLast24h: async () => {
         const since = new Date(Date.now() - 24 * 3600_000).toISOString();
-        const { count, error } = await db.from("otp_attempts").select("id", { count: "exact", head: true }).eq("kind", "hook_send").gte("created_at", since);
+        const { count, error } = await db
+          .from("otp_attempts")
+          .select("id", { count: "exact", head: true })
+          .eq("kind", "hook_send")
+          .gte("created_at", since);
         if (error) throw new Error("gateway cap check failed");
         return count ?? 0;
       },
     });
   }
-  if (env.SMS_PROVIDER === "msg91") {
-    if (!env.MSG91_AUTH_KEY || !env.MSG91_OTP_TEMPLATE_ID) {
-      throw new Error("SMS_PROVIDER=msg91 requires MSG91_AUTH_KEY and MSG91_OTP_TEMPLATE_ID");
+  if (!env.MSG91_AUTH_KEY || !env.MSG91_OTP_TEMPLATE_ID) {
+    throw new Error("MSG91 requires MSG91_AUTH_KEY and MSG91_OTP_TEMPLATE_ID");
+  }
+  return createMsg91Provider({
+    authKey: env.MSG91_AUTH_KEY,
+    templateId: env.MSG91_OTP_TEMPLATE_ID,
+    otpVarName: env.MSG91_OTP_VAR_NAME,
+    timeoutMs,
+  });
+}
+
+/** What the login screen may offer: the channel used by default and whether SMS is available. */
+export function otpChannelOptions(env: ServerEnv = getServerEnv()): {
+  defaultChannel: OtpChannel;
+  smsAvailable: boolean;
+} {
+  if (env.SMS_PROVIDER !== "whatsapp") return { defaultChannel: "sms", smsAvailable: true };
+  return { defaultChannel: "whatsapp", smsAvailable: env.OTP_SMS_FALLBACK !== "none" };
+}
+
+/** The channel for one send: the user's request when it is allowed, otherwise the default. */
+export function resolveOtpChannel(
+  options: { defaultChannel: OtpChannel; smsAvailable: boolean },
+  requested: OtpChannel | undefined,
+): OtpChannel {
+  if (options.defaultChannel === "sms") return "sms";
+  return requested === "sms" && options.smsAvailable ? "sms" : "whatsapp";
+}
+
+export function getOtpSmsProvider(): OtpSmsProvider {
+  const env = getServerEnv();
+  if (env.SMS_PROVIDER === "whatsapp") {
+    if (!env.WHATSAPP_PHONE_NUMBER_ID || !env.WHATSAPP_ACCESS_TOKEN || !env.WHATSAPP_OTP_TEMPLATE_NAME) {
+      throw new Error(
+        "SMS_PROVIDER=whatsapp requires WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ACCESS_TOKEN and WHATSAPP_OTP_TEMPLATE_NAME",
+      );
     }
-    return createMsg91Provider({
-      authKey: env.MSG91_AUTH_KEY,
-      templateId: env.MSG91_OTP_TEMPLATE_ID,
-      otpVarName: env.MSG91_OTP_VAR_NAME,
+    return createWhatsAppOtpProvider({
+      phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID,
+      accessToken: env.WHATSAPP_ACCESS_TOKEN,
+      templateName: env.WHATSAPP_OTP_TEMPLATE_NAME,
+      language: env.WHATSAPP_OTP_TEMPLATE_LANG,
+      fallback: env.OTP_SMS_FALLBACK === "none" ? null : buildSmsProvider(env, env.OTP_SMS_FALLBACK, 2800),
     });
   }
+  if (env.SMS_PROVIDER === "gateway" || env.SMS_PROVIDER === "msg91")
+    return buildSmsProvider(env, env.SMS_PROVIDER);
   return createStubProvider(env.NODE_ENV);
 }

@@ -36,6 +36,10 @@ export function PhoneLoginForm({ onVerified, next, embedded = false }: Props = {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
+  // Filled from the send response. Without WhatsApp OTP the screen looks exactly as before.
+  const [channel, setChannel] = useState<"whatsapp" | "sms">("sms");
+  const [whatsappAvailable, setWhatsappAvailable] = useState(false);
+  const [smsAvailable, setSmsAvailable] = useState(true);
 
   useEffect(() => {
     if (secondsLeft <= 0) return;
@@ -43,15 +47,21 @@ export function PhoneLoginForm({ onVerified, next, embedded = false }: Props = {
     return () => clearTimeout(timer);
   }, [secondsLeft]);
 
-  async function sendOtp(target: string) {
+  async function sendOtp(target: string, requested?: "whatsapp" | "sms") {
     setBusy(true);
     setError(null);
-    const result = await postJson("/api/auth/otp/send", { phone: target });
+    const result = await postJson(
+      "/api/auth/otp/send",
+      requested ? { phone: target, channel: requested } : { phone: target },
+    );
     setBusy(false);
     if (!result.ok) {
       setError(errorMessage(result));
       return false;
     }
+    setChannel(result.channel ?? "sms");
+    setWhatsappAvailable(result.whatsappAvailable ?? false);
+    setSmsAvailable(result.smsAvailable ?? true);
     setSecondsLeft(OTP_RESEND_SECONDS);
     return true;
   }
@@ -145,7 +155,12 @@ export function PhoneLoginForm({ onVerified, next, embedded = false }: Props = {
     <form onSubmit={onSubmitCode} className="space-y-4" noValidate>
       <div>
         <h2 className={embedded ? "text-lg font-bold" : "text-2xl font-bold"}>{t("otpTitle")}</h2>
-        <p className="mt-1 text-muted">{t("otpSentTo", { phone: phone ? maskPhone(phone) : "" })}</p>
+        <p className="mt-1 text-muted">
+          {t(channel === "whatsapp" ? "otpSentWhatsApp" : "otpSentTo", {
+            phone: phone ? maskPhone(phone) : "",
+          })}
+        </p>
+        {channel === "whatsapp" && <p className="mt-1 text-sm text-muted">{t("otpWhatsAppHint")}</p>}
       </div>
       <label htmlFor={codeId} className="block text-sm font-semibold">
         {t("otpLabel")}
@@ -185,6 +200,27 @@ export function PhoneLoginForm({ onVerified, next, embedded = false }: Props = {
           <span className="px-3 text-muted" aria-live="polite">
             {t("resendIn", { seconds: secondsLeft })}
           </span>
+        ) : whatsappAvailable ? (
+          <div className="flex flex-wrap justify-end gap-1">
+            <button
+              type="button"
+              disabled={busy}
+              className={buttonClasses({ variant: "ghost", size: "md", className: "px-3" })}
+              onClick={() => phone && sendOtp(phone, "whatsapp")}
+            >
+              {t("resendWhatsApp")}
+            </button>
+            {smsAvailable && (
+              <button
+                type="button"
+                disabled={busy}
+                className={buttonClasses({ variant: "ghost", size: "md", className: "px-3" })}
+                onClick={() => phone && sendOtp(phone, "sms")}
+              >
+                {t("sendBySms")}
+              </button>
+            )}
+          </div>
         ) : (
           <button
             type="button"

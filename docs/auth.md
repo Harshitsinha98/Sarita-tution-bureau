@@ -5,7 +5,7 @@
 | Role | Method | Where |
 |---|---|---|
 | Admin, Ops | Email + password (Supabase Auth). TOTP is planned for M10. | `/admin/login` |
-| Parent, Teacher | Phone OTP (6 digits, SMS via MSG91) | `/login` |
+| Parent, Teacher | Phone OTP (6 digits) on WhatsApp or SMS (MSG91 or the pilot gateway) | `/login` |
 
 After login every user goes to `/go`, which sends them to `/admin`, `/teacher` or `/parent` based on `profiles.role`.
 
@@ -74,6 +74,45 @@ Limits you accept by using it:
 - Delivery is not confirmed to us. If an OTP does not arrive, check the textbee dashboard message history.
 
 Switch to MSG91 as soon as the DLT registration fee is paid: set `SMS_PROVIDER=msg91` and the `MSG91_*` variables. Nothing else changes.
+
+### WhatsApp OTP (`SMS_PROVIDER=whatsapp`)
+
+The code goes out as a WhatsApp **authentication template** with a "Copy code" button, sent straight through the Meta WhatsApp Cloud API from our server. No DLT registration is needed. In India Meta charges about ₹0.115 per authentication message (Oct 2026 rate card), billed to the WhatsApp Business Account. The number can be onboarded through Codeskate (Meta partner), but messages do not pass through Codeskate.
+
+How it works:
+
+1. The login screen calls `/api/auth/otp/send`. The route picks the channel: WhatsApp by default, or SMS if the user tapped **Send by SMS** and an SMS fallback is set up. It stores the choice on its own rate-limit row (`otp_attempts.channel`, migration `20261231000100_otp_channel.sql`), because Supabase does not pass a channel to the hook.
+2. Supabase calls the Send SMS hook as before. The hook reads the latest choice for that phone (2-minute window) and calls the provider.
+3. The provider sends the template with the code twice (body parameter and button URL parameter, as Meta requires). If the Meta API returns an error and `OTP_SMS_FALLBACK` is set, it sends the same code by SMS instead.
+4. Meta accepts messages to numbers without WhatsApp and reports the failure later, so the login screen offers **Resend on WhatsApp** and **Send by SMS** once the resend timer ends.
+
+Timing: Supabase waits about 5 seconds for the hook. WhatsApp gets 2 seconds and an SMS fallback 2.8 seconds.
+
+Setup:
+
+1. **Number.** A WhatsApp Business number on the Cloud API (onboard it with Codeskate or Meta's Embedded Signup). Note its **Phone Number ID** (WhatsApp Manager > Phone numbers).
+2. **Token.** A permanent System User token with `whatsapp_business_messaging` (Business Settings > System users). Never use a temporary 24-hour token.
+3. **Template.** Create an authentication template with a copy-code button and wait for approval (from a few minutes to a day). With the Graph API (`<WABA_ID>` is the WhatsApp Business Account ID):
+
+   ```bash
+   curl "https://graph.facebook.com/v27.0/<WABA_ID>/message_templates" \
+     -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" \
+     -d '{"name":"sarita_login_otp","language":"en","category":"authentication",
+          "message_send_ttl_seconds":300,
+          "components":[{"type":"body","add_security_recommendation":true},
+                        {"type":"footer","code_expiration_minutes":5},
+                        {"type":"buttons","buttons":[{"type":"otp","otp_type":"copy_code","text":"Copy code"}]}]}'
+   ```
+
+   Meta writes the text itself ("<code> is your verification code."). Templates in Hindi (`"language":"hi"`) are also possible; the language must match `WHATSAPP_OTP_TEMPLATE_LANG` exactly.
+4. **Variables** (Cloudflare: Workers > Settings > Variables and Secrets; Vercel: Environment Variables):
+   - `SMS_PROVIDER=whatsapp`, `WHATSAPP_OTP_TEMPLATE_NAME=sarita_login_otp`, `WHATSAPP_OTP_TEMPLATE_LANG=en`
+   - `WHATSAPP_PHONE_NUMBER_ID`, and `WHATSAPP_ACCESS_TOKEN` as a **secret**
+   - `OTP_SMS_FALLBACK=gateway` (keep textbee for people without WhatsApp) or `none`
+5. **Database.** Apply `20261231000100_otp_channel.sql` (GitHub Actions > *Apply database migrations*). Without it WhatsApp OTP still works, but **Send by SMS** sends on WhatsApp again.
+6. **Test** with your own number: the code should arrive on WhatsApp; after 60 seconds tap **Send by SMS** and check that it arrives by SMS.
+
+Rate limits are unchanged: every send, on either channel, counts towards the 3 sends per 10 minutes. With the gateway as fallback, the SIM's daily cap also counts WhatsApp sends, which only makes it stricter.
 
 ## Sessions and route protection
 
