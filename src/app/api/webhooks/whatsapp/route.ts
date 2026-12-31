@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { log } from "@/lib/log";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { webhookAppSecrets, webhookVerifyToken } from "@/lib/whatsapp/connection";
+import { getWhatsAppCreds, webhookAppSecrets, webhookVerifyToken } from "@/lib/whatsapp/connection";
 import { handleInboundMessage } from "@/lib/whatsapp/inbound";
 
 /**
@@ -53,14 +53,22 @@ export async function POST(request: NextRequest) {
   if (!signatureValid(raw, request.headers.get("x-hub-signature-256") ?? "")) return new NextResponse(null, { status: 401 });
 
   type Change = { value?: { statuses?: { id: string; status: string; errors?: { code?: number }[] }[]; messages?: InboundMessage[] } };
-  let body: { entry?: { changes?: Change[] }[] };
+  let body: { entry?: { id?: string; changes?: Change[] }[] };
   try {
     body = JSON.parse(raw);
   } catch {
     return new NextResponse(null, { status: 400 });
   }
   const db = createSupabaseAdminClient();
-  for (const change of (body.entry ?? []).flatMap((e) => e.changes ?? [])) {
+  // Only Sarita's own WhatsApp account. Another business's events (for example a WABA that was
+  // picked by mistake during signup) are acknowledged and ignored, never answered.
+  const ownWaba = (await getWhatsAppCreds())?.wabaId ?? null;
+  const entries = (body.entry ?? []).filter((e) => {
+    const ours = !ownWaba || !e.id || e.id === ownWaba;
+    if (!ours) log.warn("whatsapp_webhook_other_waba");
+    return ours;
+  });
+  for (const change of entries.flatMap((e) => e.changes ?? [])) {
     for (const s of change.value?.statuses ?? []) {
       const status = STATUS[s.status];
       if (!status) continue;
