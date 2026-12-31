@@ -21,7 +21,11 @@
     "none": "—",
     "keepGoing": "Mehnat jaari rakhein",
     "nextPlanDefault": "Pichhle topics ka revision aur naya chapter",
-    "online": "Online"
+    "online": "Online",
+    "whatsappBot": {
+      "newContact": "Namaste! 🙏 Sarita Tuition Bureau mein aapka swagat hai. Ghar par ya online tuition ke liye yahan request bhejein: {link}\nHamari team jaldi aapse baat karegi.",
+      "handoff": "Dhanyavaad! Aapka message hamari team tak pahunch gaya hai. Hum jaldi aapse sampark karenge. 🙏"
+    }
   },
   "messagesAdmin": {
     "title": "मैसेज",

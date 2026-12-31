@@ -21,7 +21,11 @@
     "none": "—",
     "keepGoing": "Keep up the effort",
     "nextPlanDefault": "Revision of past topics and a new chapter",
-    "online": "Online"
+    "online": "Online",
+    "whatsappBot": {
+      "newContact": "Hello! 🙏 Welcome to Sarita Tuition Bureau. For home or online tuition, send a request here: {link}\nOur team will get in touch soon.",
+      "handoff": "Thank you! Your message has reached our team. We will get back to you soon. 🙏"
+    }
   },
   "messagesAdmin": {
     "title": "Messages",

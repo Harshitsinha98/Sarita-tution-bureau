@@ -27,14 +27,21 @@ const SOURCES: Record<Lang, Record<string, string>> = {
 };
 
 /**
- * Variable names in the order they first appear in the Hindi template. WhatsApp Cloud API
- * templates use positional parameters ({{1}}, {{2}}…), so the approved Meta template must use
- * the same order. The admin Messages screen lists this order for each template.
+ * Variable names in the order they first appear in the template text of that language (Hindi by
+ * default). WhatsApp Cloud API templates use positional parameters ({{1}}, {{2}}…), so the Meta
+ * template for each language uses this order. Admin > Settings > WhatsApp submits them that way;
+ * the admin Messages screen lists the Hindi order.
  */
-export function templateVariables(template: TemplateName): string[] {
+export function templateVariables(template: TemplateName, language: Lang = "hi"): string[] {
   const seen: string[] = [];
-  for (const match of SOURCES.hi[template]!.matchAll(/\{(\w+)\}/g)) if (!seen.includes(match[1]!)) seen.push(match[1]!);
+  const text = SOURCES[language][template] ?? SOURCES.hi[template]!;
+  for (const match of text.matchAll(/\{(\w+)\}/g)) if (!seen.includes(match[1]!)) seen.push(match[1]!);
   return seen;
+}
+
+/** Raw template text with {name} placeholders. */
+export function templateText(template: TemplateName, language: Lang): string {
+  return SOURCES[language][template] ?? SOURCES.hi[template]!;
 }
 
 export function renderTemplate(template: TemplateName, language: Lang, vars: Record<string, string | number>): string {

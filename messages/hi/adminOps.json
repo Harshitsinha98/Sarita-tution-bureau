@@ -56,7 +56,8 @@
         "marks_drop": "नंबर गिरे",
         "fee_overdue": "फीस बाकी",
         "data_deletion": "डेटा हटाने की रिक्वेस्ट",
-        "reconcile_mismatch": "Razorpay हिसाब में फ़र्क"
+        "reconcile_mismatch": "Razorpay हिसाब में फ़र्क",
+        "whatsapp_question": "WhatsApp पर पेरेंट का मैसेज"
       },
       "replacementsTitle": "टीचर बदलना / रिफंड",
       "markResolved": "हल किया",
@@ -147,6 +148,43 @@
           "razorpay": "Razorpay पेमेंट",
           "bankKey": "बैंक डिटेल encryption key"
         }
+      },
+      "whatsapp": {
+        "title": "WhatsApp",
+        "subtitle": "Sarita का WhatsApp Business नंबर एक बार जोड़ें। फिर लॉगिन कोड, पेरेंट अपडेट और सरिता AI के जवाब इसी नंबर से जाएँगे।",
+        "connectTitle": "Sarita का WhatsApp जोड़ें",
+        "connectBody": "Facebook से लॉगिन करें, Sarita का business portfolio चुनें या बनाएँ और नंबर जोड़ें। करीब 5 मिनट लगते हैं। यह Codeskate Meta app से होता है।",
+        "optionExisting": "पहले से चल रहा WhatsApp Business app नंबर",
+        "optionExistingHint": "फ़ोन ऐप पर पहले की तरह चैट करते रहें।",
+        "optionNew": "नया नंबर (WhatsApp पर नहीं)",
+        "optionNewHint": "नया SIM या ऑफ़िस लैंडलाइन।",
+        "pinLabel": "6 अंकों का two-step PIN चुनें",
+        "pinHint": "इसे लिखकर रखें। नंबर बाद में shift करने पर Meta यह माँगता है।",
+        "pinNeeded": "पहले 6 अंकों का PIN चुनें।",
+        "connect": "Facebook से जोड़ें",
+        "connecting": "जोड़ रहे हैं…",
+        "sdkFailed": "Facebook लोड नहीं हो पाया। इंटरनेट या ad blocker जाँचकर फिर कोशिश करें।",
+        "notCompleted": "WhatsApp signup पूरा नहीं हुआ। फिर कोशिश करें।",
+        "connectedToast": "{phone} जुड़ गया",
+        "connectedAs": "जुड़ा है: {name}",
+        "connectedEnv": "Cloudflare में डाली गई keys से जुड़ा है",
+        "sharedWithApp": "WhatsApp Business app के साथ",
+        "cloudOnly": "सिर्फ़ Cloud API",
+        "disconnect": "हटाएँ",
+        "disconnectConfirm": "WhatsApp हटाएँ? दोबारा जोड़ने तक लॉगिन कोड SMS से जाएँगे और पेरेंट अपडेट manual हो जाएँगे।",
+        "disconnected": "WhatsApp हटा दिया गया",
+        "serverMissing": "सर्वर पर META_APP_ID, META_APP_SECRET या META_ES_CONFIG_ID (Codeskate Meta app) नहीं है। इन्हें Cloudflare में डालें।",
+        "adminOnly": "सिर्फ़ admin WhatsApp जोड़ सकते हैं।",
+        "templatesTitle": "मैसेज टेम्पलेट",
+        "templatesBody": "Meta ने {total} में से {approved} approve किए। एक बार submit करें; Meta आमतौर पर कुछ मिनट से एक दिन में approve करता है।",
+        "submitTemplates": "टेम्पलेट submit करें",
+        "templatesSent": "टेम्पलेट Meta को approval के लिए भेज दिए गए",
+        "templatesSomeFailed": "{failed} टेम्पलेट स्वीकार नहीं हुए। विवरण नीचे है।",
+        "aiTitle": "सरिता AI पेरेंट्स को जवाब दे",
+        "aiOn": "चालू: पेरेंट्स को उनके बच्चे के डेटा से क्लास, होमवर्क और फ़ीस के जवाब मिलते हैं। बाकी सब alert बनता है।",
+        "aiOff": "बंद: पेरेंट्स को \"हमारी टीम संपर्क करेगी\" जवाब जाता है और मैसेज alert बनता है।",
+        "aiNeedsKey": "Cloudflare में OPENAI_API_KEY चाहिए।",
+        "otpNeedsTemplate": "ऊपर लॉगिन-कोड टेम्पलेट ({name}) APPROVED होने के बाद चालू करें।"
       }
     },
     "audit": {

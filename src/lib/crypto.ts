@@ -39,6 +39,15 @@ function signingSecret(): string {
   return secret;
 }
 
+/**
+ * 32-byte AES key for one purpose, derived from APP_SIGNING_SECRET so there is no extra secret to
+ * manage. Changing APP_SIGNING_SECRET makes data encrypted with it unreadable (for the WhatsApp
+ * token that only means connecting WhatsApp again).
+ */
+export function derivedKey(purpose: string, secret: string = signingSecret()): Buffer {
+  return createHmac("sha256", secret).update(`sarita:key:${purpose}`).digest();
+}
+
 export function sign(value: string, secret: string = signingSecret()): string {
   return createHmac("sha256", secret).update(value).digest("base64url");
 }

@@ -59,6 +59,11 @@ describe("effectiveOtpMode (admin WhatsApp switch)", () => {
 });
 
 describe("integrationStatus", () => {
+  it("counts a number connected in Admin > Settings > WhatsApp as ready", () => {
+    const list = integrationStatus(envWith({ SMS_PROVIDER: "gateway" }), {}, true);
+    expect(list.find((i) => i.key === "whatsapp")).toEqual({ key: "whatsapp", ready: true, missing: [] });
+  });
+
   it("lists missing env names only, never values", () => {
     const list = integrationStatus(
       envWith({ SMS_PROVIDER: "gateway", SMS_GATEWAY_API_KEY: "secret-key-value" }),
