@@ -115,7 +115,7 @@ export default async function HomePage({ params }: Props) {
                   </span>
                   {t("badge")}
                 </p>
-                <h1 className="mt-6 font-display text-[2.6rem] leading-[1.12] font-normal tracking-tight text-ink sm:text-6xl lg:text-[4.4rem] lg:leading-[1.05]">
+                <h1 className="mt-6 font-display text-[2.6rem] leading-[1.12] tracking-tight text-ink sm:text-6xl lg:text-[4.4rem] lg:leading-[1.05]">
                   <span className="block animate-rise" style={{ animationDelay: "60ms" }}>
                     {t("heroTitleA")}
                   </span>
@@ -174,7 +174,7 @@ export default async function HomePage({ params }: Props) {
             <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
               <Reveal>
                 <Eyebrow>{t("problem.eyebrow")}</Eyebrow>
-                <h2 className="mt-5 font-display text-[2rem] leading-[1.2] font-normal tracking-tight md:text-5xl md:leading-[1.15]">
+                <h2 className="mt-5 font-display text-[2rem] leading-[1.2] tracking-tight md:text-5xl md:leading-[1.15]">
                   {t("problem.title")}
                 </h2>
               </Reveal>
@@ -216,7 +216,7 @@ export default async function HomePage({ params }: Props) {
               <Eyebrow>{t("trust.eyebrow")}</Eyebrow>
               <h2
                 id="trust-title"
-                className="mt-5 font-display text-[2rem] leading-[1.2] font-normal tracking-tight md:text-5xl md:leading-[1.15]"
+                className="mt-5 font-display text-[2rem] leading-[1.2] tracking-tight md:text-5xl md:leading-[1.15]"
               >
                 {t("trust.title")}
               </h2>
@@ -305,7 +305,7 @@ export default async function HomePage({ params }: Props) {
                 <Eyebrow>{t("money.eyebrow")}</Eyebrow>
                 <h2
                   id="fees-title"
-                  className="mt-5 font-display text-[2rem] leading-[1.2] font-normal tracking-tight md:text-5xl md:leading-[1.15]"
+                  className="mt-5 font-display text-[2rem] leading-[1.2] tracking-tight md:text-5xl md:leading-[1.15]"
                 >
                   {t("money.title")}
                 </h2>
@@ -376,7 +376,7 @@ export default async function HomePage({ params }: Props) {
               <Eyebrow>{t("how.eyebrow")}</Eyebrow>
               <h2
                 id="how-title"
-                className="mt-5 font-display text-[2rem] leading-[1.2] font-normal tracking-tight md:text-5xl md:leading-[1.15]"
+                className="mt-5 font-display text-[2rem] leading-[1.2] tracking-tight md:text-5xl md:leading-[1.15]"
               >
                 {t("stepsTitle")}
               </h2>
@@ -412,7 +412,7 @@ export default async function HomePage({ params }: Props) {
                   <Eyebrow>{t("faqEyebrow")}</Eyebrow>
                   <h2
                     id="faq-title"
-                    className="mt-5 font-display text-[2rem] leading-[1.2] font-normal tracking-tight md:text-5xl md:leading-[1.15]"
+                    className="mt-5 font-display text-[2rem] leading-[1.2] tracking-tight md:text-5xl md:leading-[1.15]"
                   >
                     {t("faqTitle")}
                   </h2>
@@ -456,7 +456,7 @@ export default async function HomePage({ params }: Props) {
               <div className="relative grid gap-10 px-6 pt-12 pb-4 md:px-12 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
                 <Reveal>
                   <Eyebrow>{t("finalEyebrow")}</Eyebrow>
-                  <h2 className="mt-5 font-display text-[2.4rem] leading-[1.12] font-normal tracking-tight md:text-6xl">
+                  <h2 className="mt-5 font-display text-[2.4rem] leading-[1.12] tracking-tight md:text-6xl">
                     {t("finalTitle")}
                   </h2>
                   <p className="mt-4 text-lg text-ink/70">{t("finalBody")}</p>

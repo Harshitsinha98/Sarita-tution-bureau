@@ -144,6 +144,9 @@
   }
 
   /* English headings in Geist: heavier and tighter. Hindi headings keep the serif at its only weight. */
+  .font-display {
+    font-weight: 400;
+  }
   html[lang="en"] .font-display {
     font-weight: 600;
     letter-spacing: -0.035em;
