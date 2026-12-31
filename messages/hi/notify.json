@@ -8,7 +8,7 @@
       "payment_receipt": "Dhanyavaad! {child} ki {period} ki fees {amount} mil gayi. Receipt: {link}",
       "renewal_reminder": "{child} ka is mahine ka cycle {date} ko khatam ho raha hai. Agle mahine ki fees {amount}: {link}",
       "monthly_report": "{child} ka {month} ka report card: hazri {attendance}%, homework {homework}%, marks {baseline}% se {now}% 📈\nPoora dekhein: {link}",
-      "teacher_offer": "Namaste {teacher}! Naya student: {child}, {class}, {subjects}, {locality}. Haan/Nahi app mein batayein: {link}",
+      "teacher_offer": "Namaste {teacher}! Sarita Tuition Bureau ke paas aapke liye ek naya student hai.\nBachcha: {child}\nClass: {class}\nSubject: {subjects}\nArea: {locality}\nKya aap yeh tuition lena chahenge? Kripya app mein Haan ya Nahi batayein: {link}",
       "demo_scheduled": "{child} ki free demo class tay ho gayi: {when}. Teacher: {teacher} (verified ✅). Profile: {link}",
       "payout_done": "Namaste {teacher}! {period} ka payment {amount} bhej diya gaya hai. UTR: {utr}",
       "generic": "{text}",
