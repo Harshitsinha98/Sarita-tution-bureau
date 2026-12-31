@@ -8,7 +8,7 @@ export const inputClass =
 
 export function Card({ className, children, ...rest }: ComponentProps<"div">) {
   return (
-    <div className={cn("rounded-[var(--radius-card)] bg-white p-4 ring-1 ring-line md:p-5", className)} {...rest}>
+    <div data-surface="card" className={cn("rounded-[var(--radius-card)] bg-white p-4 ring-1 ring-line md:p-5", className)} {...rest}>
       {children}
     </div>
   );
@@ -18,7 +18,7 @@ export function PageTitle({ title, subtitle, action }: { title: string; subtitle
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold">{title}</h1>
+        <h1 data-surface="title" className="text-2xl font-bold">{title}</h1>
         {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
       </div>
       {action}

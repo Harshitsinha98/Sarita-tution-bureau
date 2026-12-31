@@ -49,6 +49,7 @@ For `cf:preview`, put local values in `.dev.vars` (git-ignored, same format as `
    - Already set: `CRON_SECRET`, `RATE_LIMIT_HASH_SECRET`, `APP_SIGNING_SECRET` (new random values, only used by this Worker).
    - Add as **Text**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `RAZORPAY_MODE`, `SMS_PROVIDER`.
    - Add as **Secret**, same values as Vercel: `SUPABASE_SERVICE_ROLE_KEY`, `BANK_DETAILS_ENCRYPTION_KEY` (must match, or saved teacher bank details cannot be decrypted), `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `SUPABASE_SMS_HOOK_SECRET`, and the SMS and WhatsApp variables you use.
+   - Optional, for Sarita AI in the admin panel: `OPENAI_API_KEY` (**Secret**), and if you want them `OPENAI_MODEL` (default `gpt-4o-mini`) and `AI_HOURLY_LIMIT` (default 60 questions per staff member per hour) as **Text**.
 5. **Deploy.** `npm run cf:deploy` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set, or Actions > _Deploy to Cloudflare_ > Run workflow. Then check `https://<worker>.workers.dev/api/health`, which should return `{"ok":true,"supabase":"ok"}`.
 6. **Test on the workers.dev URL** with Supabase test numbers and Razorpay test mode: request form, OTP login, teacher apply with document upload, payment, class marking, report card image.
 

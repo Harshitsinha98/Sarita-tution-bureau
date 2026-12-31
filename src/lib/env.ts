@@ -30,6 +30,10 @@ const serverSchema = z.object({
   SMS_GATEWAY_DEVICE_ID: z.string().min(1).optional(),
   SMS_GATEWAY_DAILY_CAP: z.coerce.number().int().min(1).max(100).default(80),
   SMS_GATEWAY_ALLOW_PRODUCTION: z.enum(["true", "false"]).default("false"),
+  // Sarita AI in the admin panel (OpenAI). Without a key the AI features show "not connected".
+  OPENAI_API_KEY: z.string().min(20).optional(),
+  OPENAI_MODEL: z.string().regex(/^[A-Za-z0-9._:-]{1,80}$/).default("gpt-4o-mini"),
+  AI_HOURLY_LIMIT: z.coerce.number().int().min(1).max(500).default(60),
   MSG91_AUTH_KEY: z.string().min(1).optional(),
   MSG91_OTP_TEMPLATE_ID: z.string().min(1).optional(),
   MSG91_OTP_VAR_NAME: z.string().regex(/^[A-Za-z0-9_]+$/).default("otp"),

@@ -10,6 +10,8 @@ export type ApiErrorCode =
   | "too_many_attempts"
   | "account_blocked"
   | "not_configured"
+  | "bad_key"
+  | "provider_busy"
   | "generic";
 
 export function apiError(code: ApiErrorCode, status: number, extra: { retryAfter?: number } = {}) {
