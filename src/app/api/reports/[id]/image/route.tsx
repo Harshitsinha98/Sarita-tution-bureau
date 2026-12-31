@@ -1,14 +1,8 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
+import { loadReportFonts } from "@/lib/report-fonts";
 import { monthLabel, loadReport } from "@/lib/reports";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-
-const fonts = Promise.all([
-  readFile(join(process.cwd(), "src/assets/fonts/NotoSansDevanagari-Regular.ttf")),
-  readFile(join(process.cwd(), "src/assets/fonts/NotoSansDevanagari-Bold.ttf")),
-]);
 
 /**
  * Shareable PNG of a report card (1080×1350, WhatsApp friendly). Labels are Hinglish (Latin
@@ -21,7 +15,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/reports/
   const supabase = await createSupabaseServerClient();
   const report = await loadReport(supabase, id); // RLS: only the parent (sent reports) or staff
   if (!report) return new Response(null, { status: 404 });
-  const [regular, bold] = await fonts;
+  const [regular, bold] = await loadReportFonts();
   const m = report.metrics;
   const pct = (v: number | null) => (v === null ? "—" : `${v}%`);
   const up = m.improvement_pts !== null && m.improvement_pts >= 0;

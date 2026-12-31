@@ -6,9 +6,10 @@ Managed home and online tuition for parents in Varanasi. A parent requests a tut
 - Decisions: [ASSUMPTIONS.md](ASSUMPTIONS.md)
 - Login design: [docs/auth.md](docs/auth.md)
 - Android app: [docs/android-app.md](docs/android-app.md)
+- Cloudflare hosting: [docs/cloudflare.md](docs/cloudflare.md)
 - Build report: [docs/BUILD_REPORT.md](docs/BUILD_REPORT.md)
 
-**Stack:** Next.js 16 + TypeScript + Tailwind 4, Supabase (Mumbai), Razorpay, MSG91, WhatsApp Cloud API, Vercel. Mobile-first PWA, Hindi by default with an English toggle.
+**Stack:** Next.js 16 + TypeScript + Tailwind 4, Supabase (Mumbai), Razorpay, MSG91, WhatsApp Cloud API, Vercel (or Cloudflare Workers, see docs/cloudflare.md). Mobile-first PWA, Hindi by default with an English toggle.
 
 ## Who uses what
 

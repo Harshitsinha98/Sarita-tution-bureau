@@ -23,4 +23,10 @@ describe("clientIp", () => {
     expect(clientIp(post({ "x-forwarded-for": "5.6.7.8, 10.0.0.1" }))).toBe("5.6.7.8");
     expect(clientIp(post({}))).toBe("unknown");
   });
+
+  it("on Cloudflare trusts only cf-connecting-ip, so a spoofed x-real-ip cannot dodge rate limits", () => {
+    const spoofed = post({ "x-real-ip": "9.9.9.9", "x-forwarded-for": "8.8.8.8", "cf-connecting-ip": "1.2.3.4" });
+    expect(clientIp(spoofed, true)).toBe("1.2.3.4");
+    expect(clientIp(post({ "x-real-ip": "9.9.9.9" }), true)).toBe("unknown");
+  });
 });
