@@ -147,7 +147,8 @@
           "openai": "Sarita AI (OpenAI)",
           "razorpay": "Razorpay payments",
           "bankKey": "Bank details encryption key"
-        }
+        },
+        "otpOnNoBackup": "On: login codes go on WhatsApp (primary). No SMS backup is set, so people without WhatsApp cannot get a code."
       },
       "whatsapp": {
         "title": "WhatsApp",
