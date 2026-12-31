@@ -154,10 +154,12 @@ export async function MissionControl({
   d,
   locale,
   name,
+  schemaOutdated = false,
 }: {
   d: Dashboard;
   locale: "hi" | "en";
   name: string | null;
+  schemaOutdated?: boolean;
 }) {
   const t = await getTranslations("admin.console");
   const money = (p: number) => formatPaise(p, locale);
@@ -216,7 +218,10 @@ export async function MissionControl({
           <p className="mt-1 text-navy/60">{t("home.subtitle")}</p>
           {!d.ok && (
             <p className="mt-3 w-fit rounded-xl bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800 ring-1 ring-amber-200">
-              {t("home.notConfigured")}
+              {schemaOutdated ? t("home.schemaOutdated") : t("home.notConfigured")}{" "}
+              <Link href="/admin/settings#system-status" className="underline underline-offset-2">
+                {t("home.openStatus")}
+              </Link>
             </p>
           )}
         </div>

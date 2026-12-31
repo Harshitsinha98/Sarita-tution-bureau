@@ -122,7 +122,32 @@
       "staffEmail": "Email",
       "staffRole": "Role",
       "makeStaff": "Assign role",
-      "adminOnly": "Only admins can change settings"
+      "adminOnly": "Only admins can change settings",
+      "status": {
+        "title": "System status",
+        "subtitle": "What is connected and what still needs a key. Key values are never shown.",
+        "dbOk": "Database is connected and up to date",
+        "dbUnreachable": "Database is not reachable. Check NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Cloudflare.",
+        "dbOutdated": "Database is connected but some migrations are missing. Run these in the Supabase SQL Editor, in this order (or run the \"Apply database migrations\" GitHub action for this project):",
+        "ready": "Ready",
+        "notReady": "Needs setup",
+        "missing": "Missing in Cloudflare: {names}",
+        "otpTitle": "WhatsApp OTP login",
+        "otpOn": "On: login codes go on WhatsApp first, SMS as fallback",
+        "otpOff": "Off: login codes go by SMS",
+        "otpForced": "Forced on by SMS_PROVIDER=whatsapp",
+        "otpNeedsKeys": "Add the WhatsApp keys below first. The switch works only after that.",
+        "turnOn": "Turn on",
+        "turnOff": "Turn off",
+        "items": {
+          "smsHook": "Supabase Send SMS hook secret",
+          "smsProvider": "SMS provider",
+          "whatsapp": "WhatsApp OTP template and keys",
+          "openai": "Sarita AI (OpenAI)",
+          "razorpay": "Razorpay payments",
+          "bankKey": "Bank details encryption key"
+        }
+      }
     },
     "audit": {
       "title": "Audit log",

@@ -4,7 +4,7 @@ import { getRateLimiter } from "@/lib/auth/rate-limit";
 import { handleSendSmsHook } from "@/lib/auth/sms-hook";
 import { getServerEnv } from "@/lib/env";
 import { log } from "@/lib/log";
-import { getOtpSmsProvider } from "@/lib/sms/provider";
+import { getOtpProviderRuntime } from "@/lib/sms/provider";
 
 /** Called by Supabase Auth (not by browsers). Authenticated by the Standard Webhooks signature. */
 export async function POST(request: NextRequest) {
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const provider = getOtpSmsProvider();
+    const provider = await getOtpProviderRuntime();
     const result = await handleSendSmsHook({
       rawBody: await request.text(),
       headers: Object.fromEntries(request.headers),

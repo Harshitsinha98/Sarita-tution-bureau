@@ -194,6 +194,24 @@ export async function saveSetting(formData: FormData): Promise<void> {
   });
 }
 
+/** Admin > Settings > System status: WhatsApp-first login codes on/off. Upsert so it works before the seed migration. */
+export async function setWhatsAppOtp(formData: FormData): Promise<void> {
+  await runFormAction("setWhatsAppOtp", z.object({ enabled: z.enum(["true", "false"]) }), formData, async ({ enabled }) => {
+    const { supabase, profile } = await requireStaffAction({ adminOnly: true });
+    const { error } = await supabase.from("app_settings").upsert(
+      {
+        key: "whatsapp_otp_enabled",
+        value: enabled === "true",
+        description: "Send login OTPs on WhatsApp first (needs the WhatsApp OTP template and keys on the server). SMS stays as the fallback.",
+        updated_by: profile.id,
+      },
+      { onConflict: "key" },
+    );
+    check(error, "whatsapp otp switch");
+    await writeAudit({ actorId: profile.id, action: "setting_changed", entityType: "app_setting", details: { key: "whatsapp_otp_enabled", enabled: enabled === "true" } });
+  });
+}
+
 export async function saveAdSpend(formData: FormData): Promise<void> {
   await runFormAction("saveAdSpend", z.object({ month: z.string().regex(/^\d{4}-\d{2}$/), rupees: z.coerce.number().min(0).max(10000000) }), formData, async ({ month, rupees }) => {
     const { supabase, profile } = await requireStaffAction({ adminOnly: true });
