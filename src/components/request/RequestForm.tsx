@@ -30,6 +30,9 @@ type Props = {
   whatsappHref: string;
   termsHref: string;
   privacyHref: string;
+  /** From the homepage "start" widget (?class=&mode=), already validated by the page. */
+  initialClass?: string;
+  initialMode?: RequestMode;
 };
 
 type Errors = Partial<
@@ -55,8 +58,8 @@ export function RequestForm(props: Props) {
   const [step, setStep] = useState<"details" | "phone" | "done">("details");
   const [parentName, setParentName] = useState(props.defaultParentName);
   const [childName, setChildName] = useState("");
-  const [classCode, setClassCode] = useState("");
-  const [mode, setMode] = useState<RequestMode | "">("");
+  const [classCode, setClassCode] = useState(props.initialClass ?? "");
+  const [mode, setMode] = useState<RequestMode | "">(props.initialMode ?? "");
   const [board, setBoard] = useState("");
   const [subjects, setSubjects] = useState<string[]>([]);
   const [localityId, setLocalityId] = useState("");

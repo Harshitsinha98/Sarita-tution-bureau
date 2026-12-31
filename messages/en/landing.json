@@ -1,8 +1,6 @@
 {
   "home": {
     "badge": "Varanasi • Home and online tuition",
-    "titleLine1": "Trusted teachers, at home or online.",
-    "titleLine2": "Every class on record.",
     "subtitle": "We choose one verified teacher for your child. First class free. Changing the teacher is always free, and you can get your money back within {days} days.",
     "ctaPrimary": "Book a free demo",
     "ctaSecondary": "Already with us? Log in",
@@ -34,12 +32,7 @@
       "threeTitle": "Update after every class",
       "threeBody": "Time, topic and homework on WhatsApp"
     },
-    "updateTitle": "A message like this after every class",
-    "updateBody": "When the teacher arrived, what was taught, what homework was given. No need to ask.",
-    "updateSample": "Aarav's class happened today ✅\nTeacher arrived at 5:02\n📘 Taught: Fractions\n✍️ Homework: page 42, Q1-10\nDid the class happen? Yes / No",
     "updateTime": "6:05 PM",
-    "reportSampleTitle": "A report card every month",
-    "reportSampleBody": "Numbers, not words. See exactly how much your child improved since the first test.",
     "reportSampleLabel": "Sample",
     "reportChild": "Aarav • Class 8 • Maths",
     "reportBaseline": "Start",
@@ -82,30 +75,85 @@
     },
     "nav": {
       "how": "How it works",
-      "modes": "Home or online",
       "faq": "FAQ",
-      "menu": "Main links"
+      "menu": "Main links",
+      "why": "Trust",
+      "fees": "Fees"
     },
-    "whyEyebrow": "Why Sarita",
-    "whyTitle": "Trust you can see in every class",
-    "whyBody": "Every teacher checked, every class on record, and a monthly report in numbers.",
-    "modesEyebrow": "Your choice",
-    "stepsEyebrow": "3 easy steps",
-    "proofEyebrow": "Everything, without asking",
-    "faqEyebrow": "Help",
-    "stats": {
-      "teacherShare": "of the fee goes to the teacher",
-      "refundDays": "days to get your money back",
-      "formMinutes": "minute form",
-      "contactHours": "hours until we call you",
-      "label": "Key facts"
+    "heroTitleA": "Trusted teachers.",
+    "heroTitleB": "Every class, on record.",
+    "start": {
+      "title": "Start in 1 minute",
+      "classLabel": "Which class is your child in?",
+      "classShort": "Class {n}",
+      "modeLabel": "How should they study?",
+      "modeHome": "At home",
+      "modeOnline": "Online",
+      "modeEither": "Either",
+      "homeOnly": "Home tuition for this class",
+      "onlineOnly": "Online classes for this class",
+      "pickClass": "Choose a class first",
+      "note": "First class free • Pay only if you like it"
     },
-    "heroCard": {
-      "verified": "Teacher verified",
-      "verifiedBody": "ID • References • Demo",
-      "progress": "Progress this month",
-      "points": "+{pts} points"
-    }
+    "facts": {
+      "label": "What we teach",
+      "classes": "Classes 1–12",
+      "boards": "CBSE, ICSE, UP Board",
+      "modes": "At home and online",
+      "city": "Main areas of Varanasi"
+    },
+    "phone": {
+      "label": "Sample of the parent app",
+      "greeting": "Hello, Aarav's father",
+      "today": "Today's class",
+      "slot": "Maths • 5:00 PM",
+      "arrived": "Teacher arrived at 5:02",
+      "topic": "Taught: Fractions",
+      "homework": "Homework: page 42, Q1–10",
+      "confirm": "Did the class happen?",
+      "yes": "Yes",
+      "no": "No",
+      "attendance": "Attendance this month",
+      "toastFrom": "Sarita Tuition • WhatsApp",
+      "toastBody": "Aarav's class happened today. Teacher arrived at 5:02.",
+      "reportToast": "Report card ready: 42% to 68%"
+    },
+    "problem": {
+      "eyebrow": "The problem",
+      "title": "The biggest worry with tuition: you never really know if the class happened.",
+      "without": "Usually",
+      "with": "With Sarita",
+      "r1a": "No idea when the teacher came",
+      "r1b": "Every class time on WhatsApp",
+      "r2a": "A guess about what was taught",
+      "r2b": "Topic and homework in writing",
+      "r3a": "No idea if marks improved",
+      "r3b": "A monthly report card in numbers",
+      "r4a": "Teacher absent, class lost",
+      "r4b": "A backup teacher online the same day",
+      "r5a": "Full fee, half the classes",
+      "r5b": "Pay only for classes held"
+    },
+    "trust": {
+      "eyebrow": "Trust",
+      "title": "Checked at every step, every class on record.",
+      "body": "From choosing the teacher to the monthly report card, you see everything."
+    },
+    "money": {
+      "eyebrow": "Clear fees",
+      "title": "See exactly where your fee goes.",
+      "teacher": "Teacher",
+      "sarita": "Sarita",
+      "example": "Of a {fee} fee"
+    },
+    "how": {
+      "eyebrow": "Getting started"
+    },
+    "faqEyebrow": "Questions",
+    "faqHelp": "Anything else?",
+    "faqHelpBody": "Our team answers on WhatsApp.",
+    "faqHelpCta": "Ask on WhatsApp",
+    "finalEyebrow": "Today"
   },
   "request": {
     "title": "Book a free demo",
