@@ -1,9 +1,8 @@
 import "server-only";
 import { toProviderDigits } from "@/lib/phone";
+import { graphMessagesUrl } from "@/lib/whatsapp/graph";
 import type { TemplateName } from "./templates";
 import { templateVariables } from "./templates";
-
-const GRAPH_VERSION = "v21.0";
 
 export function whatsappApiConfigured(): boolean {
   return Boolean(process.env.WHATSAPP_PHONE_NUMBER_ID && process.env.WHATSAPP_ACCESS_TOKEN);
@@ -31,7 +30,7 @@ export async function sendWhatsAppTemplate(input: {
     text: String(input.vars[name] ?? "-").slice(0, 1000),
   }));
   try {
-    const response = await doFetch(`https://graph.facebook.com/${GRAPH_VERSION}/${phoneNumberId}/messages`, {
+    const response = await doFetch(graphMessagesUrl(phoneNumberId), {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: JSON.stringify({

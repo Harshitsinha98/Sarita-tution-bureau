@@ -81,7 +81,46 @@ describe("Send SMS hook", () => {
     const result = await handleSendSmsHook({ ...signed(payload), secret: SECRET, limiter: limiter(), provider: provider(false) });
     expect(result.status).toBe(502);
   });
-});
+
+  it("passes the channel chosen on the login screen to the provider", async () => {
+    const p = provider();
+    const preferredChannel = vi.fn().mockResolvedValue("sms");
+    await handleSendSmsHook({
+      ...signed(payload),
+      secret: SECRET,
+      limiter: limiter(),
+      provider: p,
+      preferredChannel,
+    });
+    expect(preferredChannel).toHaveBeenCalledWith("+919876543210");
+    expect(p.sendOtp).toHaveBeenCalledWith("+919876543210", "123456", "sms");
+  });
+
+  it("still sends when the channel lookup fails", async () => {
+    const p = provider();
+    const preferredChannel = vi.fn().mockRejectedValue(new Error("db down"));
+    const result = await handleSendSmsHook({
+      ...signed(payload),
+      secret: SECRET,
+      limiter: limiter(),
+      provider: p,
+      preferredChannel,
+    });
+    expect(result.status).toBe(200);
+    expect(p.sendOtp).toHaveBeenCalledWith("+919876543210", "123456");
+  });
+
+  it("does not look up the channel for a rate-limited number", async () => {
+    const preferredChannel = vi.fn();
+    await handleSendSmsHook({
+      ...signed(payload),
+      secret: SECRET,
+      limiter: limiter(120),
+      provider: provider(),
+      preferredChannel,
+    });
+    expect(preferredChannel).not.toHaveBeenCalled();
+  });});
 
 describe("SMS providers", () => {
   it("stub refuses to run in production", async () => {

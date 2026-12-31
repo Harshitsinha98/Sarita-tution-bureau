@@ -15,7 +15,15 @@ const serverSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   SUPABASE_SMS_HOOK_SECRET: z.string().startsWith("v1,whsec_").optional(),
   RATE_LIMIT_HASH_SECRET: z.string().min(32).optional(),
-  SMS_PROVIDER: z.enum(["stub", "msg91", "gateway"]).default("stub"),
+  SMS_PROVIDER: z.enum(["stub", "msg91", "gateway", "whatsapp"]).default("stub"),
+  // WhatsApp OTP (SMS_PROVIDER=whatsapp): Meta Cloud API authentication template. See docs/auth.md.
+  // Shared with WhatsApp notifications (src/lib/notifications/whatsapp.ts), so kept permissive here.
+  WHATSAPP_PHONE_NUMBER_ID: z.string().min(1).optional(),
+  WHATSAPP_ACCESS_TOKEN: z.string().min(1).optional(),
+  WHATSAPP_OTP_TEMPLATE_NAME: z.string().regex(/^[a-z0-9_]{1,512}$/).optional(),
+  WHATSAPP_OTP_TEMPLATE_LANG: z.string().regex(/^[a-z]{2,3}(_[A-Z]{2})?$/).default("en"),
+  // SMS used when WhatsApp fails or the user taps "send by SMS". none = WhatsApp only.
+  OTP_SMS_FALLBACK: z.enum(["none", "msg91", "gateway"]).default("none"),
   // Android-phone SMS gateway (textbee). Pilot/test only: ordinary SIM, no DLT. See docs/auth.md.
   SMS_GATEWAY_API_KEY: z.string().min(1).optional(),
   SMS_GATEWAY_URL: z.url().default("https://api.textbee.dev/api/v1/gateway/send-sms"),

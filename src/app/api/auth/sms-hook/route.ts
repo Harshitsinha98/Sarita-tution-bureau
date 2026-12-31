@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getOtpChannelStore } from "@/lib/auth/otp-channel";
 import { getRateLimiter } from "@/lib/auth/rate-limit";
 import { handleSendSmsHook } from "@/lib/auth/sms-hook";
 import { getServerEnv } from "@/lib/env";
@@ -14,12 +15,14 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const provider = getOtpSmsProvider();
     const result = await handleSendSmsHook({
       rawBody: await request.text(),
       headers: Object.fromEntries(request.headers),
       secret,
       limiter: getRateLimiter(),
-      provider: getOtpSmsProvider(),
+      provider,
+      preferredChannel: provider.name === "whatsapp" ? (phone) => getOtpChannelStore().latest(phone) : undefined,
     });
     return NextResponse.json(result.body, { status: result.status });
   } catch (error) {

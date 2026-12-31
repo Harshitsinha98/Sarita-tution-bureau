@@ -15,7 +15,10 @@ const KNOWN = [
 ] as const;
 type Known = (typeof KNOWN)[number];
 
-export type ApiResult = { ok: true } | { ok: false; error: string; retryAfter?: number };
+/** Success responses may carry extra fields, e.g. the OTP channel from /api/auth/otp/send. */
+export type ApiResult =
+  | { ok: true; channel?: "whatsapp" | "sms"; whatsappAvailable?: boolean; smsAvailable?: boolean }
+  | { ok: false; error: string; retryAfter?: number };
 
 /** POSTs JSON to one of our auth routes. Network failures map to "generic". */
 export async function postJson(url: string, body: unknown): Promise<ApiResult> {
@@ -27,7 +30,7 @@ export async function postJson(url: string, body: unknown): Promise<ApiResult> {
       credentials: "same-origin",
     });
     const data = (await response.json().catch(() => null)) as ApiResult | null;
-    if (response.ok && data?.ok) return { ok: true };
+    if (response.ok && data?.ok) return data;
     return { ok: false, error: data && !data.ok ? data.error : "generic", retryAfter: data && !data.ok ? data.retryAfter : undefined };
   } catch {
     return { ok: false, error: "generic" };

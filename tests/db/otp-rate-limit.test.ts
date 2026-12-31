@@ -25,6 +25,35 @@ async function travel(minutes: number) {
   await db.query(`update public.otp_attempts set created_at = created_at - make_interval(mins => $1)`, [minutes]);
 }
 
+describe("OTP channel on send rows (WhatsApp OTP)", () => {
+  it("the service role can store and read whatsapp or sms; nothing else is allowed", async () => {
+    const { attempt_id } = await consume("send", "phone-1", null);
+    await asCommitted(db, service, (tx) =>
+      tx.query("update public.otp_attempts set channel = 'sms' where id = $1", [attempt_id]),
+    );
+    const row = await asCommitted(db, service, (tx) =>
+      tx.query<{ channel: string | null }>("select channel from public.otp_attempts where id = $1", [
+        attempt_id,
+      ]),
+    );
+    expect(row.rows[0]!.channel).toBe("sms");
+    await expect(
+      asCommitted(db, service, (tx) =>
+        tx.query("update public.otp_attempts set channel = 'email' where id = $1", [attempt_id]),
+      ),
+    ).rejects.toThrow(/check/i);
+  });
+
+  it("is empty unless the send route sets it", async () => {
+    const { attempt_id } = await consume("hook_send", "phone-1", null);
+    const row = await db.query<{ channel: string | null }>(
+      "select channel from public.otp_attempts where id = $1",
+      [attempt_id],
+    );
+    expect(row.rows[0]!.channel).toBeNull();
+  });
+});
+
 describe("OTP send limits (3 per 10 minutes)", () => {
   it("allows 3 sends per number, blocks the 4th with a retry time", async () => {
     for (let i = 0; i < 3; i++) {
