@@ -62,7 +62,10 @@ export async function POST(request: NextRequest) {
   const db = createSupabaseAdminClient();
   // Only Sarita's own WhatsApp account. Another business's events (for example a WABA that was
   // picked by mistake during signup) are acknowledged and ignored, never answered.
-  const ownWaba = (await getWhatsAppCreds())?.wabaId ?? null;
+  const creds = await getWhatsAppCreds();
+  // Nothing connected: we sent nothing, so there is nothing of ours to update or answer.
+  if (!creds) return NextResponse.json({ ok: true });
+  const ownWaba = creds.wabaId;
   const entries = (body.entry ?? []).filter((e) => {
     const ours = !ownWaba || !e.id || e.id === ownWaba;
     if (!ours) log.warn("whatsapp_webhook_other_waba");
