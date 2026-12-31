@@ -120,7 +120,7 @@ export default async function HomePage({ params }: Props) {
                     {t("heroTitleA")}
                   </span>
                   <span
-                    className={cn("block animate-rise text-marigold-600", locale === "en" && "italic")}
+                    className="block animate-rise text-marigold-600"
                     style={{ animationDelay: "160ms" }}
                   >
                     {t("heroTitleB")}

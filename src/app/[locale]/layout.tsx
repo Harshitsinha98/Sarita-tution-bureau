@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { UtmCapture } from "@/components/UtmCapture";
 import { routing } from "@/i18n/routing";
-import { devanagariFont, displayDevanagariFont, displayLatinFont, latinFont } from "../fonts";
+import { devanagariFont, displayDevanagariFont, latinFont } from "../fonts";
 import "../globals.css";
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
@@ -41,7 +41,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={`${latinFont.variable} ${devanagariFont.variable} ${displayLatinFont.variable} ${displayDevanagariFont.variable}`}>
+    <html lang={locale} className={`${latinFont.variable} ${devanagariFont.variable} ${displayDevanagariFont.variable}`}>
       <body className="min-h-dvh antialiased">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <ServiceWorkerRegister />
