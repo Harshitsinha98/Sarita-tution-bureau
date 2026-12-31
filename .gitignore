@@ -57,3 +57,6 @@ android/*.aab
 android/*.apk
 android/app/
 android/build/
+
+# python cache (Kiro skills)
+__pycache__/

@@ -6,20 +6,25 @@ import { toLocale } from "@/i18n/routing";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { getSupportWhatsApp, whatsappLink } from "@/lib/config";
 import { formatPaise } from "@/lib/money";
+import { requestPrefill } from "@/lib/request-prefill";
 import { getPublicCatalog, label, localityLabel } from "@/lib/settings";
 import { SLOTS } from "@/lib/validation/request";
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ class?: string | string[]; mode?: string | string[] }>;
+};
 
 export const dynamic = "force-dynamic";
 
-export default async function RequestPage({ params }: Props) {
+export default async function RequestPage({ params, searchParams }: Props) {
   const locale = toLocale((await params).locale);
   setRequestLocale(locale);
   const t = await getTranslations("request");
   const [catalog, profile] = await Promise.all([getPublicCatalog(), getCurrentProfile()]);
 
   const money = (p: number) => formatPaise(p, locale);
+  const prefill = requestPrefill(catalog.classes, await searchParams);
   const budgets: Choice[] = catalog.budgetBands.map((b) => ({
     code: b.code,
     label:
@@ -48,6 +53,8 @@ export default async function RequestPage({ params }: Props) {
             whatsappHref={whatsappLink(getSupportWhatsApp(), t("whatsappPrefill"))}
             termsHref={getPathname({ href: "/terms", locale })}
             privacyHref={getPathname({ href: "/privacy", locale })}
+            initialClass={prefill.classCode}
+            initialMode={prefill.mode}
           />
         </div>
       </main>
