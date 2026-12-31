@@ -8,7 +8,7 @@
       "payment_receipt": "Thank you! We received {amount} for {child} ({period}). Receipt: {link}",
       "renewal_reminder": "{child}'s current cycle ends on {date}. Next month's fee is {amount}: {link}",
       "monthly_report": "{child}'s report card for {month}: attendance {attendance}%, homework {homework}%, marks {baseline}% → {now}% 📈\nSee it: {link}",
-      "teacher_offer": "Hello {teacher}! New student: {child}, {class}, {subjects}, {locality}. Reply Yes/No in the app: {link}",
+      "teacher_offer": "Hello {teacher}! Sarita Tuition Bureau has a new student for you.\nStudent: {child}\nClass: {class}\nSubjects: {subjects}\nArea: {locality}\nWould you like to take this tuition? Please reply Yes or No in the app: {link}",
       "demo_scheduled": "{child}'s free demo class is fixed: {when}. Teacher: {teacher} (verified ✅). Profile: {link}",
       "payout_done": "Hello {teacher}! Your payment of {amount} for {period} has been sent. UTR: {utr}",
       "generic": "{text}",
