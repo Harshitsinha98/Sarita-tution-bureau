@@ -153,6 +153,41 @@
   }
 }
 
+/*
+ * Admin console: existing admin pages (Card, Stat, PageTitle) pick up the glass look without
+ * touching each page. Scoped to .admin-console so the parent and teacher apps are unchanged.
+ */
+@layer components {
+  .admin-console [data-surface="card"] {
+    background-color: rgb(255 255 255 / 0.62);
+    border: 1px solid rgb(255 255 255 / 0.75);
+    --tw-ring-color: rgb(16 20 38 / 0.06);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.9) inset,
+      0 18px 40px -30px rgb(16 20 38 / 0.35);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .admin-console [data-surface="card"] {
+      background-color: rgb(255 255 255 / 0.96);
+    }
+  }
+  .admin-console [data-surface="title"] {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+    font-weight: 400;
+    color: var(--color-navy);
+  }
+  html[lang="en"] .admin-console [data-surface="title"] {
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .admin-console table thead {
+    color: rgb(16 20 38 / 0.55);
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
