@@ -79,6 +79,32 @@
       "onlineTitle": "Online 1-on-1 classes",
       "onlineBody": "One teacher, one child, on a video call. Cheaper than home classes, no travel time. Class 11–12 (physics, chemistry, biology, maths) is online only.",
       "onlineTag": "Class 6–12"
+    },
+    "nav": {
+      "how": "How it works",
+      "modes": "Home or online",
+      "faq": "FAQ",
+      "menu": "Main links"
+    },
+    "whyEyebrow": "Why Sarita",
+    "whyTitle": "Trust you can see in every class",
+    "whyBody": "Every teacher checked, every class on record, and a monthly report in numbers.",
+    "modesEyebrow": "Your choice",
+    "stepsEyebrow": "3 easy steps",
+    "proofEyebrow": "Everything, without asking",
+    "faqEyebrow": "Help",
+    "stats": {
+      "teacherShare": "of the fee goes to the teacher",
+      "refundDays": "days to get your money back",
+      "formMinutes": "minute form",
+      "contactHours": "hours until we call you",
+      "label": "Key facts"
+    },
+    "heroCard": {
+      "verified": "Teacher verified",
+      "verifiedBody": "ID • References • Demo",
+      "progress": "Progress this month",
+      "points": "+{pts} points"
     }
   },
   "request": {
