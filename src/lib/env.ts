@@ -22,6 +22,11 @@ const serverSchema = z.object({
   WHATSAPP_ACCESS_TOKEN: z.string().min(1).optional(),
   WHATSAPP_OTP_TEMPLATE_NAME: z.string().regex(/^[a-z0-9_]{1,512}$/).optional(),
   WHATSAPP_OTP_TEMPLATE_LANG: z.string().regex(/^[a-z]{2,3}(_[A-Z]{2})?$/).default("en"),
+  // Admin > Settings > WhatsApp: "Connect with Facebook" (Meta Embedded Signup, Codeskate Meta app).
+  // Permissive on purpose: a typo here must not break login. Checked where used (whatsapp/connection.ts).
+  META_APP_ID: z.string().min(1).optional(),
+  META_APP_SECRET: z.string().min(1).optional(),
+  META_ES_CONFIG_ID: z.string().min(1).optional(),
   // SMS used when WhatsApp fails or the user taps "send by SMS". none = WhatsApp only.
   OTP_SMS_FALLBACK: z.enum(["none", "msg91", "gateway"]).default("none"),
   // Android-phone SMS gateway (textbee). Pilot/test only: ordinary SIM, no DLT. See docs/auth.md.

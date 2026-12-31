@@ -227,7 +227,7 @@ export async function queueNotification(input: NotifyInput): Promise<void> {
     const { recipient, relatedType } = resolved;
     const vars = { ...resolved.vars, ...(input.vars ?? {}) };
     const text = renderTemplate(input.template, recipient.language, vars);
-    const useApi = whatsappApiConfigured() && recipient.optIn && Boolean(recipient.phone);
+    const useApi = (await whatsappApiConfigured()) && recipient.optIn && Boolean(recipient.phone);
 
     const { data: row, error } = await db
       .from("notification_log")
@@ -290,7 +290,7 @@ export async function deliverWhatsApp(db: SupabaseClient, id: string): Promise<v
 
 /** Cron: retry queued WhatsApp messages whose next attempt is due. */
 export async function processWhatsAppQueue(limit = 50): Promise<number> {
-  if (!whatsappApiConfigured()) return 0;
+  if (!(await whatsappApiConfigured())) return 0;
   const db = createSupabaseAdminClient();
   const { data } = await db
     .from("notification_log")

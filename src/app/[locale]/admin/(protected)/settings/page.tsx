@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { WhatsAppConnect } from "@/components/admin/WhatsAppConnect";
 import { Alert, Badge, Card, PageTitle, SectionTitle, inputClass } from "@/components/ui/primitives";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { toLocale } from "@/i18n/routing";
@@ -6,9 +7,19 @@ import { checkSchema, integrationStatus, type SchemaStatus } from "@/lib/admin/s
 import { requireArea } from "@/lib/auth/session";
 import { getServerEnv } from "@/lib/env";
 import { getPublicCatalog, label } from "@/lib/settings";
-import { effectiveOtpMode, whatsappOtpReady } from "@/lib/sms/provider";
+import { effectiveOtpMode } from "@/lib/sms/provider";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  allTemplateDefinitions,
+  embeddedSignupConfig,
+  getConnectionInfo,
+  getWhatsAppCreds,
+  listTemplates,
+  otpTemplateName,
+  type TemplateStatus,
+} from "@/lib/whatsapp/connection";
+import { setWhatsAppAi } from "../whatsapp-actions";
 import { addLocality, addTopic, saveSetting, setStaffRole, setWhatsAppOtp, toggleLocality } from "../ops-actions";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -19,9 +30,20 @@ export default async function SettingsPage({ params }: Props) {
   const isAdmin = staff.role === "admin";
   const t = await getTranslations("ops.settings");
   const ts = await getTranslations("ops.settings.status");
+  const tw = await getTranslations("ops.settings.whatsapp");
   const env = getServerEnv();
   const schema: SchemaStatus = await (async () => checkSchema(createSupabaseAdminClient()))().catch(() => ({ state: "unreachable" as const }));
-  const integrations = integrationStatus(env);
+  const [connection, creds] = await Promise.all([getConnectionInfo(), getWhatsAppCreds()]);
+  const integrations = integrationStatus(env, process.env, Boolean(connection));
+  let templates: TemplateStatus[] | null = null;
+  let templatesError: string | null = null;
+  if (creds?.wabaId) {
+    try {
+      templates = await listTemplates(creds);
+    } catch (error) {
+      templatesError = error instanceof Error ? error.message : "Meta did not answer";
+    }
+  }
   const catalog = await getPublicCatalog();
   const supabase = await createSupabaseServerClient();
   const [{ data: settings }, { data: localities }, { data: topics }, { data: staffRows }] = await Promise.all([
@@ -32,8 +54,12 @@ export default async function SettingsPage({ params }: Props) {
   ]);
   const otpSwitch = (settings ?? []).find((s) => s.key === "whatsapp_otp_enabled")?.value === true;
   const otpForced = env.SMS_PROVIDER === "whatsapp";
-  const otpOn = effectiveOtpMode(env, otpSwitch).channel === "whatsapp";
-  const waReady = whatsappOtpReady(env);
+  // Panel connection: wait for Meta to approve the login-code template before switching on.
+  const otpTemplate = otpTemplateName();
+  const otpApproved = templates?.some((x) => x.name === otpTemplate && x.status === "APPROVED") ?? false;
+  const waReady = connection ? otpApproved : integrations.find((i) => i.key === "whatsapp")!.ready;
+  const otpOn = effectiveOtpMode(env, otpSwitch, waReady).channel === "whatsapp";
+  const aiSwitch = (settings ?? []).find((s) => s.key === "whatsapp_ai_enabled")?.value === true;
 
   return (
     <>
@@ -61,22 +87,6 @@ export default async function SettingsPage({ params }: Props) {
           </div>
         )}
 
-        <div className="mt-4 rounded-xl p-3 ring-1 ring-line">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="font-semibold">{ts("otpTitle")}</p>
-              <p className="text-sm text-muted">{otpForced ? ts("otpForced") : otpOn ? ts("otpOn") : ts("otpOff")}</p>
-              {!waReady && !otpForced && <p className="text-sm text-muted">{ts("otpNeedsKeys")}</p>}
-            </div>
-            {isAdmin && !otpForced && (
-              <form action={setWhatsAppOtp}>
-                <input type="hidden" name="enabled" value={otpSwitch ? "false" : "true"} />
-                <SubmitButton variant={otpSwitch ? "secondary" : "primary"}>{otpSwitch ? ts("turnOff") : ts("turnOn")}</SubmitButton>
-              </form>
-            )}
-          </div>
-        </div>
-
         <ul className="mt-3 divide-y divide-line">
           {integrations.map((i) => (
             <li key={i.key} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -90,10 +100,58 @@ export default async function SettingsPage({ params }: Props) {
         </ul>
       </Card>
 
+      <Card className="mb-5">
+        <div id="whatsapp" className="scroll-mt-24" />
+        <SectionTitle>{tw("title")}</SectionTitle>
+        <p className="-mt-2 mb-4 text-sm text-muted">{tw("subtitle")}</p>
+        <WhatsAppConnect
+          isAdmin={isAdmin}
+          signup={embeddedSignupConfig()}
+          connection={connection}
+          envOnly={!connection && Boolean(creds)}
+          templates={templates}
+          templatesError={templatesError}
+          templateCount={allTemplateDefinitions().length}
+        />
+
+        <div className="mt-4 rounded-xl p-3 ring-1 ring-line">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="font-semibold">{ts("otpTitle")}</p>
+              <p className="text-sm text-muted">{otpForced ? ts("otpForced") : otpOn ? ts("otpOn") : ts("otpOff")}</p>
+              {!waReady && !otpForced && <p className="text-sm text-muted">{connection ? tw("otpNeedsTemplate", { name: otpTemplate }) : ts("otpNeedsKeys")}</p>}
+            </div>
+            {isAdmin && !otpForced && (waReady || otpSwitch) && (
+              <form action={setWhatsAppOtp}>
+                <input type="hidden" name="enabled" value={otpSwitch ? "false" : "true"} />
+                <SubmitButton variant={otpSwitch ? "secondary" : "primary"}>{otpSwitch ? ts("turnOff") : ts("turnOn")}</SubmitButton>
+              </form>
+            )}
+          </div>
+        </div>
+
+
+        <div className="mt-3 rounded-xl p-3 ring-1 ring-line">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="font-semibold">{tw("aiTitle")}</p>
+              <p className="text-sm text-muted">{aiSwitch ? tw("aiOn") : tw("aiOff")}</p>
+              {!env.OPENAI_API_KEY && <p className="text-sm text-muted">{tw("aiNeedsKey")}</p>}
+            </div>
+            {isAdmin && (
+              <form action={setWhatsAppAi}>
+                <input type="hidden" name="enabled" value={aiSwitch ? "false" : "true"} />
+                <SubmitButton variant={aiSwitch ? "secondary" : "primary"}>{aiSwitch ? ts("turnOff") : ts("turnOn")}</SubmitButton>
+              </form>
+            )}
+          </div>
+        </div>
+      </Card>
+
       <Card>
         <SectionTitle>{t("rules")}</SectionTitle>
         <ul className="divide-y divide-line">
-          {(settings ?? []).filter((s) => s.key !== "whatsapp_otp_enabled").map((s) => (
+          {(settings ?? []).filter((s) => s.key !== "whatsapp_otp_enabled" && s.key !== "whatsapp_ai_enabled").map((s) => (
             <li key={s.key as string} className="py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-sm font-semibold">{s.key as string}</span>

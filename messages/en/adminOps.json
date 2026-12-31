@@ -56,7 +56,8 @@
         "marks_drop": "Marks dropped",
         "fee_overdue": "Fee overdue",
         "data_deletion": "Data deletion request",
-        "reconcile_mismatch": "Razorpay reconciliation mismatch"
+        "reconcile_mismatch": "Razorpay reconciliation mismatch",
+        "whatsapp_question": "Parent message on WhatsApp"
       },
       "replacementsTitle": "Replacement / refund requests",
       "markResolved": "Mark resolved",
@@ -147,6 +148,43 @@
           "razorpay": "Razorpay payments",
           "bankKey": "Bank details encryption key"
         }
+      },
+      "whatsapp": {
+        "title": "WhatsApp",
+        "subtitle": "Connect Sarita's WhatsApp Business number once. Login codes, parent updates and Sarita AI replies then go from this number.",
+        "connectTitle": "Connect Sarita's WhatsApp",
+        "connectBody": "Log in with Facebook, pick or create Sarita's business portfolio and add the number. Takes about 5 minutes. Runs through the Codeskate Meta app.",
+        "optionExisting": "Existing WhatsApp Business app number",
+        "optionExistingHint": "Keep chatting on the phone app as before.",
+        "optionNew": "New number (not on WhatsApp)",
+        "optionNewHint": "A fresh SIM or the office landline.",
+        "pinLabel": "Choose a 6-digit two-step PIN",
+        "pinHint": "Write it down. Meta asks for it if the number is moved later.",
+        "pinNeeded": "Choose a 6-digit PIN first.",
+        "connect": "Connect with Facebook",
+        "connecting": "Connecting…",
+        "sdkFailed": "Facebook could not be loaded. Check the internet connection or an ad blocker and try again.",
+        "notCompleted": "WhatsApp signup was not completed. Please try again.",
+        "connectedToast": "Connected {phone}",
+        "connectedAs": "Connected: {name}",
+        "connectedEnv": "Connected with keys set in Cloudflare",
+        "sharedWithApp": "shared with the WhatsApp Business app",
+        "cloudOnly": "Cloud API only",
+        "disconnect": "Disconnect",
+        "disconnectConfirm": "Disconnect WhatsApp? Login codes go by SMS and parent updates become manual until it is connected again.",
+        "disconnected": "WhatsApp disconnected",
+        "serverMissing": "The server is missing META_APP_ID, META_APP_SECRET or META_ES_CONFIG_ID (Codeskate Meta app). Add them in Cloudflare.",
+        "adminOnly": "Only the admin can connect WhatsApp.",
+        "templatesTitle": "Message templates",
+        "templatesBody": "{approved} of {total} approved by Meta. Submit once; Meta usually approves within minutes to a day.",
+        "submitTemplates": "Submit templates",
+        "templatesSent": "Templates submitted to Meta for approval",
+        "templatesSomeFailed": "{failed} templates were not accepted. Details below.",
+        "aiTitle": "Sarita AI replies to parents",
+        "aiOn": "On: parents get answers about classes, homework and fees from their own child's data. Anything else becomes an alert.",
+        "aiOff": "Off: parents get a \"our team will contact you\" reply and the message becomes an alert.",
+        "aiNeedsKey": "Needs OPENAI_API_KEY in Cloudflare.",
+        "otpNeedsTemplate": "Turn on after the login-code template ({name}) is APPROVED above."
       }
     },
     "audit": {

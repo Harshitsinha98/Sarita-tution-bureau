@@ -50,7 +50,7 @@ export default async function MessagesPage({ params, searchParams }: Props) {
   if (tab === "pending") query = query.eq("status", "manual_pending");
   const { data } = await query;
   const rows = (data ?? []) as unknown as Row[];
-  const api = whatsappApiConfigured();
+  const api = await whatsappApiConfigured();
 
   return (
     <>

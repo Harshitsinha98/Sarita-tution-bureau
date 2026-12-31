@@ -11,6 +11,7 @@ import { whatsappOtpReady } from "@/lib/sms/provider";
 export const MIGRATION_PROBES = [
   { file: "20261212000100_online_hybrid_and_guarantees.sql", table: "teachers", column: "teaches_online" },
   { file: "20261231000100_otp_channel.sql", table: "otp_attempts", column: "channel" },
+  { file: "20261231000300_whatsapp_connection.sql", table: "whatsapp_messages", column: "handled" },
 ] as const;
 
 export const SWITCH_MIGRATION = "20261231000200_whatsapp_otp_switch.sql";
@@ -24,7 +25,7 @@ type ProbeResult = { error: { code?: string; message?: string } | null };
 function isMissingColumn(error: ProbeResult["error"]): boolean {
   if (!error) return false;
   return (
-    error.code === "42703" ||
+    ["42703", "42P01", "PGRST205"].includes(error.code ?? "") ||
     error.code === "PGRST204" ||
     /does not exist|could not find/i.test(error.message ?? "")
   );
@@ -51,16 +52,18 @@ export async function checkSchema(db: SupabaseClient): Promise<SchemaStatus> {
   };
   if (!sw.error && !sw.data) missing.push(SWITCH_MIGRATION);
 
-  return missing.length ? { state: "outdated", missing } : { state: "ok" };
+  // File names start with a timestamp, so sorting gives the order to run them in.
+  return missing.length ? { state: "outdated", missing: missing.sort() } : { state: "ok" };
 }
 
 export type IntegrationKey = "smsHook" | "smsProvider" | "whatsapp" | "openai" | "razorpay" | "bankKey";
 export type Integration = { key: IntegrationKey; ready: boolean; missing: string[] };
 
-/** Which env names are still missing per integration (names only). */
+/** Which env names are still missing per integration (names only). A number connected in Admin > Settings > WhatsApp counts as WhatsApp ready. */
 export function integrationStatus(
   env: ServerEnv,
   raw: Record<string, string | undefined> = process.env,
+  panelConnected = false,
 ): Integration[] {
   const need = (key: IntegrationKey, names: [string, unknown][]): Integration => {
     const missing = names.filter(([, v]) => v === undefined || v === "").map(([n]) => n);
@@ -85,7 +88,7 @@ export function integrationStatus(
   return [
     need("smsHook", [["SUPABASE_SMS_HOOK_SECRET", env.SUPABASE_SMS_HOOK_SECRET]]),
     need("smsProvider", sms),
-    whatsappOtpReady(env)
+    panelConnected || whatsappOtpReady(env)
       ? { key: "whatsapp", ready: true, missing: [] }
       : need("whatsapp", [
           ["WHATSAPP_PHONE_NUMBER_ID", env.WHATSAPP_PHONE_NUMBER_ID],

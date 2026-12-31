@@ -116,6 +116,8 @@ Rate limits are unchanged: every send, on either channel, counts towards the 3 s
 
 #### Admin switch (no redeploy)
 
+Easiest path: connect the number in **Admin → Settings → WhatsApp** (Codeskate Meta app, Embedded Signup) and submit the templates there; no `WHATSAPP_*` values are needed. See [whatsapp.md](whatsapp.md).
+
 Instead of `SMS_PROVIDER=whatsapp`, keep `SMS_PROVIDER=gateway` (or `msg91`) and set only the three
 `WHATSAPP_*` values above. Then **Admin → Settings → System status → WhatsApp OTP login → Turn on**
 (`app_settings.whatsapp_otp_enabled`, admin only, audit-logged). Codes then go on WhatsApp first and the
