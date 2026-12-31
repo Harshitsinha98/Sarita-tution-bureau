@@ -15,9 +15,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Fonts read from disk by the report-card image route.
+  // Fonts read from disk by the report-card image route on Node hosts (src/lib/report-fonts.ts).
+  // On Cloudflare the same files are served by the static-assets binding.
   outputFileTracingIncludes: {
-    "/api/reports/[id]/image": ["./src/assets/fonts/**"],
+    "/api/reports/[id]/image": ["./public/fonts/**"],
   },
   turbopack: {
     rules: {

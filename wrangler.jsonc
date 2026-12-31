@@ -1,0 +1,21 @@
+// Cloudflare Workers config. Build and deploy: see docs/cloudflare.md.
+// Secrets (Supabase service key, Razorpay, CRON_SECRET, ...) are NOT kept here:
+// set them with `npx wrangler secret put NAME` or in the Cloudflare dashboard.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sarita-tuition-bureau",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "triggers": {
+    // Must match cloudflare/cron-jobs.mjs (UTC times).
+    "crons": ["30 3 * * *", "30 12 * * *", "*/10 * * * *"],
+  },
+  "observability": {
+    "enabled": true,
+  },
+}

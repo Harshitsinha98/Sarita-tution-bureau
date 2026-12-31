@@ -45,8 +45,19 @@ export function isSameOrigin(request: NextRequest): boolean {
   return allowed.has(originHost);
 }
 
-/** Best-effort client IP (Vercel sets x-real-ip / x-forwarded-for). Used only in hashed form. */
-export function clientIp(request: NextRequest): string {
+/** True inside the Cloudflare Workers runtime (the runtime reports this fixed user agent). */
+export function isCloudflareWorkers(): boolean {
+  return typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+}
+
+/**
+ * Best-effort client IP, used only in hashed form (OTP rate limits).
+ * - Cloudflare sets `cf-connecting-ip` and does not strip a visitor's own `x-real-ip`, so on
+ *   Workers only `cf-connecting-ip` is trusted.
+ * - Vercel overwrites `x-real-ip` / `x-forwarded-for`.
+ */
+export function clientIp(request: NextRequest, onCloudflare: boolean = isCloudflareWorkers()): string {
+  if (onCloudflare) return request.headers.get("cf-connecting-ip")?.trim() || "unknown";
   const real = request.headers.get("x-real-ip");
   if (real) return real.trim();
   const forwarded = request.headers.get("x-forwarded-for");
