@@ -3,9 +3,12 @@ import { useTranslations } from "next-intl";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Link } from "@/i18n/navigation";
-import { inkButton } from "./styles";
+import { MobileNav } from "./MobileNav";
 
-/** Floating glass navigation for the homepage. Other pages keep SiteHeader. */
+/**
+ * Homepage header: a full-width bar on warm paper (not a floating pill) with a hairline,
+ * so it reads as the top edge of the same sheet as the hero. Other pages keep SiteHeader.
+ */
 export function HomeHeader() {
   const t = useTranslations();
   const links = [
@@ -15,38 +18,55 @@ export function HomeHeader() {
     { href: "#faq", label: t("home.nav.faq") },
   ];
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3">
-      <div className="glass mx-auto flex h-[3.75rem] max-w-6xl items-center justify-between gap-3 rounded-full pr-2 pl-3 sm:pl-4">
-        <Link href="/" className="flex min-h-11 items-center gap-2.5 rounded-full">
-          <LogoMark className="size-8 shrink-0" />
-          <span className="text-[15px] leading-tight font-bold tracking-tight">{t("common.brand")}</span>
+    <header className="sticky top-0 z-40 border-b border-navy/[0.07] bg-paper/85 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-[78rem] items-center gap-6 px-5 sm:px-8 lg:h-[4.5rem]">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg">
+          <LogoMark className="size-8" />
+          <span className="text-[15px] leading-tight font-semibold tracking-tight text-navy">
+            {t("common.brand")}
+          </span>
         </Link>
-        <nav aria-label={t("home.nav.menu")} className="hidden items-center lg:flex">
+
+        <nav
+          aria-label={t("home.nav.menu")}
+          className="hidden flex-1 items-center justify-center gap-8 lg:flex"
+        >
           {links.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="rounded-full px-3.5 py-2 text-sm font-medium text-ink/70 transition-colors hover:text-ink"
+              className="relative py-2 text-[14px] font-medium text-navy/65 transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-saffron after:transition-transform after:duration-300 hover:text-navy hover:after:scale-x-100"
             >
               {link.label}
             </a>
           ))}
         </nav>
-        <div className="flex items-center gap-1.5">
+
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <Link
             href="/login"
-            className="hidden min-h-11 items-center rounded-full px-3.5 text-sm font-semibold text-ink/80 hover:text-ink sm:inline-flex"
+            className="hidden min-h-10 items-center rounded-[10px] px-3 text-sm font-semibold text-navy/75 transition-colors hover:text-navy md:inline-flex"
           >
             {t("nav.login")}
           </Link>
-          <LanguageToggle className="bg-white/60 ring-ink/10" />
-          <Link href="/request" className={inkButton("hidden min-h-11 px-4 text-sm md:inline-flex")}>
+          <LanguageToggle className="min-h-10 rounded-[10px] bg-transparent px-3 ring-navy/10 hover:bg-white" />
+          <Link
+            href="/request"
+            className="group hidden min-h-10 items-center gap-2 rounded-[10px] bg-navy px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#1b2140] sm:inline-flex"
+          >
             {t("home.ctaPrimary")}
             <ArrowRight
-              className="size-4 transition-transform group-hover:translate-x-0.5"
+              className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
               aria-hidden="true"
             />
           </Link>
+          <MobileNav
+            links={links}
+            loginLabel={t("nav.login")}
+            ctaLabel={t("home.ctaPrimary")}
+            openLabel={t("home.nav.open")}
+            closeLabel={t("home.nav.close")}
+          />
         </div>
       </div>
     </header>
