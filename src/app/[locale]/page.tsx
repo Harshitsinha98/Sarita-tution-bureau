@@ -11,6 +11,7 @@ import {
   LifeBuoy,
   MapPin,
   MessageCircle,
+  RefreshCw,
   School,
   ShieldCheck,
   Video,
@@ -22,7 +23,7 @@ import { Eyebrow } from "@/components/home/Eyebrow";
 import { GhatSkyline } from "@/components/home/GhatSkyline";
 import { HomeHeader } from "@/components/home/HomeHeader";
 import { HomeMotion } from "@/components/home/HomeMotion";
-import { PhoneDemo } from "@/components/home/PhoneDemo";
+import { ClassRecord } from "@/components/home/ClassRecord";
 import { Reveal } from "@/components/home/Reveal";
 import { StartWidget } from "@/components/home/StartWidget";
 import { glassButton, inkButton } from "@/components/home/styles";
@@ -103,55 +104,114 @@ export default async function HomePage({ params }: Props) {
       <div className="relative bg-ivory">
         <HomeHeader />
         <main>
-          {/* ───────── Hero ───────── */}
-          <section className="relative -mt-[72px] overflow-hidden pt-[72px]">
-            <Dusk />
-            <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pt-12 pb-10 md:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10 lg:pb-20">
-              <div>
-                <p className="glass inline-flex animate-rise items-center gap-2.5 rounded-full py-1.5 pr-4 pl-3 text-[13px] font-semibold text-ink/80">
-                  <span className="relative flex size-2" aria-hidden="true">
-                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/70 motion-reduce:hidden" />
-                    <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-                  </span>
-                  {t("badge")}
+          {/* ───────── Hero: "Every class, on record" ───────── */}
+          <section className="relative overflow-hidden bg-paper">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <div className="absolute -top-56 -left-56 size-[44rem] rounded-full bg-[radial-gradient(closest-side,var(--color-lavender),transparent)]" />
+              <div className="absolute top-40 -right-48 size-[34rem] rounded-full bg-[radial-gradient(closest-side,rgb(242_106_33/0.09),transparent)]" />
+              <div className="absolute inset-0 bg-grain" />
+            </div>
+
+            <div className="relative mx-auto grid max-w-[78rem] grid-cols-1 gap-y-10 px-5 pt-10 pb-6 sm:px-8 sm:pt-14 lg:grid-cols-12 lg:gap-x-10 lg:pt-20">
+              {/* Kicker and headline span the page; the record rises into the space beside lines 2 and 3 */}
+              <div className="lg:col-span-12 lg:col-start-1 lg:row-start-1">
+                <p className="flex animate-rise items-center gap-3 text-[13px] font-semibold tracking-[0.02em] text-navy/60">
+                  <span aria-hidden="true" className="h-px w-8 bg-saffron" />
+                  {t("hero.kicker")}
                 </p>
-                <h1 className="mt-6 font-display text-[2.6rem] leading-[1.12] tracking-tight text-ink sm:text-6xl lg:text-[4.4rem] lg:leading-[1.05]">
+                <h1
+                  className={cn(
+                    "mt-6 font-display text-navy",
+                    locale === "en"
+                      ? "text-[clamp(2.2rem,9.6vw,4.4rem)] leading-[0.98] lg:text-[5.2vw] xl:text-[5.75rem]"
+                      : "text-[clamp(2.1rem,9vw,4.1rem)] leading-[1.16] lg:text-[4.7vw] xl:text-[5.25rem]",
+                  )}
+                >
                   <span className="block animate-rise" style={{ animationDelay: "60ms" }}>
-                    {t("heroTitleA")}
+                    {t("hero.line1")}
+                  </span>
+                  <span className="block animate-rise" style={{ animationDelay: "160ms" }}>
+                    {t("hero.line2")}
                   </span>
                   <span
-                    className="block animate-rise text-marigold-600"
-                    style={{ animationDelay: "160ms" }}
+                    className="relative inline-block animate-rise text-saffron-ink"
+                    style={{ animationDelay: "260ms" }}
                   >
-                    {t("heroTitleB")}
+                    {t("hero.line3")}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 300 14"
+                      preserveAspectRatio="none"
+                      className={cn(
+                        "absolute left-[0.02em] h-[0.13em] w-[96%] overflow-visible text-saffron",
+                        locale === "en" ? "-bottom-[0.08em]" : "-bottom-[0.02em]",
+                      )}
+                    >
+                      <path
+                        d="M2 9 C 60 3.5, 140 2, 298 6.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                        pathLength={1}
+                        strokeDasharray="1"
+                        className="animate-draw"
+                        style={{ animationDelay: "800ms" }}
+                      />
+                    </svg>
                   </span>
                 </h1>
+              </div>
+
+              <div className="lg:col-span-6 lg:col-start-1 lg:row-start-2">
                 <p
-                  className="mt-6 max-w-xl animate-rise text-lg leading-relaxed text-ink/70"
-                  style={{ animationDelay: "260ms" }}
+                  className="max-w-[34rem] animate-rise text-[1.0625rem] leading-relaxed text-navy/70 sm:text-lg"
+                  style={{ animationDelay: "360ms" }}
                 >
                   {t("subtitle", { days })}
                 </p>
-                <div className="mt-8 max-w-xl animate-rise" style={{ animationDelay: "360ms" }}>
+                <ul
+                  className="mt-5 flex animate-rise flex-wrap gap-x-5 gap-y-2"
+                  style={{ animationDelay: "430ms" }}
+                >
+                  {[
+                    { icon: BadgeCheck, text: t("hero.proofVerified") },
+                    { icon: ClipboardCheck, text: t("hero.proofRecord") },
+                    { icon: RefreshCw, text: t("hero.proofChange") },
+                  ].map(({ icon: Icon, text }) => (
+                    <li
+                      key={text}
+                      className="inline-flex items-center gap-2 text-sm font-medium text-navy/80"
+                    >
+                      <Icon className="size-4 text-saffron-ink" aria-hidden="true" />
+                      {text}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 animate-rise" style={{ animationDelay: "500ms" }}>
                   <StartWidget classes={startClasses} />
-                  <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-sm">
-                    <span className="font-semibold text-ink/80">
+                  <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-sm">
+                    <span className="font-medium text-navy/70">
                       {t("priceFrom", { amount: formatPaise(FEES_FROM_PAISE, locale) })}
+                    </span>
+                    <span aria-hidden="true" className="hidden text-navy/25 sm:inline">
+                      /
                     </span>
                     <Link
                       href="/login"
-                      className="font-semibold text-ink/60 underline-offset-4 hover:text-ink hover:underline"
+                      className="font-medium text-navy/55 underline-offset-4 hover:text-navy hover:underline"
                     >
                       {t("ctaSecondary")}
                     </Link>
                   </div>
                 </div>
               </div>
-              <div className="pb-6 lg:pb-0">
-                <PhoneDemo />
+
+              <div className="pt-4 relative z-10 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:mt-36 lg:pt-0 xl:mt-40">
+                <ClassRecord />
               </div>
             </div>
-            <GhatSkyline className="relative -mt-6 h-28 sm:h-36" />
+            <GhatSkyline className="relative h-20 sm:h-28" />
           </section>
 
           {/* ───────── Facts ───────── */}

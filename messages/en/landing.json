@@ -78,22 +78,24 @@
       "faq": "FAQ",
       "menu": "Main links",
       "why": "Trust",
-      "fees": "Fees"
+      "fees": "Fees",
+      "open": "Open menu",
+      "close": "Close menu"
     },
-    "heroTitleA": "Trusted teachers.",
-    "heroTitleB": "Every class, on record.",
     "start": {
-      "title": "Start in 1 minute",
-      "classLabel": "Which class is your child in?",
+      "title": "Find the right teacher for your child",
+      "subtitle": "Start with your child's class. It takes less than a minute.",
+      "freeBadge": "First class free",
+      "classLabel": "Your child's class",
       "classShort": "Class {n}",
-      "modeLabel": "How should they study?",
+      "modeLabel": "How to study",
       "modeHome": "At home",
       "modeOnline": "Online",
       "modeEither": "Either",
       "homeOnly": "Home tuition for this class",
       "onlineOnly": "Online classes for this class",
-      "pickClass": "Choose a class first",
-      "note": "First class free • Pay only if you like it"
+      "pickClass": "Choose a class above",
+      "ctaWithClass": "Book a free demo for Class {n}"
     },
     "facts": {
       "label": "What we teach",
@@ -101,22 +103,6 @@
       "boards": "CBSE, ICSE, UP Board",
       "modes": "At home and online",
       "city": "Main areas of Varanasi"
-    },
-    "phone": {
-      "label": "Sample of the parent app",
-      "greeting": "Hello, Aarav's father",
-      "today": "Today's class",
-      "slot": "Maths • 5:00 PM",
-      "arrived": "Teacher arrived at 5:02",
-      "topic": "Taught: Fractions",
-      "homework": "Homework: page 42, Q1–10",
-      "confirm": "Did the class happen?",
-      "yes": "Yes",
-      "no": "No",
-      "attendance": "Attendance this month",
-      "toastFrom": "Sarita Tuition • WhatsApp",
-      "toastBody": "Aarav's class happened today. Teacher arrived at 5:02.",
-      "reportToast": "Report card ready: 42% to 68%"
     },
     "problem": {
       "eyebrow": "The problem",
@@ -153,7 +139,40 @@
     "faqHelp": "Anything else?",
     "faqHelpBody": "Our team answers on WhatsApp.",
     "faqHelpCta": "Ask on WhatsApp",
-    "finalEyebrow": "Today"
+    "finalEyebrow": "Today",
+    "hero": {
+      "kicker": "Your child's learning should never be a mystery.",
+      "line1": "Trusted teachers.",
+      "line2": "Every class,",
+      "line3": "on record.",
+      "proofVerified": "Verified teacher",
+      "proofRecord": "Every class recorded",
+      "proofChange": "Free teacher change, anytime"
+    },
+    "record": {
+      "label": "Sample record of one class",
+      "title": "Class record",
+      "number": "No. 0412",
+      "sample": "Sample",
+      "subject": "Maths · Class 8",
+      "when": "Aarav · Today, 5:00–6:00 PM",
+      "teacher": "Priya S.",
+      "teacherRole": "Checked: ID, references and a demo",
+      "verified": "Verified",
+      "e1": "Teacher arrived",
+      "e1Note": "On time",
+      "e2": "Taught: adding fractions",
+      "e3": "Homework: page 42, Q1–10",
+      "e4": "Sent to parent on WhatsApp",
+      "e5": "Parent: class happened",
+      "yes": "Yes",
+      "footer": "The teacher is paid for this class only after the parent confirms it.",
+      "registerTitle": "Attendance register · December",
+      "registerSummary": "22/24 classes",
+      "registerLegend": "B = a backup teacher taught online that day",
+      "stampCenter": "VERIFIED",
+      "stampRing": "SARITA TUITION BUREAU • VARANASI • CLASS RECORD •"
+    }
   },
   "request": {
     "title": "Book a free demo",
