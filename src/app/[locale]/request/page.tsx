@@ -38,8 +38,12 @@ export default async function RequestPage({ params, searchParams }: Props) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-lg px-4 py-8">
-        <div className="rounded-[var(--radius-card)] bg-white p-5 ring-1 ring-line md:p-7">
+      <main className="relative min-h-[calc(100dvh-4rem)] overflow-hidden bg-paper">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-56 -left-56 size-[40rem] rounded-full bg-[radial-gradient(closest-side,var(--color-lavender),transparent)]" />
+          <div className="absolute inset-0 bg-grain" />
+        </div>
+        <div className="relative mx-auto max-w-5xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
           <RequestForm
             classes={catalog.classes.map((c) => ({ code: c.code, label: label(c, locale), modes: c.modes }))}
             boards={catalog.boards.map((c) => ({ code: c.code, label: label(c, locale) }))}

@@ -243,6 +243,42 @@
       "either": "Either is fine"
     },
     "onlyHome": "For this class the teacher comes to your home.",
-    "onlyOnline": "Class 11–12 is taught online, with subject-expert teachers."
+    "onlyOnline": "Class 11–12 is taught online, with subject-expert teachers.",
+    "wizard": {
+      "stepOf": "Step {n} of {total}",
+      "back": "Back",
+      "submit": "Send request",
+      "yourChild": "your child",
+      "qChild": "Who is the tuition for?",
+      "childPlaceholder": "e.g. Aarav",
+      "whichClass": "Which class?",
+      "qMode": "How should {name} study?",
+      "modeHomeSub": "The teacher comes to your home",
+      "modeOnlineSub": "1-on-1 on video, costs a little less",
+      "modeEitherSub": "Whichever gets the best teacher",
+      "qBoard": "Which board is {name} in?",
+      "qSubjects": "Which subjects need help?",
+      "qArea": "Where in Varanasi do you live?",
+      "areaWhy": "So we can pick a teacher who lives nearby.",
+      "areaSearch": "Search your area",
+      "areaNone": "No area found. Pick “Other” and write it below.",
+      "qTime": "Which times work for {name}?",
+      "qBudget": "What is your monthly budget?",
+      "budgetHint": "This helps us choose the right teacher. The fee is fixed after the demo.",
+      "qParent": "Last step: your name",
+      "autoNext": "Tap to go to the next question",
+      "summaryTitle": "Your request",
+      "summaryReady": "{pct}% ready",
+      "rowChild": "Child",
+      "rowMode": "Mode",
+      "empty": "—",
+      "nextTitle": "What happens next",
+      "next1": "We call or WhatsApp within 24 hours",
+      "next2": "One verified teacher, first class free",
+      "next3": "Pay only if you like it",
+      "trust1": "First class free",
+      "trust2": "Pay only if you like it",
+      "trust3": "Call within 24 hours"
+    }
   }
 }
