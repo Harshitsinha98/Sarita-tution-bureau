@@ -5,9 +5,9 @@
 # Repository settings (Settings > Secrets and variables > Actions):
 #   Secret   CLOUDFLARE_API_TOKEN    token with "Workers Scripts: Edit" on the account
 #   Variable CLOUDFLARE_ACCOUNT_ID
-#   Variable NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
-#            NEXT_PUBLIC_SUPPORT_WHATSAPP   (public values, inlined into the browser bundle at build time)
-# Server secrets (SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET, Razorpay, ...) live in Cloudflare, not here.
+# All app settings (Supabase, Razorpay, CRON_SECRET, ...) live in Cloudflare (wrangler.jsonc "vars" and
+# Worker secrets), not here. Do NOT add NEXT_PUBLIC_* to this build: Next.js would inline the build-time
+# value (even an empty one) and the Worker's runtime value would be ignored.
 name: Deploy to Cloudflare
 
 on:
@@ -39,7 +39,3 @@ jobs:
           NEXT_TELEMETRY_DISABLED: "1"
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_SUPPORT_WHATSAPP: ${{ vars.NEXT_PUBLIC_SUPPORT_WHATSAPP }}

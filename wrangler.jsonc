@@ -18,4 +18,11 @@
   "observability": {
     "enabled": true,
   },
+  // Public values only. Read on the server at runtime (no browser code uses NEXT_PUBLIC_*).
+  "vars": {
+    "NEXT_PUBLIC_APP_URL": "https://sarita-tuition-bureau.saritatuition.workers.dev",
+    "NEXT_PUBLIC_SUPPORT_WHATSAPP": "919653043939",
+  },
+  // Do not delete variables added in the dashboard when deploying.
+  "keep_vars": true,
 }
