@@ -40,7 +40,8 @@
   --color-dusk-rose: #f6c9c4;
   --color-dusk-lilac: #d8d2f2;
   --color-dusk-sky: #cfe0f3;
-  --font-display: var(--font-display-latin), var(--font-display-deva), ui-serif, Georgia, serif;
+  /* Headings: Geist for Latin letters and digits, Tiro Devanagari Hindi for Hindi. */
+  --font-display: var(--font-latin), var(--font-display-deva), ui-sans-serif, system-ui, sans-serif;
 
   --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-float: float 8s ease-in-out infinite;
@@ -140,6 +141,12 @@
   h3 {
     line-height: 1.3;
     text-wrap: balance;
+  }
+
+  /* English headings in Geist: heavier and tighter. Hindi headings keep the serif at its only weight. */
+  html[lang="en"] .font-display {
+    font-weight: 600;
+    letter-spacing: -0.035em;
   }
 
   :focus-visible {
