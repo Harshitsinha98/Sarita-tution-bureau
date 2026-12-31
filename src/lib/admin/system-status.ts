@@ -12,7 +12,9 @@ export const MIGRATION_PROBES = [
   { file: "20261212000100_online_hybrid_and_guarantees.sql", table: "teachers", column: "teaches_online" },
   { file: "20261231000100_otp_channel.sql", table: "otp_attempts", column: "channel" },
   { file: "20261231000300_whatsapp_connection.sql", table: "whatsapp_messages", column: "handled" },
-] as const;
+  // Table exists but the server role was not granted access (42501).
+  { file: "20261231000400_whatsapp_grants.sql", table: "whatsapp_connection", column: "id", denied: true },
+] as const satisfies readonly { file: string; table: string; column: string; denied?: boolean }[];
 
 export const SWITCH_MIGRATION = "20261231000200_whatsapp_otp_switch.sql";
 
@@ -41,7 +43,9 @@ export async function checkSchema(db: SupabaseClient): Promise<SchemaStatus> {
       r: (await db.from(p.table).select(p.column).limit(1)) as ProbeResult,
     })),
   );
-  const missing: string[] = results.filter(({ r }) => isMissingColumn(r.error)).map(({ p }) => p.file);
+  const missing: string[] = results
+    .filter(({ p, r }) => isMissingColumn(r.error) || ("denied" in p && r.error?.code === "42501"))
+    .map(({ p }) => p.file);
 
   const sw = (await db
     .from("app_settings")

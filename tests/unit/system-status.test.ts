@@ -104,16 +104,23 @@ describe("integrationStatus", () => {
 });
 
 /** Minimal fake of the PostgREST builder: select(...).limit()/eq().maybeSingle(). */
-function fakeDb(opts: { down?: boolean; missingColumns?: string[]; hasSwitch?: boolean }): SupabaseClient {
+function fakeDb(opts: {
+  down?: boolean;
+  missingColumns?: string[];
+  denied?: string[];
+  hasSwitch?: boolean;
+}): SupabaseClient {
   return {
     from(table: string) {
       return {
         select(column: string) {
           const error = opts.down
             ? { message: "fetch failed" }
-            : opts.missingColumns?.includes(`${table}.${column}`)
-              ? { code: "42703", message: `column ${table}.${column} does not exist` }
-              : null;
+            : opts.denied?.includes(table)
+              ? { code: "42501", message: "permission denied" }
+              : opts.missingColumns?.includes(`${table}.${column}`)
+                ? { code: "42703", message: `column ${table}.${column} does not exist` }
+                : null;
           const res = { error, data: [] as unknown[] };
           return {
             limit: async () => res,
@@ -137,6 +144,13 @@ describe("checkSchema", () => {
 
   it("is ok when every migration is applied", async () => {
     expect(await checkSchema(fakeDb({ hasSwitch: true }))).toEqual({ state: "ok" });
+  });
+
+  it("reports the grants migration when the server role is denied", async () => {
+    expect(await checkSchema(fakeDb({ hasSwitch: true, denied: ["whatsapp_connection"] }))).toEqual({
+      state: "outdated",
+      missing: ["20261231000400_whatsapp_grants.sql"],
+    });
   });
 
   it("lists missing migrations in order", async () => {
