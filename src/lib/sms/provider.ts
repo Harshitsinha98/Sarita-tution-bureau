@@ -254,6 +254,58 @@ export function resolveOtpChannel(
   return requested === "sms" && options.smsAvailable ? "sms" : "whatsapp";
 }
 
+/** True when the server has everything needed to send WhatsApp OTPs. */
+export function whatsappOtpReady(env: ServerEnv): boolean {
+  return Boolean(env.WHATSAPP_PHONE_NUMBER_ID && env.WHATSAPP_ACCESS_TOKEN && env.WHATSAPP_OTP_TEMPLATE_NAME);
+}
+
+export type OtpMode = { channel: "whatsapp"; fallback: "none" | "msg91" | "gateway" } | { channel: "sms" };
+
+/**
+ * Which channel login codes use. SMS_PROVIDER=whatsapp forces WhatsApp. Otherwise the admin
+ * switch (app_settings.whatsapp_otp_enabled) turns WhatsApp on when its keys are set, and the
+ * existing SMS provider (gateway or msg91) becomes the fallback.
+ */
+export function effectiveOtpMode(env: ServerEnv, switchOn: boolean): OtpMode {
+  if (env.SMS_PROVIDER === "whatsapp") return { channel: "whatsapp", fallback: env.OTP_SMS_FALLBACK };
+  if (switchOn && whatsappOtpReady(env)) {
+    const fallback = env.SMS_PROVIDER === "gateway" || env.SMS_PROVIDER === "msg91" ? env.SMS_PROVIDER : env.OTP_SMS_FALLBACK;
+    return { channel: "whatsapp", fallback };
+  }
+  return { channel: "sms" };
+}
+
+async function readOtpSwitch(): Promise<boolean> {
+  try {
+    const { data } = await createSupabaseAdminClient().from("app_settings").select("value").eq("key", "whatsapp_otp_enabled").maybeSingle();
+    return data?.value === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Provider for the Send SMS hook, honouring the admin switch. */
+export async function getOtpProviderRuntime(): Promise<OtpSmsProvider> {
+  const env = getServerEnv();
+  const mode = effectiveOtpMode(env, await readOtpSwitch());
+  if (mode.channel === "sms" || env.SMS_PROVIDER === "whatsapp") return getOtpSmsProvider();
+  return createWhatsAppOtpProvider({
+    phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID!,
+    accessToken: env.WHATSAPP_ACCESS_TOKEN!,
+    templateName: env.WHATSAPP_OTP_TEMPLATE_NAME!,
+    language: env.WHATSAPP_OTP_TEMPLATE_LANG,
+    fallback: mode.fallback === "none" ? null : buildSmsProvider(env, mode.fallback, 2800),
+  });
+}
+
+/** Login-screen options, honouring the admin switch. */
+export async function otpChannelOptionsRuntime(): Promise<{ defaultChannel: OtpChannel; smsAvailable: boolean }> {
+  const mode = effectiveOtpMode(getServerEnv(), await readOtpSwitch());
+  return mode.channel === "whatsapp"
+    ? { defaultChannel: "whatsapp", smsAvailable: mode.fallback !== "none" }
+    : { defaultChannel: "sms", smsAvailable: true };
+}
+
 export function getOtpSmsProvider(): OtpSmsProvider {
   const env = getServerEnv();
   if (env.SMS_PROVIDER === "whatsapp") {

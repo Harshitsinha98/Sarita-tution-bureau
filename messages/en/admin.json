@@ -185,7 +185,9 @@
           "teachersPending": "Teachers to verify",
           "payoutsPending": "Payouts to pay"
         },
-        "notConfigured": "The database is not connected, so the numbers below are empty."
+        "notConfigured": "The database is not connected, so the numbers below are empty.",
+        "schemaOutdated": "The database is connected but its schema is out of date, so the numbers below are empty. Open Settings → System status to see which migrations to run.",
+        "openStatus": "Open system status"
       },
       "alertType": {
         "no_show": "Teacher not arrived",

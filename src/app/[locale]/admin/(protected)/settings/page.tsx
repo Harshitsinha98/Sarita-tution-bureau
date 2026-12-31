@@ -2,10 +2,14 @@ import { getTranslations } from "next-intl/server";
 import { Alert, Badge, Card, PageTitle, SectionTitle, inputClass } from "@/components/ui/primitives";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { toLocale } from "@/i18n/routing";
+import { checkSchema, integrationStatus, type SchemaStatus } from "@/lib/admin/system-status";
 import { requireArea } from "@/lib/auth/session";
+import { getServerEnv } from "@/lib/env";
 import { getPublicCatalog, label } from "@/lib/settings";
+import { effectiveOtpMode, whatsappOtpReady } from "@/lib/sms/provider";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { addLocality, addTopic, saveSetting, setStaffRole, toggleLocality } from "../ops-actions";
+import { addLocality, addTopic, saveSetting, setStaffRole, setWhatsAppOtp, toggleLocality } from "../ops-actions";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -14,6 +18,10 @@ export default async function SettingsPage({ params }: Props) {
   const staff = await requireArea("admin", locale);
   const isAdmin = staff.role === "admin";
   const t = await getTranslations("ops.settings");
+  const ts = await getTranslations("ops.settings.status");
+  const env = getServerEnv();
+  const schema: SchemaStatus = await (async () => checkSchema(createSupabaseAdminClient()))().catch(() => ({ state: "unreachable" as const }));
+  const integrations = integrationStatus(env);
   const catalog = await getPublicCatalog();
   const supabase = await createSupabaseServerClient();
   const [{ data: settings }, { data: localities }, { data: topics }, { data: staffRows }] = await Promise.all([
@@ -22,6 +30,10 @@ export default async function SettingsPage({ params }: Props) {
     supabase.from("topics_catalog").select("id, subject, class, name_hi, name_en").order("class").order("subject").limit(300),
     supabase.from("profiles").select("id, full_name, email, role").in("role", ["admin", "ops"]),
   ]);
+  const otpSwitch = (settings ?? []).find((s) => s.key === "whatsapp_otp_enabled")?.value === true;
+  const otpForced = env.SMS_PROVIDER === "whatsapp";
+  const otpOn = effectiveOtpMode(env, otpSwitch).channel === "whatsapp";
+  const waReady = whatsappOtpReady(env);
 
   return (
     <>
@@ -32,10 +44,56 @@ export default async function SettingsPage({ params }: Props) {
         </div>
       )}
 
+      <Card className="mb-5">
+        <div id="system-status" className="scroll-mt-24" />
+        <SectionTitle>{ts("title")}</SectionTitle>
+        <p className="-mt-2 mb-3 text-sm text-muted">{ts("subtitle")}</p>
+        {schema.state === "ok" && <Alert tone="success">{ts("dbOk")}</Alert>}
+        {schema.state === "unreachable" && <Alert tone="danger">{ts("dbUnreachable")}</Alert>}
+        {schema.state === "outdated" && (
+          <div className="rounded-xl bg-marigold-50 px-3 py-2 text-sm text-marigold-600 ring-1 ring-marigold-100">
+            <p className="font-medium">{ts("dbOutdated")}</p>
+            <ol className="mt-1 list-decimal pl-5 font-mono text-xs">
+              {schema.missing.map((f) => (
+                <li key={f}>supabase/migrations/{f}</li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        <div className="mt-4 rounded-xl p-3 ring-1 ring-line">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="font-semibold">{ts("otpTitle")}</p>
+              <p className="text-sm text-muted">{otpForced ? ts("otpForced") : otpOn ? ts("otpOn") : ts("otpOff")}</p>
+              {!waReady && !otpForced && <p className="text-sm text-muted">{ts("otpNeedsKeys")}</p>}
+            </div>
+            {isAdmin && !otpForced && (
+              <form action={setWhatsAppOtp}>
+                <input type="hidden" name="enabled" value={otpSwitch ? "false" : "true"} />
+                <SubmitButton variant={otpSwitch ? "secondary" : "primary"}>{otpSwitch ? ts("turnOff") : ts("turnOn")}</SubmitButton>
+              </form>
+            )}
+          </div>
+        </div>
+
+        <ul className="mt-3 divide-y divide-line">
+          {integrations.map((i) => (
+            <li key={i.key} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <div>
+                <p className="text-sm font-medium">{ts(`items.${i.key}`)}</p>
+                {!i.ready && <p className="font-mono text-xs text-muted">{ts("missing", { names: i.missing.join(", ") })}</p>}
+              </div>
+              <Badge tone={i.ready ? "success" : "warning"}>{i.ready ? ts("ready") : ts("notReady")}</Badge>
+            </li>
+          ))}
+        </ul>
+      </Card>
+
       <Card>
         <SectionTitle>{t("rules")}</SectionTitle>
         <ul className="divide-y divide-line">
-          {(settings ?? []).map((s) => (
+          {(settings ?? []).filter((s) => s.key !== "whatsapp_otp_enabled").map((s) => (
             <li key={s.key as string} className="py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-sm font-semibold">{s.key as string}</span>

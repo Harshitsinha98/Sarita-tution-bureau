@@ -114,6 +114,14 @@ Setup:
 
 Rate limits are unchanged: every send, on either channel, counts towards the 3 sends per 10 minutes. With the gateway as fallback, the SIM's daily cap also counts WhatsApp sends, which only makes it stricter.
 
+#### Admin switch (no redeploy)
+
+Instead of `SMS_PROVIDER=whatsapp`, keep `SMS_PROVIDER=gateway` (or `msg91`) and set only the three
+`WHATSAPP_*` values above. Then **Admin → Settings → System status → WhatsApp OTP login → Turn on**
+(`app_settings.whatsapp_otp_enabled`, admin only, audit-logged). Codes then go on WhatsApp first and the
+existing SMS provider becomes the fallback. Turning it off goes back to SMS only. The same card lists
+missing database migrations and which integration keys are still unset (names only).
+
 ## Sessions and route protection
 
 - `src/proxy.ts` refreshes the session cookie on each page. It also sends logged-out visitors of `/admin`, `/teacher` and `/parent` to the right login page.

@@ -122,7 +122,32 @@
       "staffEmail": "ईमेल",
       "staffRole": "रोल",
       "makeStaff": "रोल दें",
-      "adminOnly": "सेटिंग्स सिर्फ़ एडमिन बदल सकते हैं"
+      "adminOnly": "सेटिंग्स सिर्फ़ एडमिन बदल सकते हैं",
+      "status": {
+        "title": "सिस्टम स्टेटस",
+        "subtitle": "क्या जुड़ा है और किसमें अभी key चाहिए। Key की वैल्यू कभी नहीं दिखाई जाती।",
+        "dbOk": "डेटाबेस जुड़ा है और अप-टू-डेट है",
+        "dbUnreachable": "डेटाबेस तक पहुँच नहीं हो रही। Cloudflare में NEXT_PUBLIC_SUPABASE_URL और SUPABASE_SERVICE_ROLE_KEY जाँचें।",
+        "dbOutdated": "डेटाबेस जुड़ा है पर कुछ migrations बाकी हैं। इन्हें इसी क्रम में Supabase SQL Editor में चलाएँ (या इस प्रोजेक्ट के लिए GitHub का \"Apply database migrations\" action चलाएँ):",
+        "ready": "तैयार",
+        "notReady": "सेटअप बाकी",
+        "missing": "Cloudflare में नहीं है: {names}",
+        "otpTitle": "WhatsApp OTP लॉगिन",
+        "otpOn": "चालू: लॉगिन कोड पहले WhatsApp पर, SMS बैकअप",
+        "otpOff": "बंद: लॉगिन कोड SMS से जाते हैं",
+        "otpForced": "SMS_PROVIDER=whatsapp की वजह से हमेशा चालू",
+        "otpNeedsKeys": "पहले नीचे की WhatsApp keys जोड़ें। उसके बाद ही यह स्विच काम करेगा।",
+        "turnOn": "चालू करें",
+        "turnOff": "बंद करें",
+        "items": {
+          "smsHook": "Supabase Send SMS hook secret",
+          "smsProvider": "SMS प्रोवाइडर",
+          "whatsapp": "WhatsApp OTP टेम्पलेट और keys",
+          "openai": "सरिता AI (OpenAI)",
+          "razorpay": "Razorpay पेमेंट",
+          "bankKey": "बैंक डिटेल encryption key"
+        }
+      }
     },
     "audit": {
       "title": "ऑडिट लॉग",

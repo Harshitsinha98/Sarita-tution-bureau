@@ -5,7 +5,7 @@ import { MissingConfigError } from "@/lib/env";
 import { apiError, clientIp, isSameOrigin, readJson } from "@/lib/http";
 import { log } from "@/lib/log";
 import { normalizeIndianPhone } from "@/lib/phone";
-import { otpChannelOptions, resolveOtpChannel } from "@/lib/sms/provider";
+import { otpChannelOptionsRuntime, resolveOtpChannel } from "@/lib/sms/provider";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { sendOtpSchema } from "@/lib/validation/auth";
 
@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     const limit = await getRateLimiter().consume("send", { subject: phone, ip: clientIp(request) });
     if (limit.retryAfter > 0) return apiError("rate_limited", 429, { retryAfter: limit.retryAfter });
 
-    const options = otpChannelOptions();
+    const options = await otpChannelOptionsRuntime();
     const channel = resolveOtpChannel(options, parsed.success ? parsed.data.channel : undefined);
     if (options.defaultChannel === "whatsapp" && limit.attemptId) {
       // Best effort: if this fails, the hook uses WhatsApp, the default.
