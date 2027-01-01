@@ -86,8 +86,18 @@ export function LivenessStep({
         await video.current.play().catch(() => undefined);
       }
       setPhase("ready");
-    } catch {
-      setError(t("errors.permission"));
+    } catch (err) {
+      const name = err instanceof DOMException ? err.name : "";
+      // No camera (laptop without webcam) vs. permission refused vs. camera busy in another app.
+      setError(
+        t(
+          name === "NotFoundError" || name === "OverconstrainedError"
+            ? "errors.noCamera"
+            : name === "NotReadableError"
+              ? "errors.busy"
+              : "errors.permission",
+        ),
+      );
       setPhase("fallback");
     }
   }

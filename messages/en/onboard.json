@@ -136,7 +136,9 @@
       "tip2": "Only you in the video.",
       "tip3": "Say each digit clearly, one after the other.",
       "errors": {
-        "permission": "Camera or microphone permission was not given. You can use your camera app instead.",
+        "permission": "Camera or microphone permission was refused. Tap the lock icon next to the address, allow Camera and Microphone, then try again. Or use your camera app.",
+        "noCamera": "No camera found on this device. Open this page on your phone, or record with your camera app.",
+        "busy": "The camera is being used by another app. Close it and try again.",
         "too_large": "The video is too long. Record 6 seconds only",
         "expired": "The digits expired. Please record again with the new digits",
         "generic": "Something went wrong. Please try again"
