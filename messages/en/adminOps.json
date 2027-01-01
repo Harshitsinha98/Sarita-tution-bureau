@@ -57,7 +57,8 @@
         "fee_overdue": "Fee overdue",
         "data_deletion": "Data deletion request",
         "reconcile_mismatch": "Razorpay reconciliation mismatch",
-        "whatsapp_question": "Parent message on WhatsApp"
+        "whatsapp_question": "Parent message on WhatsApp",
+        "teacher_review": "New teacher to review"
       },
       "replacementsTitle": "Replacement / refund requests",
       "markResolved": "Mark resolved",

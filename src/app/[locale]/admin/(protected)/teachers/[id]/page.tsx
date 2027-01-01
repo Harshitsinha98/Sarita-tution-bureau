@@ -1,7 +1,6 @@
-import { ExternalLink } from "lucide-react";
+import { DocPreview } from "@/components/admin/DocPreview";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { buttonClasses } from "@/components/ui/button-styles";
 import { Alert, Badge, Card, KeyValues, SectionTitle, inputClass } from "@/components/ui/primitives";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { Link } from "@/i18n/navigation";
@@ -15,9 +14,18 @@ import { formatPaise } from "@/lib/money";
 import { getPublicCatalog, localityLabel } from "@/lib/settings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { PayoutDetails } from "@/lib/validation/teacher";
+import {
+  LEGACY_DOC_TYPES,
+  ONBOARDING_DOC_TYPES,
+  REQUIRED_DOCS,
+  allRequiredApproved,
+  latestByType,
+  type DocSummary,
+  type DocType,
+} from "@/lib/teacher-onboarding";
 import { teacherStatusTone as statusTone } from "@/lib/tones";
 import { weekdayChoices } from "@/lib/weekdays";
-import { markReferenceCalled, saveChecklist, saveTeachingModes, setTeacherStatus, verifyDocument } from "../actions";
+import { markReferenceCalled, retryTeacherRefund, reviewDocument, saveChecklist, saveTeachingModes, setTeacherStatus } from "../actions";
 
 type Props = { params: Promise<{ locale: string; id: string }>; searchParams: Promise<{ showPayout?: string }> };
 
@@ -25,6 +33,8 @@ type TeacherRow = {
   id: string;
   status: TeacherStatus;
   status_reason: string | null;
+  graduation_status: "completed" | "pursuing" | null;
+  submitted_at: string | null;
   qualification: string | null;
   experience_years: number | null;
   subjects: string[];
@@ -58,13 +68,24 @@ export default async function TeacherDetail({ params, searchParams }: Props) {
     supabase
       .from("teachers")
       .select(
-        "id, status, status_reason, qualification, experience_years, subjects, classes, boards, localities, availability, rate_expected_paise, bank_or_upi_encrypted, bank_or_upi_last4, verification_checklist, police_verified, teaches_home, teaches_online, backup_online, agreement_version, agreement_accepted_at, profiles(full_name, phone)",
+        "id, status, status_reason, graduation_status, submitted_at, qualification, experience_years, subjects, classes, boards, localities, availability, rate_expected_paise, bank_or_upi_encrypted, bank_or_upi_last4, verification_checklist, police_verified, teaches_home, teaches_online, backup_online, agreement_version, agreement_accepted_at, profiles(full_name, phone)",
       )
       .eq("id", id)
       .maybeSingle(),
-    supabase.from("teacher_documents").select("id, type, id_last4, verified_at, created_at").eq("teacher_id", id).order("created_at"),
+    supabase
+      .from("teacher_documents")
+      .select("id, type, id_last4, storage_path, review_status, review_note, meta, deleted_at, created_at")
+      .eq("teacher_id", id)
+      .order("created_at", { ascending: false }),
     supabase.from("teacher_references").select("id, name, phone, called_at, notes").eq("teacher_id", id).order("created_at"),
   ]);
+  const { data: fees } = await supabase
+    .from("teacher_fee_payments")
+    .select("amount_paise, status, paid_at, refunded_at, created_at")
+    .eq("teacher_id", id)
+    .order("created_at", { ascending: false })
+    .limit(5);
+  const fee = (fees ?? []).find((f) => f.status !== "created") ?? null;
   if (!data) notFound();
   const teacher = data as unknown as TeacherRow;
 
@@ -95,6 +116,16 @@ export default async function TeacherDetail({ params, searchParams }: Props) {
     .map((l) => localityLabel(l!, locale))
     .join(", ");
   const check = teacher.verification_checklist ?? {};
+  const allDocs = (docs ?? []) as (DocSummary & { storage_path: string; id_last4: string | null; meta: { code?: string }; deleted_at: string | null })[];
+  const { latest, multi } = latestByType(allDocs);
+  type ReviewDoc = (typeof allDocs)[number];
+  const reviewRows = [...ONBOARDING_DOC_TYPES, ...LEGACY_DOC_TYPES].flatMap<{ type: DocType; doc: ReviewDoc | undefined }>((type) => {
+    if (type === "certificate" || type === "other") return ((multi.get(type) ?? []) as ReviewDoc[]).map((d) => ({ type, doc: d }));
+    const d = latest.get(type) as ReviewDoc | undefined;
+    return d || REQUIRED_DOCS.includes(type as never) ? [{ type, doc: d }] : [];
+  });
+  const readyToApprove = allRequiredApproved(allDocs);
+  const kindOf = (path: string): "image" | "video" | "file" => (/\.(webm|mp4|mov)$/.test(path) ? "video" : /\.pdf$/.test(path) ? "file" : "image");
 
   return (
     <div className="space-y-5">
@@ -155,6 +186,93 @@ export default async function TeacherDetail({ params, searchParams }: Props) {
       </Card>
 
       <Card>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <SectionTitle>{t("docReview.title")}</SectionTitle>
+          {teacher.submitted_at && <p className="-mt-3 text-sm text-muted">{t("docReview.submitted", { date: formatDate(teacher.submitted_at, locale) })}</p>}
+        </div>
+        <p className="-mt-1 mb-4 text-sm text-muted">{t("docReview.hint")}</p>
+        <ul className="divide-y divide-line">
+          {reviewRows.map(({ type, doc }, i) => (
+            <li key={`${type}-${doc?.id ?? i}`} className="grid gap-3 py-4 md:grid-cols-[14rem_1fr_auto] md:items-start">
+              <div>
+                <p className="font-semibold">{t(`docTypes.${type}`)}</p>
+                <p className="text-xs text-muted">
+                  {doc ? formatDate(doc.created_at, locale) : t("docReview.state.missing")}
+                  {type === "graduation" && teacher.graduation_status ? ` · ${t(`onboard.steps.graduation.${teacher.graduation_status}`)}` : ""}
+                  {doc?.id_last4 ? ` · ${t("adminTeachers.idLast4", { last4: doc.id_last4 })}` : ""}
+                </p>
+                {doc && (
+                  <Badge tone={doc.review_status === "approved" ? "success" : doc.review_status === "rejected" ? "danger" : "warning"} className="mt-1">
+                    {t(`docReview.state.${doc.review_status}`)}
+                  </Badge>
+                )}
+              </div>
+              <div className="space-y-2">
+                {doc && type === "liveness_video" && doc.meta?.code && (
+                  <p className="text-sm">
+                    {t("docReview.sayCode")} <span className="font-mono text-lg font-semibold tracking-[0.3em]">{doc.meta.code}</span>
+                  </p>
+                )}
+                {doc && type === "liveness_video" && <p className="text-xs text-muted">{t("docReview.compareHint")}</p>}
+                {doc && !doc.deleted_at && (
+                  <DocPreview id={doc.id} kind={kindOf(doc.storage_path)} labels={{ show: t("docReview.show"), open: t("docReview.open") }} />
+                )}
+                {doc?.deleted_at && <p className="text-xs text-muted">{t("docReview.videoDeleted")}</p>}
+                {doc?.review_status === "rejected" && doc.review_note && <p className="text-sm text-danger">{doc.review_note}</p>}
+              </div>
+              {doc && (
+                <div className="flex flex-wrap gap-2 md:justify-end">
+                  {doc.review_status !== "approved" && (
+                    <form action={reviewDocument}>
+                      <input type="hidden" name="documentId" value={doc.id} />
+                      <input type="hidden" name="decision" value="approve" />
+                      <SubmitButton variant="secondary">{t("docReview.approve")}</SubmitButton>
+                    </form>
+                  )}
+                  <form action={reviewDocument} className="flex gap-2">
+                    <input type="hidden" name="documentId" value={doc.id} />
+                    <input type="hidden" name="decision" value="reject" />
+                    <input name="note" required maxLength={300} placeholder={t("docReview.rejectReason")} className={`${inputClass} h-12 w-44`} />
+                    <SubmitButton variant="ghost">{t("docReview.reject")}</SubmitButton>
+                  </form>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+        {readyToApprove && teacher.status !== "approved" && (
+          <form action={setTeacherStatus} className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-green-50 p-4 ring-1 ring-green-100">
+            <p className="text-sm font-medium text-green-700">{t("docReview.allApproved")}</p>
+            <input type="hidden" name="teacherId" value={teacher.id} />
+            <input type="hidden" name="status" value="approved" />
+            <SubmitButton>{t("docReview.goLive")}</SubmitButton>
+          </form>
+        )}
+      </Card>
+
+      <Card>
+        <SectionTitle>{t("docReview.feeTitle")}</SectionTitle>
+        {fee ? (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p>
+              {formatPaise(fee.amount_paise as number, locale)} ·{" "}
+              <Badge tone={fee.status === "paid" ? "success" : fee.status === "refunded" ? "neutral" : "danger"}>{t(`docReview.fee.${fee.status as "paid"}`)}</Badge>
+              {fee.paid_at ? <span className="ml-2 text-sm text-muted">{formatDate(fee.paid_at as string, locale)}</span> : null}
+            </p>
+            {fee.status === "refund_failed" && staff.role === "admin" && (
+              <form action={retryTeacherRefund}>
+                <input type="hidden" name="teacherId" value={teacher.id} />
+                <SubmitButton variant="secondary">{t("docReview.retryRefund")}</SubmitButton>
+              </form>
+            )}
+          </div>
+        ) : (
+          <p className="text-muted">{teacher.status === "draft" ? t("docReview.fee.notYet") : t("docReview.fee.notCollected")}</p>
+        )}
+        <p className="mt-2 text-xs text-muted">{t("docReview.refundHint")}</p>
+      </Card>
+
+      <Card>
         <SectionTitle>{t("adminTeachers.modesTitle")}</SectionTitle>
         <p className="-mt-2 mb-3 text-sm text-muted">{t("adminTeachers.modesHint")}</p>
         <form action={saveTeachingModes} className="space-y-2">
@@ -176,37 +294,6 @@ export default async function TeacherDetail({ params, searchParams }: Props) {
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <SectionTitle>{t("adminTeachers.documents")}</SectionTitle>
-          <p className="mb-3 text-sm text-muted">{t("adminTeachers.viewNote")}</p>
-          {(docs ?? []).length === 0 && <p className="text-muted">{t("adminTeachers.noDocuments")}</p>}
-          <ul className="space-y-3">
-            {(docs ?? []).map((d) => (
-              <li key={d.id} className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="font-semibold">{t(`pending.docType.${d.type as "photo"}`)}</p>
-                  <p className="text-xs text-muted">
-                    {d.id_last4 ? `${t("adminTeachers.idLast4", { last4: d.id_last4 })} · ` : ""}
-                    {d.verified_at ? t("adminTeachers.verifiedOn", { date: formatDate(d.verified_at, locale) }) : formatDate(d.created_at, locale)}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <a href={`/api/admin/documents/${d.id}`} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: "secondary", size: "md" })}>
-                    <ExternalLink className="size-4" aria-hidden="true" />
-                    {t("adminTeachers.viewDoc")}
-                  </a>
-                  {!d.verified_at && (
-                    <form action={verifyDocument}>
-                      <input type="hidden" name="documentId" value={d.id} />
-                      <SubmitButton variant="ghost">{t("adminTeachers.markVerified")}</SubmitButton>
-                    </form>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Card>
-
         <Card>
           <SectionTitle>{t("adminTeachers.references")}</SectionTitle>
           <ul className="space-y-4">

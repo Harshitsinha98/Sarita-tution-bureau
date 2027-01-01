@@ -114,6 +114,7 @@
       "cancelled": "रद्द"
     },
     "teacher": {
+      "draft": "फ़ॉर्म भर रहे हैं",
       "applied": "आवेदन आया",
       "documents_verified": "डॉक्यूमेंट जाँचे",
       "interview_or_demo_done": "इंटरव्यू हुआ",

@@ -26,6 +26,7 @@ export const PIPELINE_COLUMNS: readonly RequestStatus[] = [
 ];
 
 export const TEACHER_STATUSES = [
+  "draft",
   "applied",
   "documents_verified",
   "interview_or_demo_done",

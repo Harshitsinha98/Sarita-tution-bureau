@@ -3,13 +3,14 @@ import { OfflineMarkSync, SessionCard, type TeacherSession } from "@/components/
 import { TeacherPending } from "@/components/teacher/TeacherPending";
 import { EmptyNote, PageTitle, SectionTitle } from "@/components/ui/primitives";
 import { JoinNotice } from "@/components/JoinNotice";
-import { getPathname } from "@/i18n/navigation";
+import { getPathname, redirect } from "@/i18n/navigation";
 import { toLocale } from "@/i18n/routing";
 import { requireArea } from "@/lib/auth/session";
 import { classLabel, formatTime, subjectsLabel } from "@/lib/format";
 import { getPublicCatalog } from "@/lib/settings";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getOwnTeacher } from "@/lib/teacher";
+import type { DocSummary } from "@/lib/teacher-onboarding";
 import { addDays, istDate, istDayBounds } from "@/lib/time";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ join?: string }> };
@@ -40,11 +41,14 @@ export default async function TeacherToday({ params, searchParams }: Props) {
   const teacher = await getOwnTeacher(profile.id);
   const supabase = await createSupabaseServerClient();
 
-  if (!teacher || teacher.status !== "approved") {
-    const { data: docs } = teacher
-      ? await supabase.from("teacher_documents").select("id, type, verified_at").eq("teacher_id", teacher.id).order("created_at")
-      : { data: [] };
-    return <TeacherPending status={teacher?.status ?? null} documents={(docs ?? []) as never} />;
+  if (!teacher || teacher.status === "draft") return redirect({ href: "/teach/apply", locale });
+  if (teacher.status !== "approved") {
+    const { data: docs } = await supabase
+      .from("teacher_documents")
+      .select("id, type, review_status, review_note, created_at")
+      .eq("teacher_id", teacher.id)
+      .order("created_at", { ascending: false });
+    return <TeacherPending status={teacher.status} documents={(docs ?? []) as DocSummary[]} />;
   }
 
   const t = await getTranslations();

@@ -1,0 +1,204 @@
+{
+  "onboard": {
+    "sections": { "identity": "Your identity", "education": "Your education", "teaching": "How you teach", "finish": "Payment and finish" },
+    "back": "Back",
+    "continue": "Continue",
+    "saveContinue": "Save and continue",
+    "skip": "Skip for now",
+    "optional": "Optional",
+    "finishFix": "Send for review",
+    "fixTitle": "Fix documents",
+    "privacy": "Only the Sarita team sees your documents. Parents never see them or your number.",
+    "previousRejection": "Your last application was not approved: {reason}. You can apply again.",
+    "steps": {
+      "name": {
+        "title": "What is your full name?",
+        "hint": "Write it as it is on your Aadhaar card.",
+        "placeholder": "e.g. Sunita Mishra",
+        "what1": "Aadhaar, a short live video and your photo",
+        "what2": "Marksheets (10th, 12th, graduation) and resume",
+        "what3": "Subjects, timings and a one-time fee"
+      },
+      "aadhaar_front": { "title": "Aadhaar card: front side", "hint": "Keep the card flat in good light. All four corners should be visible." },
+      "aadhaar_back": { "title": "Aadhaar card: back side", "hint": "The side with your address." },
+      "liveness_video": { "title": "A 6-second live video", "hint": "Keep your face inside the oval and say the 4 digits shown on screen, clearly." },
+      "photo": { "title": "Your profile photo", "hint": "Parents see this photo. Plain background, face clearly visible, no sunglasses." },
+      "marksheet_10": { "title": "10th marksheet", "hint": "A clear photo or PDF of the full marksheet." },
+      "marksheet_12": { "title": "12th marksheet", "hint": "A clear photo or PDF of the full marksheet." },
+      "graduation": {
+        "title": "Graduation",
+        "hint": "Finished or still studying? Both are welcome.",
+        "completed": "Completed",
+        "pursuing": "Still studying"
+      },
+      "postgrad": { "title": "Post-graduation marksheet", "hint": "M.A., M.Sc., M.Com., B.Ed. and similar. Skip if you don't have one." },
+      "certificate": { "title": "Other certificates", "hint": "Teaching certificates, CTET, awards. Add as many as you like." },
+      "resume": { "title": "Your resume", "hint": "A PDF is best. A clear photo also works." },
+      "subjects": { "title": "Which subjects do you teach?", "hint": "Pick all that apply." },
+      "classes": { "title": "Which classes?" },
+      "boards": { "title": "Which boards?" },
+      "modes": {
+        "title": "How will you teach?",
+        "hint": "You can pick both.",
+        "home": "At the child's home",
+        "homeHint": "In the areas you choose next",
+        "online": "Online (video call)",
+        "onlineHint": "From anywhere, with a phone or laptop"
+      },
+      "areas": { "title": "Which areas can you travel to?", "hint": "We only send you students from these areas." },
+      "availability": { "title": "When can you teach?", "hint": "Pick the times for each day." },
+      "experience": {
+        "title": "Your teaching experience",
+        "qualification": "Highest qualification",
+        "qualificationPlaceholder": "e.g. B.Sc. (BHU), B.Ed.",
+        "years": "Years of teaching (0 if you are starting)"
+      },
+      "rate": { "title": "Expected fee per student, per month", "hint": "Optional. It helps us match you with the right families." },
+      "payout": {
+        "title": "Where should we pay you?",
+        "hint": "Your earnings for classes are sent here.",
+        "upi": "UPI",
+        "bank": "Bank account",
+        "saved": "Saved details ending in {last4}. Pick UPI or bank to change them.",
+        "upiPlaceholder": "e.g. name@okaxis",
+        "accountName": "Account holder name",
+        "accountNumber": "Account number",
+        "ifsc": "IFSC code",
+        "encrypted": "Stored encrypted. Only shown to the Sarita admin."
+      },
+      "references": {
+        "title": "Two people who know your teaching",
+        "hint": "A past parent, a principal or a colleague. We may call them.",
+        "n": "Reference {n}",
+        "name": "Name",
+        "phone": "Mobile number"
+      },
+      "agreement": {
+        "title": "Check and agree",
+        "hint": "You can still go back and change anything.",
+        "text": "I have read and agree to the <link>Teacher Agreement</link>, including that all fees are paid through Sarita."
+      },
+      "payment": { "title": "Registration fee", "hint": "Pay once to send your application for review." }
+    },
+    "summary": { "name": "Name", "subjects": "Subjects", "classes": "Classes", "modes": "Teaching", "documents": "Documents", "documentsCount": "{n} uploaded" },
+    "payment": {
+      "label": "One-time registration",
+      "oneTime": "No monthly charges",
+      "b1": "Document check by the Sarita team",
+      "b2": "Verified badge on your profile",
+      "b3": "Full refund if we cannot approve you",
+      "secure": "Secure payment by Razorpay: UPI, cards, net banking.",
+      "notLive": "Online payment is not switched on yet. Your application is sent without paying now.",
+      "cta": "Pay ₹{amount} and submit",
+      "description": "Teacher registration fee"
+    },
+    "done": {
+      "paid": { "title": "Application submitted", "body": "Payment received. We will check your documents within 2-3 days and tell you on WhatsApp." },
+      "waived": { "title": "Application submitted", "body": "We will check your documents within 2-3 days and tell you on WhatsApp." },
+      "fixed": { "title": "Sent for review", "body": "Thank you. We will check the new documents and update you on WhatsApp." },
+      "open": "Open my portal"
+    },
+    "upload": {
+      "camera": "Take photo",
+      "gallery": "From gallery",
+      "file": "Choose file",
+      "retake": "Take again",
+      "hint": "JPG, PNG or PDF, up to 5 MB. Large photos are made smaller automatically.",
+      "hintPhoto": "JPG or PNG. Large photos are made smaller automatically.",
+      "uploadedFile": "Uploaded file",
+      "uploaded": "Uploaded",
+      "approved": "Verified by Sarita",
+      "rejected": "Please upload this again",
+      "rejectedShort": "Rejected",
+      "certificateN": "Certificate {n}",
+      "remove": "Remove",
+      "errors": {
+        "too_large": "The file is larger than 5 MB",
+        "bad_type": "Only JPG, PNG, WEBP or PDF",
+        "network": "No internet connection. Please try again",
+        "forbidden": "Please log in again",
+        "generic": "Upload failed. Please try again"
+      }
+    },
+    "live": {
+      "open": "Open camera",
+      "again": "Record again",
+      "record": "Start recording ({seconds} sec)",
+      "retake": "Record again",
+      "use": "Use this video",
+      "say": "Say these digits",
+      "recording": "Recording… {seconds}",
+      "done": "Video uploaded",
+      "rejected": "Please record the video again",
+      "fallback": "Your browser cannot record here. Open your camera app, record a 6-second selfie video and say:",
+      "openCameraApp": "Open camera app",
+      "tip1": "Good light on your face, no cap or sunglasses.",
+      "tip2": "Only you in the video.",
+      "tip3": "Say each digit clearly, one after the other.",
+      "errors": {
+        "permission": "Camera or microphone permission was not given. You can use your camera app instead.",
+        "too_large": "The video is too long. Record 6 seconds only",
+        "expired": "The digits expired. Please record again with the new digits",
+        "generic": "Something went wrong. Please try again"
+      }
+    },
+    "errors": {
+      "parent_account": "This number is linked to a parent account. Use another number to apply as a teacher",
+      "already_applied": "Your application is already being reviewed",
+      "agreement_outdated": "The agreement has changed. Please refresh the page",
+      "not_configured": "Applications are being set up. Please try again later",
+      "invalid": "Some details are not valid. Please go back and check",
+      "not_logged_in": "Please log in again",
+      "documents_missing": "Some required documents are missing or need to be uploaded again",
+      "details_missing": "Please complete your teaching details first",
+      "checkout": "Payment could not be opened. Check your internet and try again",
+      "verify": "Payment done, but we could not confirm it yet. Do not pay again; refresh in a minute",
+      "paymentFailed": "The payment failed. You can try again",
+      "generic": "Something went wrong. Please try again"
+    }
+  },
+  "docTypes": {
+    "aadhaar_front": "Aadhaar (front)",
+    "aadhaar_back": "Aadhaar (back)",
+    "liveness_video": "Live video",
+    "photo": "Profile photo",
+    "marksheet_10": "10th marksheet",
+    "marksheet_12": "12th marksheet",
+    "graduation": "Graduation",
+    "postgrad": "Post-graduation",
+    "certificate": "Certificate",
+    "resume": "Resume",
+    "government_id": "Government ID",
+    "qualification_proof": "Qualification proof",
+    "police_verification": "Police verification",
+    "other": "Other document"
+  },
+  "docReview": {
+    "title": "Documents review",
+    "submitted": "Submitted {date}",
+    "hint": "Open each document, then approve it or reject it with a short reason. A rejection is sent to the teacher on WhatsApp.",
+    "state": { "pending": "To review", "approved": "Approved", "rejected": "Rejected", "missing": "Not uploaded" },
+    "sayCode": "Digits to say:",
+    "compareHint": "Check the face matches the Aadhaar photo and the digits are spoken.",
+    "show": "Show",
+    "open": "Open",
+    "videoDeleted": "Video deleted 30 days after approval.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rejectReason": "Reason (sent to teacher)",
+    "allApproved": "All required documents are approved.",
+    "goLive": "Approve teacher and go live",
+    "feeTitle": "Registration fee",
+    "fee": {
+      "created": "Not paid",
+      "paid": "Paid",
+      "refund_pending": "Refund in progress",
+      "refunded": "Refunded",
+      "refund_failed": "Refund failed",
+      "notYet": "The teacher has not reached the payment step yet.",
+      "notCollected": "Not collected (Razorpay was not connected when the form was submitted)."
+    },
+    "retryRefund": "Retry refund",
+    "refundHint": "Rejecting a teacher refunds the fee automatically."
+  }
+}

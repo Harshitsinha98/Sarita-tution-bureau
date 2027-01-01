@@ -53,3 +53,16 @@ describe("notification templates", () => {
     }
   });
 });
+
+describe("verifyCheckoutSignature (teacher registration fee)", () => {
+  it("accepts Razorpay's HMAC of order|payment and rejects anything else", async () => {
+    const { createHmac } = await import("node:crypto");
+    const { verifyCheckoutSignature } = await import("@/lib/razorpay");
+    const secret = "test_secret_123";
+    const sig = createHmac("sha256", secret).update("order_ABC123|pay_XYZ789").digest("hex");
+    expect(verifyCheckoutSignature("order_ABC123", "pay_XYZ789", sig, secret)).toBe(true);
+    expect(verifyCheckoutSignature("order_ABC123", "pay_OTHER1", sig, secret)).toBe(false);
+    expect(verifyCheckoutSignature("order_ABC123", "pay_XYZ789", sig, "")).toBe(false);
+    expect(verifyCheckoutSignature("order_ABC123", "pay_XYZ789", "zz", secret)).toBe(false);
+  });
+});

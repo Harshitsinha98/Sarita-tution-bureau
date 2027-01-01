@@ -4,6 +4,15 @@ import { log } from "@/lib/log";
 import { queueNotification } from "@/lib/notifications/queue";
 import { parseRazorpayEvent, verifyWebhookSignature } from "@/lib/razorpay";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { markFeePaid } from "@/lib/teacher-fee";
+
+/** payment.captured for a teacher registration fee order (notes.purpose = teacher_fee). */
+function teacherFeePayment(body: unknown): { orderId: string; paymentId: string } | null {
+  const b = body as { event?: string; payload?: { payment?: { entity?: { id?: string; order_id?: string; status?: string; notes?: Record<string, string> } } } };
+  const p = b?.payload?.payment?.entity;
+  if (b?.event !== "payment.captured" || p?.notes?.purpose !== "teacher_fee" || !p.id || !p.order_id) return null;
+  return { orderId: p.order_id, paymentId: p.id };
+}
 
 /**
  * Razorpay webhook. Configure in Razorpay Dashboard > Webhooks with URL
@@ -34,6 +43,17 @@ export async function POST(request: NextRequest) {
   const db = createSupabaseAdminClient();
 
   try {
+    const teacherFee = teacherFeePayment(body);
+    if (teacherFee) {
+      const { error: seen } = await db
+        .from("webhook_events")
+        .insert({ provider: "razorpay", event_id: eventId, event_type: "teacher_fee", payload: body, processed_at: new Date().toISOString() });
+      if (!seen) {
+        const result = await markFeePaid(db, teacherFee);
+        log.info("razorpay_teacher_fee", { result });
+      }
+      return NextResponse.json({ ok: true });
+    }
     if (parsed?.kind === "paid") {
       const { data, error } = await db.rpc("record_razorpay_payment", {
         p_event_id: eventId,
@@ -59,6 +79,9 @@ export async function POST(request: NextRequest) {
           .from("refunds")
           .update({ status: parsed.status, processed_at: parsed.status === "processed" ? new Date().toISOString() : null })
           .eq("razorpay_refund_id", parsed.refundId);
+        if (parsed.status === "processed") {
+          await db.from("teacher_fee_payments").update({ status: "refunded", refunded_at: new Date().toISOString() }).eq("razorpay_refund_id", parsed.refundId);
+        }
       }
     } else {
       // Store other events (e.g. payment.failed) for the record; ignore duplicates.

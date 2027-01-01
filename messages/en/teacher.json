@@ -79,7 +79,7 @@
   "pending": {
     "title": "Your application",
     "statusLabel": "Status",
-    "applied": "Application received. Now upload your documents below. We will call you in 2-3 days.",
+    "applied": "Application received. We will check your documents in 2-3 days and tell you on WhatsApp.",
     "documents_verified": "Documents checked. We will call you soon for an interview/demo.",
     "interview_or_demo_done": "Interview done. Decision coming soon.",
     "rejected": "The application was not approved this time. WhatsApp us if you have questions.",
@@ -105,6 +105,9 @@
       "bad_type": "Only JPG, PNG, WEBP or PDF",
       "missing_last4": "Enter the last 4 digits of the ID",
       "generic": "Upload failed. Please try again"
-    }
+    },
+    "fixNeeded": "Some documents need to be uploaded again. The reason is shown next to each one.",
+    "fixNow": "Fix documents now",
+    "moreDocs": "Add police verification or another document"
   }
 }

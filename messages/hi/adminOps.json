@@ -57,7 +57,8 @@
         "fee_overdue": "फीस बाकी",
         "data_deletion": "डेटा हटाने की रिक्वेस्ट",
         "reconcile_mismatch": "Razorpay हिसाब में फ़र्क",
-        "whatsapp_question": "WhatsApp पर पेरेंट का मैसेज"
+        "whatsapp_question": "WhatsApp पर पेरेंट का मैसेज",
+        "teacher_review": "नए टीचर का रिव्यू"
       },
       "replacementsTitle": "टीचर बदलना / रिफंड",
       "markResolved": "हल किया",
