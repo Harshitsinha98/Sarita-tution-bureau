@@ -20,7 +20,7 @@ type AlertRow = {
   assignments: { id: string; request_id: string | null; students: { first_name: string } | null; teachers: { profiles: { full_name: string | null } } | null } | null;
 };
 
-const KNOWN = ["session_disputed", "no_show", "teacher_late", "low_rating", "feedback_response", "replacement_request", "homework_low", "marks_drop", "fee_overdue", "data_deletion", "reconcile_mismatch", "whatsapp_question"] as const;
+const KNOWN = ["session_disputed", "no_show", "teacher_late", "low_rating", "feedback_response", "replacement_request", "homework_low", "marks_drop", "fee_overdue", "data_deletion", "reconcile_mismatch", "whatsapp_question", "teacher_review"] as const;
 
 export default async function AlertsPage({ params }: Props) {
   const locale = toLocale((await params).locale);

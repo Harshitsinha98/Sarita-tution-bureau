@@ -114,6 +114,7 @@
       "cancelled": "Cancelled"
     },
     "teacher": {
+      "draft": "Filling the form",
       "applied": "Applied",
       "documents_verified": "Documents verified",
       "interview_or_demo_done": "Interview done",

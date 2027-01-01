@@ -5,6 +5,59 @@ import { check, runFormAction } from "@/lib/actions";
 import { writeAudit } from "@/lib/audit";
 import { requireStaffAction } from "@/lib/auth/guards";
 import { TEACHER_STATUSES } from "@/lib/domain";
+import { log } from "@/lib/log";
+import { queueNotification } from "@/lib/notifications/queue";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { refundTeacherFee } from "@/lib/teacher-fee";
+
+const DOC_LABELS: Record<string, string> = {
+  aadhaar_front: "Aadhaar (front)",
+  aadhaar_back: "Aadhaar (back)",
+  liveness_video: "Live video",
+  photo: "Profile photo",
+  marksheet_10: "10th marksheet",
+  marksheet_12: "12th marksheet",
+  graduation: "Graduation marksheet",
+  postgrad: "Post-graduation marksheet",
+  certificate: "Certificate",
+  resume: "Resume",
+};
+
+/** Admin approves or rejects one onboarding document. A rejection tells the teacher on WhatsApp. */
+export async function reviewDocument(formData: FormData): Promise<void> {
+  await runFormAction(
+    "reviewDocument",
+    z
+      .object({ documentId: z.uuid(), decision: z.enum(["approve", "reject"]), note: z.string().trim().max(300).optional() })
+      .refine((v) => v.decision === "approve" || (v.note ?? "").length > 0, "note required"),
+    formData,
+    async ({ documentId, decision, note }) => {
+      const { supabase, profile } = await requireStaffAction();
+      const approve = decision === "approve";
+      const { data, error } = await supabase
+        .from("teacher_documents")
+        .update({
+          review_status: approve ? "approved" : "rejected",
+          review_note: approve ? null : note,
+          verified_by: approve ? profile.id : null,
+          verified_at: approve ? new Date().toISOString() : null,
+        })
+        .eq("id", documentId)
+        .select("teacher_id, type")
+        .single();
+      check(error, "review document");
+      await writeAudit({ actorId: profile.id, action: approve ? "document_approved" : "document_rejected", entityType: "teacher_document", entityId: documentId });
+      if (!approve && data) {
+        await queueNotification({
+          template: "teacher_docs_rejected",
+          relatedId: data.teacher_id as string,
+          dedupeKey: `teacher_doc_rejected:${documentId}`,
+          vars: { docs: DOC_LABELS[data.type as string] ?? String(data.type), note: note ?? "" },
+        });
+      }
+    },
+  );
+}
 
 export async function verifyDocument(formData: FormData): Promise<void> {
   await runFormAction("verifyDocument", z.object({ documentId: z.uuid() }), formData, async ({ documentId }) => {
@@ -88,6 +141,24 @@ export async function setTeacherStatus(formData: FormData): Promise<void> {
         .eq("id", teacherId);
       check(error, "teacher status");
       await writeAudit({ actorId: profile.id, action: `teacher_status_${status}`, entityType: "teacher", entityId: teacherId });
+      const db = createSupabaseAdminClient();
+      if (status === "approved") {
+        // The live video is kept 30 days after approval, then deleted by the daily job.
+        await db
+          .from("teacher_documents")
+          .update({ delete_after: new Date(Date.now() + 30 * 86_400_000).toISOString() })
+          .eq("teacher_id", teacherId)
+          .eq("type", "liveness_video")
+          .is("deleted_at", null);
+        await queueNotification({ template: "teacher_approved", relatedId: teacherId, dedupeKey: `teacher_approved:${teacherId}` });
+      }
+      if (status === "rejected") {
+        const refund = await refundTeacherFee(db, teacherId);
+        if (refund !== "none") {
+          log.info("teacher_fee_refund", { result: refund });
+          await writeAudit({ actorId: profile.id, action: `teacher_fee_${refund}`, entityType: "teacher", entityId: teacherId });
+        }
+      }
     },
   );
 }
@@ -110,4 +181,13 @@ export async function saveTeachingModes(formData: FormData): Promise<void> {
       await writeAudit({ actorId: profile.id, action: "teacher_modes_changed", entityType: "teacher", entityId: teacherId });
     },
   );
+}
+
+/** Retry a failed registration-fee refund. */
+export async function retryTeacherRefund(formData: FormData): Promise<void> {
+  await runFormAction("retryTeacherRefund", z.object({ teacherId: z.uuid() }), formData, async ({ teacherId }) => {
+    const { profile } = await requireStaffAction({ adminOnly: true });
+    const result = await refundTeacherFee(createSupabaseAdminClient(), teacherId);
+    await writeAudit({ actorId: profile.id, action: `teacher_fee_${result}`, entityType: "teacher", entityId: teacherId });
+  });
 }

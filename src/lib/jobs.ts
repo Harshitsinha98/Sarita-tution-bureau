@@ -336,6 +336,26 @@ export async function reconcilePaymentsJob(): Promise<number> {
   return mismatches;
 }
 
+/** Deletes live videos 30 days after the teacher was approved (the document row stays). */
+export async function purgeLivenessVideosJob(): Promise<number> {
+  const db = createSupabaseAdminClient();
+  const { data } = await db
+    .from("teacher_documents")
+    .select("id, storage_path")
+    .eq("type", "liveness_video")
+    .is("deleted_at", null)
+    .lte("delete_after", new Date().toISOString())
+    .limit(100);
+  let done = 0;
+  for (const row of data ?? []) {
+    const { error } = await db.storage.from("teacher-docs").remove([row.storage_path as string]);
+    if (error) continue;
+    await db.from("teacher_documents").update({ deleted_at: new Date().toISOString() }).eq("id", row.id);
+    done += 1;
+  }
+  return done;
+}
+
 export const JOBS = {
   generate_sessions: generateSessionsJob,
   no_show_check: noShowCheckJob,
@@ -347,13 +367,14 @@ export const JOBS = {
   alert_rules: alertRulesJob,
   reconcile_payments: reconcilePaymentsJob,
   whatsapp_retry: () => processWhatsAppQueue(),
+  purge_liveness_videos: purgeLivenessVideosJob,
 } as const;
 export type JobName = keyof typeof JOBS;
 
 /** Morning batch (Vercel Hobby allows daily crons): everything daily, plus monthly on the 1st (IST). */
 export async function runDaily(): Promise<Record<string, unknown>> {
   const out: Record<string, unknown> = {};
-  const order: JobName[] = ["generate_sessions", "auto_confirm", "fee_reminders", "payout_calc", "alert_rules", "reconcile_payments", "whatsapp_retry"];
+  const order: JobName[] = ["generate_sessions", "auto_confirm", "fee_reminders", "payout_calc", "alert_rules", "reconcile_payments", "whatsapp_retry", "purge_liveness_videos"];
   if (istDate().endsWith("-01")) order.push("monthly_reports");
   for (const name of order) {
     try {

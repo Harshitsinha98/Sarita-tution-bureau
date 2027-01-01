@@ -211,6 +211,14 @@ async function resolve(db: SupabaseClient, input: NotifyInput): Promise<Resolved
       if (!a || !r) return null;
       return { recipient: r, relatedType: "assignment", vars: { child: a.students.first_name } };
     }
+    case "teacher_docs_rejected":
+    case "teacher_approved": {
+      // relatedId = teacher id. Document names and the note come in input.vars.
+      const { data } = await db.from("teachers").select(`id, teachers_profile:profiles(${PROFILE})`).eq("id", input.relatedId).maybeSingle();
+      const r = toRecipient((data as unknown as { teachers_profile: ProfileRow } | null)?.teachers_profile);
+      if (!r) return null;
+      return { recipient: r, relatedType: "teacher", vars: { teacher: r.name ?? "", link: `${app}/teacher` } };
+    }
     case "generic":
       return null;
   }

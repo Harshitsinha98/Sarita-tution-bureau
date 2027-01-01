@@ -5,6 +5,7 @@ import { MissingConfigError, getServerEnv } from "@/lib/env";
 import { clientIp, isSameOrigin, readJson } from "@/lib/http";
 import { log } from "@/lib/log";
 import { getSupabasePublicConfig } from "@/lib/supabase/config";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { mapTeacherDbError, payoutLast4, teacherApplicationSchema } from "@/lib/validation/teacher";
 
@@ -22,11 +23,24 @@ export async function POST(request: NextRequest) {
   if (!claims?.claims?.sub) return NextResponse.json({ ok: false, error: "not_logged_in" }, { status: 401 });
 
   let encrypted: string;
-  try {
-    encrypted = encryptSecret(JSON.stringify(input.payout));
-  } catch (error) {
-    if (error instanceof MissingConfigError) return NextResponse.json({ ok: false, error: "not_configured" }, { status: 503 });
-    throw error;
+  let last4: string;
+  if (input.payout.method === "keep") {
+    const { data: saved } = await createSupabaseAdminClient()
+      .from("teachers")
+      .select("bank_or_upi_encrypted, bank_or_upi_last4")
+      .eq("profile_id", claims.claims.sub)
+      .maybeSingle();
+    if (!saved?.bank_or_upi_encrypted) return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
+    encrypted = saved.bank_or_upi_encrypted as string;
+    last4 = (saved.bank_or_upi_last4 as string | null) ?? "";
+  } else {
+    try {
+      encrypted = encryptSecret(JSON.stringify(input.payout));
+    } catch (error) {
+      if (error instanceof MissingConfigError) return NextResponse.json({ ok: false, error: "not_configured" }, { status: 503 });
+      throw error;
+    }
+    last4 = payoutLast4(input.payout);
   }
 
   const secret = getServerEnv().RATE_LIMIT_HASH_SECRET;
@@ -42,7 +56,7 @@ export async function POST(request: NextRequest) {
     p_availability: input.availability,
     p_rate_expected_paise: input.rateRupees !== undefined ? input.rateRupees * 100 : null,
     p_bank_encrypted: encrypted,
-    p_bank_last4: payoutLast4(input.payout),
+    p_bank_last4: last4,
     p_references: input.references,
     p_agreement_version: input.agreementVersion,
     p_ip_hash: secret && ip !== "unknown" ? hashIdentifier(ip, secret) : null,

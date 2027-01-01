@@ -16,6 +16,8 @@ export const TEMPLATES = [
   "backup_teacher_assigned",
   "backup_class_teacher",
   "class_moved_online",
+  "teacher_docs_rejected",
+  "teacher_approved",
   "generic",
 ] as const;
 export type TemplateName = (typeof TEMPLATES)[number];

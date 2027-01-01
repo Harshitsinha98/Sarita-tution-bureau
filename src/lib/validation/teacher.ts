@@ -42,7 +42,8 @@ export const teacherApplicationSchema = z
   teachesOnline: z.boolean().default(false),
   availability: availabilitySchema,
   rateRupees: z.coerce.number().int().min(0).max(100000).optional(),
-  payout: payoutSchema,
+  // "keep": details were saved before (onboarding form, editing answers); reuse the stored ones.
+  payout: z.union([payoutSchema, z.object({ method: z.literal("keep") })]),
   references: z.array(z.object({ name: z.string().trim().min(1).max(120), phone })).length(2),
   agreement: z.literal(true),
   agreementVersion: z.string().min(1).max(40),

@@ -14,7 +14,9 @@
       "generic": "{text}",
       "backup_teacher_assigned": "{child} ki {when} ki class miss nahi hogi: backup teacher {teacher} (verified ✅) online padhayenge. Class kholein: {link}",
       "backup_class_teacher": "Namaste {teacher}! Ek backup online class: {when}, {child}, {class}. App mein dekhein: {link}",
-      "class_moved_online": "{child} ki {when} ki class aaj online hogi. Teacher: {teacher}. Class kholein: {link}"
+      "class_moved_online": "{child} ki {when} ki class aaj online hogi. Teacher: {teacher}. Class kholein: {link}",
+      "teacher_docs_rejected": "Namaste {teacher}! Sarita Tuition Bureau mein aapki application dekhi gayi. Yeh document dobara bhejna hoga: {docs}. Wajah: {note}. Yahan se upload karein: {link}",
+      "teacher_approved": "Badhai ho {teacher}! Sarita Tuition Bureau par aapki profile ab live hai. Naye students ke offers aapko app aur WhatsApp par milenge. Apna portal yahan kholein: {link}"
     },
     "onTime": "time par aaye",
     "lateTimes": "{count} baar late aaye",

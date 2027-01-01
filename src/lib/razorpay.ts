@@ -89,6 +89,37 @@ export async function listPayments(from: Date, to: Date, skip = 0, fetchImpl?: t
   return call<{ items: { id: string; amount: number; status: string; notes?: Record<string, string> }[] }>("GET", `/payments?${qs}`, undefined, fetchImpl);
 }
 
+/** Public key id for Standard Checkout in the browser (never the secret). */
+export function razorpayKeyId(): string | null {
+  return razorpayConfigured() ? process.env.RAZORPAY_KEY_ID! : null;
+}
+
+export type RazorpayOrder = { id: string; amount: number; currency: string; status: string };
+
+/** Order for Standard Checkout (used for the teacher registration fee). */
+export async function createOrder(
+  input: { amountPaise: number; receipt: string; notes: Record<string, string> },
+  fetchImpl?: typeof fetch,
+): Promise<RazorpayOrder> {
+  return call<RazorpayOrder>(
+    "POST",
+    "/orders",
+    { amount: input.amountPaise, currency: "INR", receipt: input.receipt.slice(0, 40), notes: input.notes },
+    fetchImpl,
+  );
+}
+
+/**
+ * Verifies the signature Checkout returns to the browser: HMAC-SHA256 of "order_id|payment_id"
+ * with the key secret (hex). Only then is the payment treated as done without waiting for the webhook.
+ */
+export function verifyCheckoutSignature(orderId: string, paymentId: string, signature: string, secret = process.env.RAZORPAY_KEY_SECRET ?? ""): boolean {
+  if (!secret || !/^[0-9a-f]{64}$/i.test(signature)) return false;
+  const expected = Buffer.from(createHmac("sha256", secret).update(`${orderId}|${paymentId}`).digest("hex"), "hex");
+  const given = Buffer.from(signature, "hex");
+  return expected.length === given.length && timingSafeEqual(expected, given);
+}
+
 /** Verifies the X-Razorpay-Signature header (HMAC-SHA256 of the raw body, hex). */
 export function verifyWebhookSignature(rawBody: string, signature: string | null, secret: string): boolean {
   if (!signature || !/^[0-9a-f]{64}$/i.test(signature)) return false;
